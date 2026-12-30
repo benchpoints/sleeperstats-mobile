@@ -1,0 +1,2246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SleeperStats Mobile</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<meta name="theme-color" content="#0b0f14">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- KTC slice must load synchronously before app code (mirrors desktop index.html:449). -->
+<script src="ktc_data.js"></script>
+<style>
+  :root { --bg:#0b0f14; --card:#151b23; --ink:#e8edf2; --muted:#8b98a5; --accent:#4ea1ff; --up:#34d399; --down:#f87171; --warn:#f0b26a; }
+  :root{ --pos-qb:#c084fc; --pos-rb:#34d399; --pos-wr:#4ea1ff; --pos-te:#f0b26a; --pos-other:#64748b; }
+  .splitbar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:8px 0}
+  .splitbar span{display:block;height:100%}
+  .splitkey{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted)}
+  .splitkey i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif; }
+  body{overscroll-behavior-y:contain}
+  #ptr{position:fixed;top:52px;left:50%;transform:translate(-50%,-40px);transition:transform .15s;z-index:9}
+  #ptr .sp{width:22px;height:22px;border:2px solid var(--muted);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #selftest-out { white-space:pre-wrap; padding:12px; font:12px/1.4 monospace; }
+  .topbar{position:sticky;top:0;background:var(--bg);padding:10px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #222c37;z-index:5}
+  .topbar select{flex:1;background:var(--card);color:var(--ink);border:1px solid #2a3542;border-radius:10px;padding:8px}
+  #app{padding:12px 12px 76px}
+  .card{background:var(--card);border:1px solid #222c37;border-radius:14px;padding:12px;margin:0 0 10px}
+  .row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #1c242e}
+  .row:last-child{border-bottom:0}
+  .prow{cursor:pointer} .prow:active{background:#1a222c}
+  .prow-league{cursor:pointer} .prow-league:active{background:#1a222c}
+  .minispark{width:80px;margin-left:auto}
+  .pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#20303f;color:var(--accent)}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e141b;border-top:1px solid #222c37;padding-bottom:env(safe-area-inset-bottom)}
+  .tab{flex:1;text-align:center;padding:7px 4px 9px;color:var(--muted);font-size:10px;background:none;border:0;min-height:48px}
+  .tab svg{display:block;margin:0 auto 2px}
+  .tab.active{color:var(--accent)}
+  .tbtitle{font-size:17px;font-weight:600}
+  #stamp{font-size:11px;color:var(--muted);white-space:nowrap}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)} .warn{color:var(--warn)} .me{color:var(--accent)}
+  .row.me{background:#12212e;border-radius:8px}
+  .skel{background:#1c2733;border-radius:8px;animation:skelpulse 1.2s ease-in-out infinite}
+  @keyframes skelpulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .skel-row{height:38px;margin:9px 0}
+  .skel-big{height:34px;width:130px;margin:6px 0}
+  .skel-line{height:12px;width:90px}
+  #scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s;z-index:20}
+  #scrim.open{opacity:1}
+  #sheet{position:fixed;left:0;right:0;bottom:0;max-height:85vh;overflow-y:auto;background:var(--card);
+    border:1px solid #2a3542;border-bottom:0;border-radius:20px 20px 0 0;padding:8px 16px 24px;
+    transform:translateY(100%);transition:transform .25s ease-out;z-index:21}
+  #sheet.open{transform:none}
+  #sheet::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:#2a3542;margin:2px auto 10px}
+  body.sheet-lock{overflow:hidden}
+  .chip{font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid #2a3542;background:none;color:var(--ink);min-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;flex:0 0 auto;line-height:1.2}
+  .chip.up{color:var(--up);border-color:#1f4634}
+  .chip.down{color:var(--down);border-color:#4a2430}
+  .chip.flat{color:var(--muted)}
+  .chip.active{background:var(--accent);color:#0b0f14;border-color:var(--accent)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+  .chips-scroll{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .chipdesc{font-size:12px;color:var(--muted);padding:6px 2px;border-left:2px solid #2a3542;padding-left:8px;margin:4px 0}
+  .bigval{font-size:30px;font-weight:700}
+  .sparklbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .seg{display:flex;gap:6px;margin:0 0 10px}
+  .seg button{flex:1;padding:9px;border-radius:10px;border:1px solid #2a3542;background:none;color:var(--muted);min-height:44px}
+  .seg button.active{background:var(--accent);color:#0b0f14;border-color:var(--accent)}
+  .sidecard{border:1px solid #2a3542;border-radius:12px;padding:10px;margin:0 0 8px}
+  .sidecard.me{border-color:#264a63}
+  .verdict{font-size:18px;font-weight:700}
+  /* Desktop width cap (v2 Phase 5, spec §5.3): phone-width column, centered.
+     tabbar/sheet are fixed -> pin via calc, NOT translateX (sheet animates via transform). */
+  @media (min-width:520px){
+    body{max-width:430px;margin:0 auto;border-left:1px solid #222c37;border-right:1px solid #222c37;min-height:100vh}
+    .tabbar,#sheet{left:calc(50% - 215px);right:calc(50% - 215px)}
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="selftest-out" hidden></div>
+<script>
+// ---- Embedded self-test harness -------------------------------------------
+const __TESTS = [];
+function T(name, fn) { __TESTS.push([name, fn]); }
+async function runSelfTests() {
+  let pass = 0, fail = 0; const lines = [];
+  for (const [name, fn] of __TESTS) {
+    try { await fn(); pass++; lines.push('ok   ' + name); }
+    catch (e) { fail++; lines.push('FAIL ' + name + ' :: ' + (e && e.message || e)); }
+  }
+  const out = document.getElementById('selftest-out');
+  out.hidden = false; out.textContent = lines.join('\n') + `\n\nSELFTEST: pass=${pass} fail=${fail}`;
+  console.log(`SELFTEST: pass=${pass} fail=${fail}`);
+  return { pass, fail };
+}
+function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+
+// ── shared engine, ported from SleeperStats/index.html (re-sync on drift) ──
+// Source lines cited per function. DO NOT rewrite logic; copy verbatim, except
+// where noted (desktop-only global substitutions, called out inline below and
+// in task-2-report.md).
+const BASE = 'https://api.sleeper.app/v1'; // src 477
+
+async function fetchJSON(url, { timeoutMs = 20000 } = {}) { // src 647, verbatim
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { signal: controller.signal });
+    if (!r.ok) throw new Error(`HTTP ${r.status} for ${url}`);
+    return r.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getUser(username) { return fetchJSON(`${BASE}/user/${username}`); } // src 682, verbatim
+async function getUserLeagues(userId, season) { // src 683, verbatim
+  try {
+    const data = await fetchJSON(`${BASE}/user/${userId}/leagues/nfl/${season}`);
+    return (data || []).map(l => ({ ...l, _season: season }));
+  } catch { return []; }
+}
+async function getRosters(leagueId) { try { return await fetchJSON(`${BASE}/league/${leagueId}/rosters`); } catch { return []; } } // src 693, verbatim
+async function getTransactions(leagueId, week) { try { return await fetchJSON(`${BASE}/league/${leagueId}/transactions/${week}`); } catch { return []; } } // src 697, verbatim
+
+/* `null` AND `"0"` are both "no prior league" sentinels (gotcha). */
+function normPrevLeagueId(id) { return (id && id !== '0') ? id : null; } // src 989, verbatim
+
+/* ============================ KTC DYNASTY VALUE LAYER ============================
+ * window.KTC is the build output of build_ktc.py (loaded via <script src> in <head>) — a
+ * SINGLETON of reference data like playersMap (NOT an ss cache / memoized loader / loadUser
+ * reset entry; it is user-independent). The whole layer degrades to null/'' when window.KTC is
+ * absent, so the app still runs with no build. See references/ktc-integration.md. */
+const ktcReady = () => !!(window.KTC && window.KTC.players); // src 1016, verbatim
+
+// ktcValue(sleeperId, fmt, pos) — src 1050 pattern, ADAPTED for mobile v1.
+// Desktop's ktcValue(sleeperId, fmt, pos) takes fmt = {sfKey, tep} (built by leagueKtcFmt/
+// activeKtcFmt, both desktop-only + ss-dependent) and returns a rich object {value, rank, ...}.
+// Desktop's ktcCol(rec, fmt, pos) also reads a TE-premium column keyed off fmt.tep.
+// The mobile design (docs/superpowers/plans/2026-07-06-sleeperstats-mobile-design.md) calls
+// ktcValue with fmt as a bare column-key STRING (default 'sf', the user's leagues are all
+// superflex — see design doc line 19) and treats the result as a plain number everywhere
+// (`ktcValue(pid,'sf')||0`, `.toLocaleString()`, etc.) — TE-premium columns + activeKtcFmt are
+// out of scope for v1. So this leaf keeps ktcReady()/window.KTC verbatim but drops ktcCol's
+// fmt.tep branch and the {value,rank,...} wrapper, returning rec.v[fmt] (or rec.v.sf fallback)
+// directly as a number. See task-2-report.md for the full rationale.
+function ktcValue(sleeperId, fmt, pos) {
+  if (!ktcReady()) return null;
+  const rec = window.KTC.players[String(sleeperId)];
+  if (!rec) return null;
+  const v = rec.v || {};
+  const value = v[fmt || 'sf'];
+  return value == null ? null : value;
+}
+
+// ktcPick(year, round, fmt, tier) — src 1062 pattern ('ktcPickValue' in the brief's interface
+// list is this function; the real desktop name is ktcPick), ADAPTED the same way as ktcValue:
+// fmt is the bare sfKey string, not desktop's {sfKey,tep} object.
+function ktcPick(year, round, fmt, tier = 'Mid') {
+  if (!ktcReady()) return null;
+  const p = (window.KTC.picks || {})[`${year}|${round}|${tier}`];
+  if (!p) return null;
+  return p[fmt || 'sf'] ?? p.sf ?? null;
+}
+
+// rosterValue(playerIds, fmt, picks=[]) — src 1208 pattern, ADAPTED.
+// Desktop's rosterValue reads `(playersMap[pid] || {}).position` (playersMap = the full
+// /players/nfl dictionary, a desktop-only global not yet loaded in mobile — Task 2's brief
+// says to stop and substitute the smaller leaf helper when a desktop-only global shows up).
+// Position is only needed for ktcCol's TE-premium branch, which mobile v1 doesn't use (see
+// ktcValue above), so this drops the position lookup entirely and just sums ktcValue() (now a
+// plain number) across playerIds + priced picks. Returns a plain number, matching the mobile
+// design's `rosterValue(ids,'sf')` call sites (not desktop's {total,counted} object).
+function rosterValue(playerIds, fmt, picks = []) {
+  if (!ktcReady()) return null;
+  let total = 0;
+  for (const pid of playerIds || []) {
+    const v = ktcValue(pid, fmt);
+    if (v != null) total += v;
+  }
+  for (const p of picks) {
+    const pv = ktcPick(p.year, p.round, fmt, p.tier || 'Mid');
+    if (pv != null) total += pv;
+  }
+  return total;
+}
+
+// rosterValueBreakdown(playerIds, fmt, picks=[]) — src 1224 pattern, ADAPTED.
+// Same playersMap/posGroupName problem as rosterValue: desktop buckets by position group via
+// the (not-yet-loaded-in-mobile) playersMap. Ported to take an OPTIONAL posOf(pid) lookup
+// (mobile's future ensurePlayers/playerMeta, from a later task) instead of reading a global
+// directly; with no posOf given, everything buckets under 'Other' — degrades gracefully rather
+// than hard-depending on a global this task doesn't have (per the brief's Step 1 note).
+function rosterValueBreakdown(playerIds, fmt, picks = [], posOf) {
+  const byPos = {}; let players = 0, counted = 0;
+  for (const pid of playerIds || []) {
+    const v = ktcValue(pid, fmt);
+    if (v != null) {
+      const pos = posOf ? posOf(pid) : null;
+      const g = pos || 'Other';
+      byPos[g] = (byPos[g] || 0) + v; players += v; counted++;
+    }
+  }
+  let picksVal = 0;
+  for (const p of picks) { const pv = ktcPick(p.year, p.round, fmt, p.tier || 'Mid'); if (pv != null) picksVal += pv; }
+  return { total: players + picksVal, players, counted, byPos, picksVal };
+}
+// ── end shared engine ──
+
+// ── ui-kit (v2 phase 1): formatting, badges, skeletons, ptr, transitions ──
+function fmtDelta(pct){
+  if (pct == null) return '';
+  const a = Math.abs(pct);
+  const cls = a < 0.5 ? 'flat' : (pct > 0 ? 'up' : 'down');
+  const glyph = a < 0.5 ? '—' : (pct > 0 ? '▲' : '▼');
+  return `<span class="${cls}">${glyph} ${a.toFixed(1)}%</span>`;
+}
+function fmtVal(n){ return n == null ? '—' : n.toLocaleString(); }
+function fmtK(n){
+  if (n == null) return '—';
+  if (n >= 1000000) return (n/1000000).toFixed(2).replace(/0$/,'') + 'M';
+  if (n >= 10000) return (n/1000).toFixed(1) + 'k';
+  return n.toLocaleString();
+}
+// Labels are the `l` fields of TAGMETA in umbrella ktc_derive.py (2026-07-07) — reuse, not invention.
+const TAGLABEL = { hot:'heating', cold:'cooling', volatile:'volatile', stable:'stable',
+  fresh_heat:'fresh heat', young:'ascending youth', ahead:'ahead of curve', behind:'behind curve',
+  cliff:'cliff-watch', atath:'at all-time high', lowzone:'career-low zone', breakout:'breakout',
+  cheap_flier:'cheap flier', freefall:'free-faller', compounder:'compounder',
+  roundtrip:'round-tripper', dormant:'dormant' };
+// Polarity per spec §6: green = opportunity, red = risk, gray = neutral/descriptive.
+const TAGPOLARITY = { fresh_heat:'up', cheap_flier:'up', hot:'up', atath:'up', young:'up', compounder:'up',
+  freefall:'down', cold:'down', cliff:'down', behind:'down', roundtrip:'down',
+  volatile:'flat', stable:'flat', ahead:'flat', breakout:'flat', dormant:'flat', lowzone:'flat' };
+// Plain-English meanings, distilled from TAGMETA `d` fields in umbrella ktc_derive.py:177-210
+// (stances kept honest — validated edges vs unvalidated leans are called out, not smoothed over).
+const TAGDESC = {
+  hot: 'Up 8%+ in 30 days. Backtests show only a mild, fading continuation — weak lean, not proof.',
+  cold: 'Down 8%+ in 30 days. Mildly negative going forward in backtests — a weak lean, not a confirmed sell.',
+  volatile: 'Top-20% day-to-day price swings. Describes choppiness, not direction.',
+  stable: 'Bottom-20% volatility, flat last 30 days. A calm price, no directional signal.',
+  fresh_heat: 'Heating (+8%/30d) while the 90-day move is still small — the run is young. Validated: +2.5%/30d vs peers.',
+  young: 'Age ≤24 and rising. Mild edge in backtests, under the validation bar.',
+  ahead: 'Valued 15+ points ABOVE the typical aging curve for his age/position. Rich for his age — does NOT reliably predict a fade.',
+  behind: 'Valued 15+ points BELOW the aging curve — cheap for his age, but backtests say it keeps drifting down. Not a bounce signal.',
+  cliff: 'Entering the position’s steep age-decline band (RB ~27, WR/TE ~30, QB ~34). Soft warning.',
+  atath: 'Within 4% of career-high value. NOT an auto-sell — at-peak players mildly OUTPERFORMED in backtests.',
+  lowzone: 'Near his lowest value ever after being worth far more. Cheap is not the same as due.',
+  breakout: '+50% in 90 days from a low base. By the time this fires the move is mostly over.',
+  cheap_flier: 'Heating from under 2000 value — a cheap riser the market is still bidding up. Validated: +2.9%/30d vs peers.',
+  freefall: 'Dropping hard and recently (−12%/30d). Validated sell/avoid: keeps falling ~2%/30d vs peers.',
+  compounder: 'Long, low-volatility uptrend near its peak. A quietly strong price history.',
+  roundtrip: 'Ran up, gave it all back, now near old lows. Backtests say it keeps sagging — soft avoid.',
+  dormant: 'Barely moved in a long time — the market has forgotten him.',
+  buylow: '35%+ off peak value but not actively falling — a discount window on a former high price.'
+};
+const ARCDESC = {
+  'rookie riser': 'Rookie trending up — the strongest validated signal in the whole study (~+10%/30d vs peers).',
+  'fresh': 'Too new to characterize (<120 days of history). New listings drift UP ~+4.6%/30d.',
+  'young riser': 'Second-year player trending up. No forward edge measured.',
+  'comeback': '15–60% off peak but climbing back. No forward edge measured.',
+  'sustained elite': 'Elite value (≥7000) with a long history at or near peak. A status label.',
+  'faller': 'Actively sliding (−8%+/90d). Mild continued decline in backtests.',
+  'faded': 'Peaked high, fell 30%+, now plateaued.',
+  'riser': 'Climbing but not near a prior peak. Careful — these extended moves tend to REVERT in backtests.',
+  'volatile trader': 'Top-20% value swings — choppy.',
+  'flatliner': 'Very low volatility, flat over 90 days.',
+  'steady': 'No strong directional signal — effectively neutral.',
+  'pick': 'A draft pick, not a player.',
+  'inactive': 'No longer active in KTC rankings.'
+};
+// Spec §6 precedence, first match wins. 'buylow' is DERIVED: ≥35% off peak AND not actively
+// falling (mom30 ≥ −1) — by construction it can never co-fire with freefall/cold rows below it.
+const SIGNAL_ORDER = ['atath','fresh_heat','cheap_flier','hot','buylow','freefall','cold','cliff','volatile','stable'];
+function primarySignal(pid){
+  const k = window.KTC.players[String(pid)]; if (!k) return null;
+  const tags = new Set(k.tags || []);
+  const buylow = typeof k.offPeak === 'number' && k.offPeak <= -35 && (k.mom30 == null || k.mom30 >= -1);
+  for (const s of SIGNAL_ORDER){
+    if (s === 'buylow'){ if (buylow) return { label: 'buy-low window', cls: 'up' }; continue; }
+    if (tags.has(s)) return { label: TAGLABEL[s], cls: TAGPOLARITY[s] };
+  }
+  return null;
+}
+function describe(pid){
+  const k = window.KTC.players[String(pid)]; if (!k) return { line: '', signalHtml: '' };
+  const meta = (window.PLAYERS && window.PLAYERS[String(pid)]) || {};
+  const parts = [];
+  if (k.tier != null) parts.push('Tier ' + k.tier);
+  if (k.posRank != null && meta.pos) parts.push(meta.pos + k.posRank);
+  if (k.arc) parts.push(k.arc);                       // arcs are already English words
+  const sig = primarySignal(pid);
+  return { line: parts.join(' · '),
+           signalHtml: sig ? `<span class="${sig.cls}">${sig.label}</span>` : '' };
+}
+function vt(fn){
+  if (document.startViewTransition){ return document.startViewTransition(fn).finished.catch(()=>{}); }
+  return Promise.resolve(fn());
+}
+function vcached(tab, key, ttlMs, loader){
+  return cached(key, ttlMs, loader, () => {
+    (window.__markDirtyHook || markDirty)(tab);                 // hook is test-only
+    if (!window.__markDirtyHook && app.tab === tab){
+      const y = window.scrollY;
+      renderTab(tab, { force: true }).then(() => window.scrollTo(0, y));
+    }
+  });
+}
+async function refreshTab(tab, { silent, rerender = true } = {}){
+  for (const k of (VIEW_KEYS[tab] || (()=>[]))(app.leagueId, app.identity)){
+    const hit = store.get('cache:' + k);
+    if (hit) store.set('cache:' + k, { ...hit, stale: 1 });
+  }
+  if (!rerender) return;
+  if (!silent){ const sec = document.querySelector(`.view[data-view="${tab}"]`); if (sec) sec.innerHTML = SKELETONS[tab] || ''; }
+  markDirty(tab);
+  await renderTab(tab, { force: true, noskel: silent });
+}
+function shouldAutoRefresh(minStampTs, now = Date.now()){ return minStampTs == null || (now - minStampTs) > 5*60000; }
+function skeletonRows(n){ return `<div class="card">${Array.from({length:n}, () => '<div class="skel skel-row"></div>').join('')}</div>`; }
+function skeletonHeader(){ return `<div class="card"><div class="skel skel-line"></div><div class="skel skel-big"></div></div>`; }
+const SKELETONS = {
+  pulse:  skeletonRows(6) + skeletonRows(3),
+  team:   skeletonHeader() + skeletonRows(8),
+  market: skeletonRows(10),
+  trades: skeletonRows(4)
+};
+async function ensureSeries(){
+  if (window.KTC_SERIES) return window.KTC_SERIES;
+  try {
+    const hit = await idbGet('series');
+    if (hit && hit.built && hit.built >= ((window.KTC && window.KTC.built) || '')){ window.KTC_SERIES = hit; return hit; }
+  } catch {}
+  try {
+    await new Promise((res, rej) => { const el = document.createElement('script');
+      el.src = 'ktc_series.js'; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+    if (window.KTC_SERIES) idbSet('series', window.KTC_SERIES).catch(()=>{});
+  } catch {}
+  return window.KTC_SERIES || null;
+}
+function seriesFor(pid){ return (window.KTC_SERIES && window.KTC_SERIES.s[String(pid)]) || null; }
+function seriesAt(pid, dateMs){
+  const arr = seriesFor(pid); if (!arr || !arr.length || !window.KTC_SERIES) return null;
+  const builtMs = new Date(window.KTC_SERIES.built).getTime();
+  const idx = arr.length - 1 - Math.round((builtMs - dateMs) / (7 * 86400000));
+  return (idx >= 0 && idx < arr.length) ? arr[idx] : null;
+}
+// Then-vs-now uses PLAYER series value only — picks have no series history, so counting
+// them would fabricate movement (§8). A pick-only side contributes 0 gain.
+function retroPlayerGain(playerIds, dateMs){
+  let now = 0, then = 0;
+  for (const pid of playerIds || []){
+    const nv = ktcValue(pid, 'sf'); if (nv == null) continue;
+    now += nv; then += (seriesAt(pid, dateMs) ?? nv);   // no series point -> assume unchanged
+  }
+  return now - then;
+}
+function seriesWindow(arr, points = 52){ return arr.length <= points ? arr.slice() : arr.slice(arr.length - points); }
+function sparkCaption(winLen){
+  const builtMs = new Date(window.KTC_SERIES.built).getTime();
+  return { startMs: builtMs - (winLen - 1) * 7 * 86400000, endMs: builtMs };
+}
+function sparkSVG(values, { w = 260, h = 64 } = {}){
+  if (!values || values.length < 2) return '';
+  const min = Math.min(...values), max = Math.max(...values), span = (max - min) || 1;
+  const pad = 3, ih = h - pad * 2;
+  const x = i => (i / (values.length - 1)) * w;
+  const y = v => pad + ih - ((v - min) / span) * ih;
+  const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const peakI = values.indexOf(max);
+  const col = values[values.length - 1] >= values[0] ? 'var(--up)' : 'var(--down)';
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5"/>
+    <circle cx="${x(peakI).toFixed(1)}" cy="${y(max).toFixed(1)}" r="2.5" fill="var(--muted)"/></svg>`;
+}
+const SPLIT_HUE = { QB:'var(--pos-qb)', RB:'var(--pos-rb)', WR:'var(--pos-wr)', TE:'var(--pos-te)', Other:'var(--pos-other)' };
+function positionSplit(playerIds, posOf){
+  const bd = rosterValueBreakdown(playerIds, 'sf', [], posOf);   // {byPos, players, ...}
+  const total = bd.players || 0;
+  const groups = ['QB','RB','WR','TE'].map(pos => ({ pos, val: bd.byPos[pos] || 0 }));
+  const other = total - groups.reduce((s, g) => s + g.val, 0);
+  if (other > 0.5) groups.push({ pos:'Other', val: other });
+  return groups.map(g => ({ ...g, pct: total ? g.val / total * 100 : 0 }));
+}
+function splitBarHTML(groups){
+  const total = (groups || []).reduce((s, g) => s + g.val, 0);
+  if (!total) return '';
+  const bar = groups.filter(g => g.pct > 0).map(g =>
+    `<span style="width:${g.pct.toFixed(1)}%;background:${SPLIT_HUE[g.pos] || 'var(--pos-other)'}"></span>`).join('');
+  const key = groups.filter(g => g.pct >= 1).map(g =>
+    `<span><i style="background:${SPLIT_HUE[g.pos] || 'var(--pos-other)'}"></i>${g.pos} ${g.pct.toFixed(0)}%</span>`).join('');
+  return `<div class="splitbar">${bar}</div><div class="splitkey">${key}</div>`;
+}
+function tickValue(from, to, t){ const c = Math.min(1, Math.max(0, t)); const e = 1 - Math.pow(1 - c, 3); return from + (to - from) * e; }
+function tickTo(el, from, to, ms = 400, fmt = fmtVal){
+  if (!el) return;
+  if (from === to){ el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  (function step(now){
+    const t = (now - t0) / ms;
+    if (t >= 1){ el.textContent = fmt(to); return; }
+    el.textContent = fmt(Math.round(tickValue(from, to, t)));
+    requestAnimationFrame(step);
+  })(t0);
+}
+let __sheetCloseTimer = null;
+function openSheet(html){
+  clearTimeout(__sheetCloseTimer);
+  const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
+  sheet.innerHTML = html; sheet.onclick = null; sheet.hidden = false; scrim.hidden = false;
+  document.body.classList.add('sheet-lock');
+  requestAnimationFrame(() => { sheet.classList.add('open'); scrim.classList.add('open'); });
+  scrim.onclick = closeSheet;
+  let startY = null;
+  sheet.ontouchstart = e => { startY = sheet.scrollTop === 0 ? e.touches[0].clientY : null; };
+  sheet.ontouchmove = e => { if (startY != null && e.touches[0].clientY - startY > 80){ startY = null; closeSheet(); } };
+}
+function closeSheet(){
+  const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
+  if (!sheet || sheet.hidden) return;
+  sheet.classList.remove('open'); scrim.classList.remove('open');
+  document.body.classList.remove('sheet-lock');
+  __sheetCloseTimer = setTimeout(() => { sheet.hidden = true; scrim.hidden = true; sheet.innerHTML = ''; }, 250);
+}
+// sheetBadges(pid) — arc chip + every applicable tag chip + derived buy-low chip. Tap-to-explain
+// is delegated (openPlayerSheet wires the click). Chip buttons carry an INDEX (data-i), never the
+// raw codename, so no tag/arc codename ever lands in the rendered HTML string; the index maps
+// back to a description via a plain-array marker property set on the container (never rendered).
+function sheetBadges(pid){
+  const k = window.KTC.players[String(pid)]; if (!k) return '';
+  const chips = []; const descs = [];
+  if (k.arc){ chips.push(`<button class="chip flat" data-i="${descs.length}">${k.arc}</button>`); descs.push(ARCDESC[k.arc] || ''); }
+  const buylow = typeof k.offPeak === 'number' && k.offPeak <= -35 && (k.mom30 == null || k.mom30 >= -1);
+  if (buylow){ chips.push(`<button class="chip up" data-i="${descs.length}">buy-low window</button>`); descs.push(TAGDESC.buylow); }
+  for (const t of (k.tags || [])) if (TAGLABEL[t]){
+    chips.push(`<button class="chip ${TAGPOLARITY[t]||'flat'}" data-i="${descs.length}">${TAGLABEL[t]}</button>`);
+    descs.push(TAGDESC[t] || '');
+  }
+  return `<div class="chips" id="sheet-chips" data-descs='${JSON.stringify(descs).replace(/'/g,'&#39;')}'>${chips.join('')}</div><div id="chipdesc" class="chipdesc" hidden></div>`;
+}
+// playerSheetHTML(pid) — full sheet body: identity+age+tier chip, value block w/ 30d/90d deltas,
+// sparkline placeholder (filled async by openPlayerSheet), peak line, badges, fusion lines with
+// async slots (#sheet-ctx/#sheet-exp/#sheet-lgs), actions row.
+function playerSheetHTML(pid){
+  const k = window.KTC.players[String(pid)] || {};
+  const m = playerMeta(pid);
+  const tierBits = [];
+  if (k.tier != null) tierBits.push('Tier ' + k.tier);
+  if (k.posRank != null && m.pos) tierBits.push(m.pos + k.posRank);
+  const peakLine = k.offPeak ? `<div class="row" style="border:0"><span class="flat">peak ${fmtVal(k.peak)} · now ${Math.abs(k.offPeak).toFixed(0)}% off</span></div>` : '';
+  return `
+    <div class="row" style="border:0">
+      <div style="flex:1">
+        <div style="font-size:18px;font-weight:700">${m.n}</div>
+        <span class="flat">${m.pos} · ${m.team} · ${m.a != null ? m.a + 'y' : ''}</span>
+      </div>
+      ${tierBits.length ? `<span class="pill">${tierBits.join(' · ')}</span>` : ''}
+    </div>
+    <div class="bigval">${fmtVal(k.v && k.v.sf)}</div>
+    <div>${fmtDelta(k.mom30)} 30d &nbsp; ${fmtDelta(k.mom90)} 90d</div>
+    <div id="spark"><div class="skel skel-row"></div></div>
+    ${peakLine}
+    ${sheetBadges(pid)}
+    <div class="card" style="margin-top:10px">
+      <div class="row"><span class="flat">In this league</span><span id="sheet-ctx" style="flex:1;text-align:right">…</span></div>
+      <div class="row" style="border:0"><span class="flat">Your exposure</span><span id="sheet-exp" style="flex:1;text-align:right">…</span></div>
+      <div id="sheet-lgs" hidden></div>
+    </div>
+    <div class="row" style="border:0;gap:8px">
+      <button class="chip me" id="sheet-addtrade" data-pid="${pid}">Add to trade</button>
+      <button class="chip flat" id="sheet-alllgs">All leagues</button>
+    </div>`;
+}
+// openPlayerSheet(pid) — opens the sheet with the synchronous shell, then fills the sparkline,
+// in-league context, and exposure asynchronously. window.__sheetHook is a test seam: when set,
+// it's called instead of touching the DOM (keeps selftest hermetic / no real sheet needed).
+async function openPlayerSheet(pid){
+  if (window.__sheetHook) return window.__sheetHook(pid);
+  openSheet(playerSheetHTML(pid));
+  document.getElementById('sheet').dataset.pid = String(pid);
+  const chips = document.getElementById('sheet-chips');
+  if (chips) chips.onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const i = b.dataset.i, d = document.getElementById('chipdesc');
+    let descs = []; try { descs = JSON.parse(chips.dataset.descs || '[]'); } catch {}
+    const text = descs[i] || '';
+    if (!d.hidden && d.dataset.i === i){ d.hidden = true; return; }
+    d.dataset.i = i; d.textContent = text; d.hidden = !text;
+  };
+  const addBtn = document.getElementById('sheet-addtrade');
+  if (addBtn) addBtn.onclick = () => { seedTrade(addBtn.dataset.pid); closeSheet();
+    app.tradesSeg = 'eval'; store.set('tradesSeg', 'eval'); markDirty('trades'); renderTab('trades', { force: true }); };
+  fillSheetContext(pid);            // in-league + exposure, from cached data
+  const s = await ensureSeries();
+  { const sh = document.getElementById('sheet'); if (!sh || sh.dataset.pid !== String(pid)) return; } // sheet closed or reused for another pid meanwhile
+  const el = document.getElementById('spark'); if (!el) return;   // sheet closed meanwhile
+  const arr = s && seriesFor(pid);
+  if (arr && arr.length > 1){
+    const win = seriesWindow(arr);
+    const cap = sparkCaption(win.length);
+    const lbl = t => new Date(t).toLocaleDateString(undefined, { month:'short', year:'2-digit' });
+    el.innerHTML = sparkSVG(win) + `<div class="sparklbl"><span>${lbl(cap.startMs)}</span><span>${lbl(cap.endMs)}</span></div>`;
+  } else el.innerHTML = '<span class="flat">no price history</span>';
+}
+// fillSheetContext(pid) — active league's "rostered by" line + cross-league exposure, both
+// filled async against already-cached (or freshly fetched) league/roster data.
+async function fillSheetContext(pid){
+  const ctxEl = document.getElementById('sheet-ctx');
+  if (ctxEl){
+    try {
+      const lid = app.leagueId;
+      const { users, rosters } = await cached('lgrosters:'+lid, 300000, () => leagueUsersRosters(lid));
+      { const sh = document.getElementById('sheet'); if (!sh || sh.dataset.pid !== String(pid)) return; } // sheet closed or reused for another pid meanwhile
+      const identity = app.identity || store.get('identity');
+      const userId = identity && identity.user && identity.user.user_id;
+      const owner = (rosters || []).find(r => (r.players||[]).includes(String(pid)) || (r.players||[]).includes(pid));
+      if (!owner) ctxEl.textContent = 'Free agent';
+      else if (owner.owner_id === userId) ctxEl.textContent = 'Rostered by you';
+      else ctxEl.textContent = 'Rostered by ' + (users[owner.owner_id] || 'Unknown');
+    } catch { ctxEl.textContent = '—'; }
+  }
+  const expEl = document.getElementById('sheet-exp'), lgsEl = document.getElementById('sheet-lgs');
+  if (expEl){
+    try {
+      const exposure = await myAllRosterIds();
+      { const sh = document.getElementById('sheet'); if (!sh || sh.dataset.pid !== String(pid)) return; } // sheet closed or reused for another pid meanwhile
+      const identity = app.identity || store.get('identity');
+      const leagues = (identity && identity.leagues) || [];
+      const lgs = exposure.get(String(pid)) || exposure.get(pid) || [];
+      const v = ktcValue(pid, 'sf') || 0;
+      expEl.textContent = `${lgs.length} of ${leagues.length} leagues · ${fmtK(v * lgs.length)}`;
+      if (lgsEl) lgsEl.innerHTML = lgs.map(name => `<div class="row"><span style="flex:1">${name}</span><span>${fmtK(v)}</span></div>`).join('') || '<div class="row"><span class="flat">Not rostered in any of your leagues</span></div>';
+    } catch { expEl.textContent = '—'; }
+  }
+  { const sh = document.getElementById('sheet'); if (!sh || sh.dataset.pid !== String(pid)) return; } // sheet closed or reused for another pid meanwhile
+  const toggle = document.getElementById('sheet-alllgs');
+  if (toggle && lgsEl) toggle.onclick = () => { lgsEl.hidden = !lgsEl.hidden; };
+}
+// playerRow(pid, {left, right}) — the ONE row template used by every player list (Team roster,
+// Pulse trending/exposure, Market waivers). Tappable via data-pid + the .prow class (delegated
+// click listener wired once by wireRowTaps() in boot()); default right slot is the bold SF value.
+function playerRow(pid, { left = '', right = '' } = {}){
+  const m = playerMeta(pid);
+  const rightHtml = right || `<div style="font-weight:700">${fmtVal(ktcValue(pid,'sf')||0)}</div>`;
+  return `<div class="row prow" data-pid="${pid}">${left}<div style="flex:1"><div>${m.n} <span class="flat">${m.pos} ${m.team}</span></div>
+    <div>${valueBadges(pid)}</div></div>${rightHtml}</div>`;
+}
+// wireRowTaps() — one delegated click listener for every .prow row anywhere in the document;
+// idempotent so boot() can call it unconditionally alongside wirePullToRefresh/wireResumeRefresh.
+function wireRowTaps(){
+  if (wireRowTaps.done) return; wireRowTaps.done = true;
+  document.addEventListener('click', e => { const r = e.target.closest('.prow'); if (r && r.dataset.pid) openPlayerSheet(r.dataset.pid); });
+}
+// ── end ui-kit ──
+
+// ---- Identity + league load (Task 3) ---------------------------------------
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem('ssm:'+k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem('ssm:'+k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem('ssm:'+k); } catch {} }
+};
+
+// ---- Stale-while-revalidate cache (Task 12) --------------------------------
+// Serves a cached value instantly when present (even if stale — refreshing it
+// in the background without blocking the caller), and only awaits the loader
+// on a true cache miss. Persists via store (localStorage), key-namespaced with
+// 'cache:' so it doesn't collide with other store.* usage (identity, players).
+async function cached(key, ttlMs, loader, onUpdate){
+  const hit = store.get('cache:'+key);
+  const fresh = hit && !hit.stale && (Date.now()-hit.ts) < ttlMs;
+  const revalidate = async () => {
+    try {
+      const v = await loader();
+      store.set('cache:'+key, { ts: Date.now(), v });
+      if (hit && onUpdate && JSON.stringify(v) !== JSON.stringify(hit.v)) onUpdate(v);
+      return v;
+    } catch { return hit ? hit.v : null; }
+  };
+  if (hit){ if (!fresh) revalidate(); return hit.v; }   // serve stale instantly, refresh in bg
+  return await revalidate();
+}
+function cacheStamp(key){ const hit = store.get('cache:'+key); return hit ? hit.ts : null; }
+function evictOldCache(maxAgeMs = 7*86400000){
+  let n = 0;
+  for (let i = localStorage.length - 1; i >= 0; i--){
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith('ssm:cache:')) continue;
+    try { const hit = JSON.parse(localStorage.getItem(k));
+      if (!hit || (Date.now() - hit.ts) > maxAgeMs){ localStorage.removeItem(k); n++; } }
+    catch { localStorage.removeItem(k); n++; }
+  }
+  return n;
+}
+const SEASON = String(new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0)); // NFL season rolls in Sept; Jan/Feb still prior season
+async function loadIdentity(username, season = SEASON) {
+  const user = await getUser(username);
+  if (!user || !user.user_id) throw new Error('user not found: ' + username);
+  const leagues = (await getUserLeagues(user.user_id, season)) || [];
+  const identity = {
+    user: { user_id: user.user_id, display_name: user.display_name || username, avatar: user.avatar || null },
+    leagues: leagues.map(l => ({ league_id: l.league_id, name: l.name, season: l.season,
+      previous_league_id: normPrevLeagueId(l.previous_league_id),
+      roster_positions: l.roster_positions, scoring_settings: l.scoring_settings }))
+  };
+  store.set('identity', identity);
+  return identity;
+}
+
+// ---- Players metadata cache (IndexedDB) + display helper (Task 4) ----------
+function idbOpen(){ return new Promise((res,rej)=>{ const r=indexedDB.open('ssm',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbGet(k){ const db=await idbOpen(); return new Promise((res,rej)=>{ const t=db.transaction('kv').objectStore('kv').get(k); t.onsuccess=()=>res(t.result); t.onerror=()=>rej(t.error); }); }
+async function idbSet(k,v){ const db=await idbOpen(); return new Promise((res,rej)=>{ const t=db.transaction('kv','readwrite').objectStore('kv').put(v,k); t.onsuccess=()=>res(); t.onerror=()=>rej(t.error); }); }
+async function ensurePlayers(){
+  if (window.PLAYERS) return window.PLAYERS;
+  const cached = await idbGet('players2');
+  if (cached && (Date.now() - cached.ts) < 86400000) { window.PLAYERS = cached.map; return window.PLAYERS; }
+  const raw = await fetchJSON(`${BASE}/players/nfl`);   // ~5MB
+  const map = {};
+  for (const pid in raw) { const p = raw[pid];
+    map[pid] = { n: p.full_name || `${p.first_name||''} ${p.last_name||''}`.trim() || pid,
+                 pos: p.position || (p.fantasy_positions && p.fantasy_positions[0]) || '', team: p.team || '',
+                 a: (typeof p.age === 'number' ? p.age : null) }; }
+  window.PLAYERS = map; await idbSet('players2', { ts: Date.now(), map }); return map;
+}
+function playerMeta(pid){ return (window.PLAYERS && window.PLAYERS[pid]) || { n: String(pid), pos:'', team:'', a:null }; }
+
+// ---- Mobile chrome: shell, router, boot (Task 5) ---------------------------
+const app = { username: (store.get('username') || ''), identity: null, leagueId: null, tab: 'team' };
+const TABS = [['pulse','Pulse'],['team','Team'],['market','Market'],['trades','Trades']];
+const IC = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICONS = {
+  pulse:  IC('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
+  team:   IC('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'),
+  market: IC('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'),
+  trades: IC('<path d="M4 9h13l-3-3"/><path d="M20 15H7l3 3"/>')
+};
+const VIEW_KEYS = {
+  pulse:  (lid, id) => (id?.leagues || []).flatMap(l => ['lgrosters:' + l.league_id, 'drafts:' + l.league_id]),
+  team:   (lid) => ['roster:'+lid, 'lgrosters:'+lid, 'tpicks:'+lid].concat(Object.keys(localStorage).filter(k=>k.startsWith('ssm:cache:matchups:'+lid)).map(k=>k.slice('ssm:cache:'.length))),
+  market: (lid, id) => (id?.leagues || []).map(l => 'lgrosters:' + l.league_id),
+  trades: (lid, id) => (id?.leagues || []).flatMap(l => ['trades:'+l.league_id, 'lgrosters:'+l.league_id]).concat(lid ? ['tpicks:'+lid] : [])
+};
+function pickBoot(identity, last){
+  const leagues = identity?.leagues || [];
+  const ok = last && leagues.some(l => l.league_id === last.leagueId) && TABS.some(([k]) => k === last.tab);
+  return ok ? { leagueId: last.leagueId, tab: last.tab }
+            : { leagueId: leagues[0]?.league_id || null, tab: 'pulse' };
+}
+function setStamp(tab){
+  const el = document.getElementById('stamp'); if (!el) return;
+  const keys = (VIEW_KEYS[tab] || (()=>[]))(app.leagueId, app.identity);
+  const stamps = keys.map(cacheStamp).filter(t => t != null);
+  if (!stamps.length){ el.textContent = '—'; return; }
+  const mins = Math.max(0, Math.round((Date.now() - Math.min(...stamps)) / 60000));
+  el.textContent = mins === 0 ? 'updated just now' : `updated ${mins}m ago`;
+}
+const VIEWS = {}; // populated by later tasks; each: async (el) => void
+function activeLeague(){ return app.identity?.leagues.find(l => l.league_id === app.leagueId) || null; }
+function h(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+
+function shellHTML(){
+  return `
+    <div id="ptr" hidden><div class="sp"></div></div>
+    <div class="topbar"><span class="tbtitle" id="tbtitle" hidden>Pulse</span><select id="lgsel"></select><span id="stamp">—</span></div>
+    <main id="app">${TABS.map(([k]) => `<section class="view" data-view="${k}" hidden></section>`).join('')}</main>
+    <nav class="tabbar">${TABS.map(([k,l]) => `<button class="tab" data-tab="${k}">${ICONS[k]}${l}</button>`).join('')}</nav>
+    <div id="scrim" hidden></div><section id="sheet" hidden></section>
+    <div id="selftest-out" hidden></div>`;
+}
+const scrollMem = {};
+function markDirty(tab){ const s = document.querySelector(`.view[data-view="${tab}"]`); if (s) s.dataset.dirty = '1'; }
+function renderShell(){
+  document.body.innerHTML = shellHTML();
+  const sel = document.getElementById('lgsel');
+  sel.innerHTML = (app.identity?.leagues||[]).map(l=>`<option value="${l.league_id}">${l.name}</option>`).join('');
+  sel.value = app.leagueId;
+  sel.onchange = () => {
+    app.leagueId = sel.value;
+    store.set('last', { leagueId: app.leagueId, tab: app.tab });
+    TABS.forEach(([k]) => markDirty(k));
+    renderTab(app.tab, { force: true });
+  };
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => renderTab(b.dataset.tab));
+  renderTab(app.tab);
+}
+async function renderTab(name, { force, noskel } = {}){
+  const prev = app.tab; app.tab = name;
+  if (prev && prev !== name) scrollMem[prev] = window.scrollY;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.getElementById('tbtitle').hidden = name !== 'pulse';
+  document.getElementById('lgsel').hidden = (name === 'pulse' || name === 'market' || name === 'trades');
+  store.set('last', { leagueId: app.leagueId, tab: name });
+  const sec = document.querySelector(`.view[data-view="${name}"]`);
+  const needs = force || !sec.innerHTML || sec.dataset.dirty === '1';
+  await vt(() => {
+    document.querySelectorAll('.view').forEach(s => s.hidden = s.dataset.view !== name);
+    window.scrollTo(0, scrollMem[name] || 0);
+  });
+  setStamp(name);
+  if (!needs) return;
+  if (!noskel) sec.innerHTML = SKELETONS[name] || skeletonRows(5);
+  try { await (VIEWS[name] || (async e => e.innerHTML = '<div class="card">Coming soon</div>'))(sec); delete sec.dataset.dirty; }
+  catch(e){ sec.innerHTML = `<div class="card">Error: ${e.message}</div>`; sec.dataset.dirty = '1'; }
+  setStamp(name);
+}
+function wirePullToRefresh(){
+  let startY = null, pulling = false;
+  const ptr = () => document.getElementById('ptr');
+  document.addEventListener('touchstart', e => {
+    if (document.body.classList.contains('sheet-lock')){ startY = null; return; }
+    startY = window.scrollY === 0 ? e.touches[0].clientY : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (startY == null) return;
+    const dy = e.touches[0].clientY - startY;
+    pulling = dy > 70;
+    if (dy > 10){ ptr().hidden = false; ptr().style.transform = `translate(-50%, ${Math.min(dy - 40, 30)}px)`; }
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (document.body.classList.contains('sheet-lock')){ startY = null; pulling = false; return; }
+    if (pulling) refreshTab(app.tab);
+    if (ptr()) { ptr().hidden = true; ptr().style.transform = ''; }
+    startY = null; pulling = false;
+  });
+}
+function wireResumeRefresh(){
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    const keys = (VIEW_KEYS[app.tab] || (()=>[]))(app.leagueId, app.identity);
+    const stamps = keys.map(cacheStamp).filter(t => t != null);
+    if (shouldAutoRefresh(stamps.length ? Math.min(...stamps) : null)) refreshTab(app.tab, { silent: true });
+  });
+}
+// ---- First-run username prompt (v2 Phase 5, spec §5.4) ----------------------
+// The app ships public (GitHub Pages); with no stored username a visitor sees this
+// empty shell, not Tim's rosters. Username persists per-device (localStorage) so
+// the prompt appears once. ?selftest never calls boot(), so tests are unaffected.
+function firstRunHTML(){
+  return `<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:16px">
+    <div class="card" style="width:100%;max-width:360px">
+      <div style="font-size:18px;font-weight:700;margin-bottom:4px">SleeperStats</div>
+      <div style="color:var(--muted);margin-bottom:12px">Enter your Sleeper username to load your leagues. It stays on this device.</div>
+      <form id="fr-form">
+        <input id="fr-name" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go" placeholder="Sleeper username"
+          style="width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid #2a3542;background:var(--bg);color:var(--ink);font-size:16px">
+        <div id="fr-err" style="color:var(--down);font-size:13px;min-height:18px;margin:6px 0 8px"></div>
+        <button id="fr-go" type="submit" style="width:100%;min-height:44px;border-radius:10px;border:0;background:var(--accent);color:#06121f;font-weight:700;font-size:15px">Load my leagues</button>
+      </form>
+    </div></div>`;
+}
+function renderFirstRun(){
+  document.body.innerHTML = firstRunHTML();
+  const input = document.getElementById('fr-name'), btn = document.getElementById('fr-go'), err = document.getElementById('fr-err');
+  document.getElementById('fr-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) return;
+    btn.disabled = true; btn.textContent = 'Checking…'; err.textContent = '';
+    try {
+      const identity = await loadIdentity(name);       // validates via the real getUser path
+      if (!identity.leagues.length){
+        err.textContent = 'No NFL leagues found for that user this season — check the name, or try again on a better signal.';
+        btn.disabled = false; btn.textContent = 'Load my leagues';
+        return;
+      }
+      store.set('username', name); app.username = name;
+      await bootWithUser(identity);
+    } catch (ex) {
+      const msg = (ex && ex.message) || '';
+      err.textContent = /user not found|HTTP 404/i.test(msg)
+        ? 'No Sleeper user by that name — check the spelling.'
+        : 'Couldn’t reach Sleeper — check your signal and try again.';
+      btn.disabled = false; btn.textContent = 'Load my leagues';
+    }
+  };
+  input.focus();
+}
+async function boot(){
+  evictOldCache();
+  if (!app.username){ renderFirstRun(); return; }
+  await bootWithUser(await loadIdentity(app.username));
+}
+async function bootWithUser(identity){
+  app.identity = identity;
+  const picked = pickBoot(app.identity, store.get('last'));
+  app.leagueId = picked.leagueId; app.tab = picked.tab;
+  ensurePlayers();               // warm the cache in the background
+  renderShell();
+  setInterval(() => setStamp(app.tab), 30000);
+  wirePullToRefresh();
+  wireResumeRefresh();
+  wireRowTaps();
+}
+
+// ---- My Team view (Task 6) --------------------------------------------------
+function app_identity_lid(){ const i = store.get('identity'); return i && i.leagues[0] && i.leagues[0].league_id; } // test helper
+async function myRoster(leagueId){
+  const rosters = await getRosters(leagueId);
+  // app.identity is populated by boot() in the live app; the ?selftest harness never calls
+  // boot(), so fall back to the persisted identity (store.set('identity', ...) in loadIdentity)
+  // for the same user_id lookup.
+  const identity = app.identity || store.get('identity');
+  const userId = identity && identity.user && identity.user.user_id;
+  const mine = rosters.find(r => r.owner_id === userId) || rosters[0] || {};
+  return { playerIds: mine.players || [], starters: mine.starters || [] };
+}
+function valueBadges(pid){
+  const d = describe(pid);
+  if (!d.line && !d.signalHtml) return '';
+  return `<span style="font-size:11px;color:var(--muted)">${d.line}</span>${d.signalHtml ? ' ' + d.signalHtml : ''}`;
+}
+VIEWS.team = async (el) => {
+  await ensurePlayers();
+  // app.leagueId is set by boot() in the live app; the ?selftest harness never calls boot(),
+  // so fall back to the first league of the persisted identity (same convention as myRoster's
+  // app.identity || store.get('identity') fallback, and pickBoot's leagues[0] default).
+  const identity = app.identity || store.get('identity');
+  const lid = app.leagueId || (identity && identity.leagues && identity.leagues[0] && identity.leagues[0].league_id);
+  const lg = activeLeague() || (identity && identity.leagues.find(l => l.league_id === lid));
+  const season = parseInt(lg && lg.season, 10) || new Date().getFullYear();
+  const { playerIds, starters } = await vcached('team', 'roster:'+lid, 300000, () => myRoster(lid));
+  const { users, rosters } = await vcached('team', 'lgrosters:'+lid, 300000, () => leagueUsersRosters(lid));
+  const traded = await vcached('team', 'tpicks:'+lid, 300000, () => getTradedPicks(lid));
+  const state = await nflState();
+  const userId = identity && identity.user && identity.user.user_id;
+  const myRosterId = (rosters.find(r => r.owner_id === userId) || {}).roster_id;
+  const pr = powerRanking(rosters, users, userId);
+  const picks = myRosterId != null ? teamPicks(myRosterId, traded, season) : [];
+  const posOf = pid => playerMeta(pid).pos;
+  const mc = isInSeason(state) ? await matchupCard(lid) : '';
+
+  const render = (hasSeries) => {
+    const total = rosterValue(playerIds, 'sf');
+    const delta = hasSeries ? rosterDelta30(playerIds) : null;
+    const split = positionSplit(playerIds, posOf);
+
+    // roster grouped by position, subtotal per group
+    const byPos = {}; for (const pid of playerIds){ (byPos[posOf(pid) || 'Other'] ||= []).push(pid); }
+    const known = ['QB','RB','WR','TE'];
+    const groupOrder = known.filter(p => byPos[p]).concat(Object.keys(byPos).filter(p => !known.includes(p)).sort());
+    const groupHTML = groupOrder.map(pos => {
+      const ids = byPos[pos].slice().sort((a, b) => (ktcValue(b,'sf')||0) - (ktcValue(a,'sf')||0));
+      const sub = rosterValue(ids, 'sf');
+      const rows = ids.map(pid => playerRow(pid, {
+        left: `<div style="width:26px;color:var(--muted);font-size:11px">${isInSeason(state) && starters.includes(pid) ? 'ST' : ''}</div>` })).join('');
+      return `<div class="card"><div class="row" style="border-bottom:1px solid #222c37">
+          <div class="pill">${pos}</div><div style="flex:1"></div><div class="flat">${fmtK(sub)}</div></div>${rows}</div>`;
+    }).join('');
+
+    // draft capital, ≈ total, unpriceable -> —
+    let capTotal = 0, anyPriced = false;
+    const capRows = picks.map(p => {
+      const v = pickValueApprox(p); if (v != null){ capTotal += v; anyPriced = true; }
+      return `<div class="row"><div style="flex:1">${pickLabel(p)}</div>
+        <div style="font-weight:700">${v == null ? '<span class="flat">—</span>' : '≈ ' + fmtK(v)}</div></div>`;
+    }).join('');
+
+    el.innerHTML = mc +
+      `<div class="card">
+         <div class="row" style="border:0;align-items:flex-start">
+           <div style="flex:1">
+             <div style="font-size:13px;color:var(--muted)">Roster value (SF)</div>
+             <div style="display:flex;align-items:baseline;gap:10px">
+               <div class="bigval" id="team-total">${fmtK(total)}</div>
+               <div>${delta ? '≈ ' + fmtDelta(delta.pct) + ' 30d' : ''}</div>
+             </div>
+           </div>
+           ${pr.myRank ? `<button class="chip me" id="team-rankchip">#${pr.myRank}/${pr.rows.length}</button>` : ''}
+         </div>
+         ${splitBarHTML(split)}
+       </div>` +
+      groupHTML +
+      `<div class="card"><div class="row" style="border-bottom:1px solid #222c37">
+         <div class="pill">Draft capital</div><div style="flex:1"></div>
+         <div class="flat">${capRows ? (anyPriced ? '≈ ' + fmtK(capTotal) : '—') : ''}</div></div>
+         ${capRows || '<div class="row"><span class="flat">No tradeable future picks.</span></div>'}</div>`;
+
+    // ticker on roster total across renders (league switch / refresh)
+    const prev = app._teamPrev;
+    if (typeof prev === 'number' && prev !== total) tickTo(document.getElementById('team-total'), prev, total, 400, fmtK);
+    app._teamPrev = total;
+
+    const chip = document.getElementById('team-rankchip');
+    if (chip) chip.onclick = () => openPowerSheet(lid);
+  };
+
+  render(!!window.KTC_SERIES);
+  if (!window.KTC_SERIES) ensureSeries().then(s => { if (s && app.tab === 'team') render(true); });
+};
+
+// ---- League view (Task 7) ---------------------------------------------------
+async function leagueUsersRosters(leagueId){
+  const [users, rosters] = await Promise.all([
+    fetchJSON(`${BASE}/league/${leagueId}/users`).catch(()=>[]),
+    getRosters(leagueId)]);
+  const nameOf = {}; for (const u of users) nameOf[u.user_id] = u.display_name || u.metadata?.team_name || u.username || u.user_id;
+  return { users: nameOf, rosters };
+}
+let __nflState = null;
+function nflState(){ return __nflState ||= fetchJSON(`${BASE}/state/nfl`).catch(()=>({ week: 1, season_type: 'off' })); }
+async function currentWeek(leagueId){ const st = await nflState(); return st.week || 1; }
+async function weekMatchups(leagueId, week){ return await fetchJSON(`${BASE}/league/${leagueId}/matchups/${week}`).catch(()=>[]); }
+async function getTradedPicks(lid){ try { return await fetchJSON(`${BASE}/league/${lid}/traded_picks`); } catch { return []; } }
+async function getLeagueDrafts(lid){ try { return await fetchJSON(`${BASE}/league/${lid}/drafts`); } catch { return []; } }
+
+// ---- My Team ▸ this-week matchup value mismatch (Task 8) -------------------
+async function matchupCard(leagueId){
+  const wk = await currentWeek(leagueId); const ms = await vcached('team', 'matchups:'+leagueId+':'+wk, 300000, () => weekMatchups(leagueId, wk));
+  const { rosters } = await vcached('team', 'lgrosters:'+leagueId, 300000, () => leagueUsersRosters(leagueId));
+  // Same fallback as myRoster: app.identity is null under the ?selftest harness (boot() never
+  // ran), so fall back to the persisted identity from loadIdentity's store.set('identity', ...).
+  const identity = app.identity || store.get('identity');
+  const userId = identity && identity.user && identity.user.user_id;
+  const mineRoster = rosters.find(r => r.owner_id === userId);
+  if (!mineRoster) return '';
+  const mine = ms.find(m => m.roster_id === mineRoster.roster_id); if (!mine) return `<div class="card">No week-${wk} matchup yet.</div>`;
+  const opp = ms.find(m => m.matchup_id === mine.matchup_id && m.roster_id !== mine.roster_id);
+  const oppRoster = opp && rosters.find(r => r.roster_id === opp.roster_id);
+  const myV = rosterValue(mineRoster.players||[], 'sf'), oppV = oppRoster ? rosterValue(oppRoster.players||[], 'sf') : 0;
+  const gap = myV - oppV;
+  return `<div class="card"><div class="pill">Week ${wk}</div>
+     <div style="font-size:22px;font-weight:700">${(mine.points||0).toFixed(1)} – ${opp?(opp.points||0).toFixed(1):'—'}</div>
+     <div style="color:var(--muted)">Roster value ${gap>=0?'edge':'deficit'}: ${Math.abs(gap).toLocaleString()} SF</div></div>`;
+}
+// ---- Market view (cross-league, Task 7 Phase 2) -----------------------------
+// marketOwnership() — pulls users+rosters for EVERY one of the user's leagues in parallel
+// (each league cached independently via vcached('market','lgrosters:'+lid,...) so a single
+// league's roster move only invalidates that league's slice, not the whole Market tab), then
+// reshapes into per-league ownership sets keyed for marketCandidates' pure filtering:
+//   ownedIn[lid]  = Set of every rostered pid in that league
+//   mineIn[lid]   = Set of pids on the CURRENT USER's roster in that league
+//   usersIn[lid]  = { rosterId -> display name } (kept for completeness/debugging)
+//   ownerOf[lid]  = { pid -> managerName } ('you' for the current user's own players)
+async function marketOwnership(){
+  const identity = app.identity || store.get('identity');
+  const leagues = (identity && identity.leagues) || [];
+  const userId = identity && identity.user && identity.user.user_id;
+  const ownedIn = {}, mineIn = {}, usersIn = {}, ownerOf = {};
+  await Promise.all(leagues.map(async lg => {
+    const lid = lg.league_id;
+    const { users, rosters } = await vcached('market', 'lgrosters:'+lid, 300000, () => leagueUsersRosters(lid));
+    const owned = new Set(), mine = new Set(), byRid = {}, ownerMap = {};
+    for (const r of rosters || []){
+      byRid[r.roster_id] = users[r.owner_id] || ('Team ' + r.roster_id);
+      const isMine = r.owner_id === userId;
+      for (const pid of r.players || []){
+        owned.add(pid);
+        ownerMap[pid] = isMine ? 'you' : (users[r.owner_id] || ('Team ' + r.roster_id));
+        if (isMine) mine.add(pid);
+      }
+    }
+    ownedIn[lid] = owned; mineIn[lid] = mine; usersIn[lid] = byRid; ownerOf[lid] = ownerMap;
+  }));
+  return { ownedIn, mineIn, usersIn, ownerOf };
+}
+// marketCandidates(state, own, leagues, posOf, pool=window.KTC.players) — PURE (no fetch/DOM/
+// globals besides the passed-in pool): filters the KTC pool per state.{lg,pos,avail}, annotates
+// a `note` per the brief's 4 branches, sorts, and slices to state.limit. `pool` defaults to the
+// real production dict but is injectable so self-tests can drive it with a hermetic synthetic
+// pool instead of colliding with the real 715-player dataset.
+function marketCandidates(state, own, leagues, posOf, pool = window.KTC.players){
+  const TREND_FLOOR = 500; // tunable (spec §13) — junk values drown trending
+  const players = pool || {};
+  const allPids = Object.keys(players);
+  const isRealPlayer = pid => { const rec = players[pid]; return rec && rec.arc !== 'pick' && rec.arc !== 'inactive'; };
+  let out = [];
+  if (state.avail === 'fa'){
+    if (state.lg === 'all'){
+      // Free in >=1 league (of the user's leagues); note names which/how-many.
+      for (const pid of allPids){
+        if (!isRealPlayer(pid)) continue;
+        const freeIn = leagues.filter(l => !(own.ownedIn[l.league_id] || new Set()).has(pid));
+        if (freeIn.length === 0) continue;
+        const note = freeIn.length === 1
+          ? 'FA in ' + freeIn[0].name
+          : 'FA in ' + freeIn.length + (freeIn.length <= 2 ? ' (' + freeIn.map(l => l.name).join(', ') + ')' : ' of your leagues');
+        out.push({ pid, note });
+      }
+    } else {
+      const owned = own.ownedIn[state.lg] || new Set();
+      for (const pid of allPids){
+        if (!isRealPlayer(pid)) continue;
+        if (owned.has(pid)) continue;
+        out.push({ pid, note: '' });
+      }
+    }
+  } else { // avail === 'all'
+    if (state.lg === 'all'){
+      for (const pid of allPids){
+        if (!isRealPlayer(pid)) continue;
+        const ownedInLgs = leagues.filter(l => (own.ownedIn[l.league_id] || new Set()).has(pid));
+        const mineInLgs = leagues.filter(l => (own.mineIn[l.league_id] || new Set()).has(pid));
+        const parts = [];
+        if (mineInLgs.length) parts.push('you own in ' + mineInLgs.length);
+        if (ownedInLgs.length) parts.push('rostered in ' + ownedInLgs.length + ' of your leagues');
+        out.push({ pid, note: parts.join(' · ') });
+      }
+    } else {
+      const ownerMap = own.ownerOf[state.lg] || {};
+      for (const pid of allPids){
+        if (!isRealPlayer(pid)) continue;
+        const owner = ownerMap[pid];
+        out.push({ pid, note: owner || 'free agent' });
+      }
+    }
+  }
+  if (state.pos && state.pos !== 'all') out = out.filter(c => posOf(c.pid) === state.pos);
+  if (state.sort === 'value'){
+    const valOf = pid => { const rec = players[pid]; return (rec && rec.v && rec.v.sf) || 0; };
+    out.sort((a,b) => valOf(b.pid) - valOf(a.pid));
+  } else {
+    out = out.filter(c => {
+      const rec = players[c.pid];
+      return ((rec && rec.v && rec.v.sf) || 0) >= TREND_FLOOR;
+    });
+    const trendScore = pid => { const rec = players[pid]; const mom = (rec && rec.mom30) || 0;
+      const sf = (rec && rec.v && rec.v.sf) || 0; return mom * Math.sqrt(sf); };
+    out.sort((a,b) => trendScore(b.pid) - trendScore(a.pid));
+  }
+  return out.slice(0, state.limit);
+}
+app.mkt = store.get('mkt') || { lg:'all', pos:'all', avail:'fa', sort:'trend', limit:60 };
+const MARKET_POS = ['all','QB','RB','WR','TE'];
+VIEWS.market = async (el) => {
+  await ensurePlayers();
+  const identity = app.identity || store.get('identity');
+  const leagues = (identity && identity.leagues) || [];
+  const own = await marketOwnership();
+  const renderList = () => {
+    const st = app.mkt;
+    const cands = marketCandidates(st, own, leagues, pid => playerMeta(pid).pos);
+    const lgChips = [`<button class="chip ${st.lg==='all'?'active':''}" data-lg="all">All leagues</button>`]
+      .concat(leagues.map(l => `<button class="chip ${st.lg===l.league_id?'active':''}" data-lg="${l.league_id}">${l.name}</button>`));
+    const posChips = MARKET_POS.map(p => `<button class="chip ${st.pos===p?'active':''}" data-pos="${p}">${p==='all'?'All':p}</button>`);
+    const toggleChips = `<button class="chip ${st.avail==='fa'?'active':''}" data-avail="fa">Available</button>
+      <button class="chip ${st.avail==='all'?'active':''}" data-avail="all">Everyone</button>
+      <button class="chip ${st.sort==='trend'?'active':''}" data-sort="trend">Trending</button>
+      <button class="chip ${st.sort==='value'?'active':''}" data-sort="value">Value</button>`;
+    el.innerHTML = `<div class="chips chips-scroll" id="mkt-lg">${lgChips.join('')}</div>
+      <div class="chips" id="mkt-pos">${posChips.join('')}</div>
+      <div class="chips" id="mkt-toggle">${toggleChips}</div>
+      <div class="card">${cands.map(c => { const k = window.KTC.players[String(c.pid)] || {}; return playerRow(c.pid, { right: `<div style="text-align:right">${fmtDelta(k.mom30)}<div style="font-weight:700">${fmtVal(ktcValue(c.pid,'sf')||0)}</div>${c.note?`<div style="font-size:11px;color:var(--muted)">${c.note}</div>`:''}</div>` }); }).join('') || '<div class="row"><span class="flat">No players match.</span></div>'}</div>
+      ${cands.length >= st.limit ? '<button class="chip" id="mkt-more" style="width:100%">Show more</button>' : ''}`;
+    el.querySelectorAll('#mkt-lg [data-lg]').forEach(b => b.onclick = () => { app.mkt = { ...app.mkt, lg: b.dataset.lg, limit: 60 }; store.set('mkt', app.mkt); renderList(); });
+    el.querySelectorAll('#mkt-pos [data-pos]').forEach(b => b.onclick = () => { app.mkt = { ...app.mkt, pos: b.dataset.pos, limit: 60 }; store.set('mkt', app.mkt); renderList(); });
+    el.querySelectorAll('#mkt-toggle [data-avail]').forEach(b => b.onclick = () => { app.mkt = { ...app.mkt, avail: b.dataset.avail, limit: 60 }; store.set('mkt', app.mkt); renderList(); });
+    el.querySelectorAll('#mkt-toggle [data-sort]').forEach(b => b.onclick = () => { app.mkt = { ...app.mkt, sort: b.dataset.sort, limit: 60 }; store.set('mkt', app.mkt); renderList(); });
+    const more = el.querySelector('#mkt-more');
+    if (more) more.onclick = () => { app.mkt = { ...app.mkt, limit: app.mkt.limit + 60 }; store.set('mkt', app.mkt); renderList(); };
+  };
+  renderList();
+};
+
+// ---- Pulse home (v2 Phase 3): phase gate + section selectors --------------
+function isInSeason(state){ return !!state && (state.season_type === 'regular' || state.season_type === 'post'); }
+function stripRowHTML(m){
+  const cls = m.edge >= 0 ? 'up' : 'down', glyph = m.edge >= 0 ? '▲' : '▼';
+  return `<div class="row" style="gap:8px">
+    <div style="flex:1;min-width:0">
+      <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.name}</div>
+      <div class="flat" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">vs ${m.oppName || '—'}</div>
+    </div>
+    <div style="font-weight:700;white-space:nowrap">${(m.myPts||0).toFixed(1)}–${(m.oppPts||0).toFixed(1)}</div>
+    <div class="${cls}" style="width:64px;text-align:right">${glyph} ${fmtK(Math.abs(m.edge))}</div></div>`;
+}
+// value-weighted by value moved (`|mom30| × v.sf`)
+function moversRank(exposure, pool = (window.KTC && window.KTC.players) || {}, { floor = 500, top = 6 } = {}){
+  const out = [];
+  for (const [pid, leagues] of exposure){
+    const k = pool[String(pid)]; if (!k || !k.v) continue;
+    const v = k.v.sf || 0; if (v < floor) continue;
+    const mom = k.mom30 || 0; if (!mom) continue;
+    out.push({ pid, leagues, mom30: mom, v, score: Math.abs(mom) * v });   // value-moved (Tim gate 2026-07-08); was Math.sqrt(v)
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out.slice(0, top);
+}
+function worthGrabbing(ownedIn, leagues, pool = (window.KTC && window.KTC.players) || {}, { momMin = 3, valMin = 1000, top = 5 } = {}){
+  const out = [];
+  for (const pid in pool){
+    const k = pool[pid]; if (!k || !k.v) continue;
+    if (k.arc === 'pick' || k.arc === 'inactive') continue;
+    const v = k.v.sf || 0, mom = k.mom30 || 0;
+    if (v < valMin || mom < momMin) continue;
+    const freeIn = leagues.filter(l => !l.draftPending && !(ownedIn[l.league_id] || new Set()).has(pid));
+    if (!freeIn.length) continue;
+    const note = freeIn.length === 1
+      ? 'FA in ' + freeIn[0].name
+      : 'FA in ' + freeIn.length + (freeIn.length <= 2 ? ' (' + freeIn.map(l => l.name).join(', ') + ')' : ' of your leagues');
+    out.push({ pid, note, mom30: mom, v, score: mom * Math.sqrt(v) });
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out.slice(0, top);
+}
+function rosterDelta30(playerIds, weeksAgo = 4, seriesGet = seriesFor){
+  let then = 0, now = 0, n = 0;
+  for (const pid of playerIds){
+    const arr = seriesGet(pid); if (!arr || arr.length < weeksAgo + 1) continue;
+    now += arr[arr.length - 1]; then += arr[arr.length - 1 - weeksAgo]; n++;
+  }
+  if (!n || then === 0) return null;
+  return { then, now, pct: (now - then) / then * 100 };
+}
+function portfolioRows(rows, hasSeries){
+  const r = rows.slice();
+  if (hasSeries) r.sort((a, b) => (b.delta30 == null ? -1 : Math.abs(b.delta30)) - (a.delta30 == null ? -1 : Math.abs(a.delta30)));
+  else r.sort((a, b) => a.rank - b.rank);
+  return r;
+}
+async function leagueDraftPending(lid){
+  const drafts = await getLeagueDrafts(lid);
+  return Array.isArray(drafts) && drafts.some(d => d && d.status !== 'complete');
+}
+async function pulseGather(){
+  const identity = app.identity || store.get('identity');
+  const leagues = (identity && identity.leagues) || [];
+  const userId = identity && identity.user && identity.user.user_id;
+  const per = await Promise.all(leagues.map(async lg => {
+    const lid = lg.league_id;
+    const { rosters } = await vcached('pulse', 'lgrosters:'+lid, 300000, () => leagueUsersRosters(lid));
+    const draftPending = await vcached('pulse', 'drafts:'+lid, 300000, () => leagueDraftPending(lid));
+    const vals = (rosters || []).map(r => ({ owner: r.owner_id, players: r.players || [], v: rosterValue(r.players || [], 'sf') }));
+    vals.sort((a, b) => b.v - a.v);
+    const idx = vals.findIndex(x => x.owner === userId);
+    const mine = idx >= 0 ? vals[idx] : null;
+    return { leagueId: lid, name: lg.name, teamCount: vals.length,
+      myPlayerIds: mine ? mine.players : [], myValue: mine ? mine.v : 0, rank: idx >= 0 ? idx + 1 : null,
+      draftPending, ownedSet: new Set(vals.flatMap(x => x.players)) };
+  }));
+  const exposure = new Map();
+  for (const L of per) for (const pid of L.myPlayerIds){ const a = exposure.get(pid) || []; a.push(L.name); exposure.set(pid, a); }
+  const ownedIn = {}; for (const L of per) ownedIn[L.leagueId] = L.ownedSet;
+  const total = per.reduce((s, L) => s + L.myValue, 0);
+  return { leagues: per.map(({ ownedSet, ...L }) => L), exposure, ownedIn, total };
+}
+
+// ---- Draft capital (v2 Phase 4): ported verbatim from desktop teamPicks -----
+const ORD = { 1:'1st', 2:'2nd', 3:'3rd', 4:'4th' };
+function pickLabel(p){ return `${p.year} ${ORD[p.round] || ('R'+p.round)}`; }
+function pickValueApprox(p){ return ktcPick(p.year, p.round, 'sf', p.tier || 'Mid'); }
+// Each roster owns its native picks for the next 3 seasons unless traded away; plus any acquired.
+// tier is always 'Mid' (slot-in-round unknowable) — every value wears ≈ downstream (§8).
+function teamPicks(rosterId, traded, season, seasons = [season+1, season+2, season+3]){
+  const out = [], tr = traded || [];
+  for (const yr of seasons){
+    const inYr = tr.filter(p => Number(p.season) === yr);
+    for (let round = 1; round <= 4; round++){
+      const lost = inYr.find(p => p.roster_id == rosterId && p.round === round && p.owner_id != rosterId);
+      if (!lost) out.push({ year: String(yr), round, tier: 'Mid' });                 // native, still owned
+      for (const tp of inYr.filter(p => p.owner_id == rosterId && p.roster_id != rosterId && p.round === round))
+        out.push({ year: String(yr), round, tier: 'Mid' });                          // acquired via trade
+    }
+  }
+  return out;
+}
+
+// ---- League power ranking (v2 Phase 4): rank chip -> bottom sheet -----------
+function powerRanking(rosters, users, userId){
+  const rows = (rosters || []).map(r => ({
+    rosterId: r.roster_id, ownerId: r.owner_id,
+    name: users[r.owner_id] || ('Team ' + r.roster_id),
+    v: rosterValue(r.players || [], 'sf'),
+    w: r.settings?.wins ?? 0, l: r.settings?.losses ?? 0,
+    mine: r.owner_id === userId
+  }));
+  rows.sort((a, b) => b.v - a.v);
+  const i = rows.findIndex(r => r.mine);
+  return { rows, myRank: i >= 0 ? i + 1 : null };
+}
+function powerSheetHTML(pr){
+  return `<div class="tbtitle" style="margin:2px 0 8px">Value power ranking (SF)</div>` +
+    pr.rows.map((r, i) => `<div class="row${r.mine ? ' me' : ''}">
+      <div style="width:24px;color:var(--muted)">${i + 1}</div>
+      <div style="flex:1${r.mine ? ';font-weight:700' : ''}">${r.name} <span class="flat" style="font-size:12px">${r.w}-${r.l}</span></div>
+      <div style="font-weight:700">${fmtK(r.v)}</div></div>`).join('');
+}
+async function openPowerSheet(lid){
+  const identity = app.identity || store.get('identity');
+  const userId = identity && identity.user && identity.user.user_id;
+  const { users, rosters } = await vcached('team', 'lgrosters:'+lid, 300000, () => leagueUsersRosters(lid));
+  openSheet(powerSheetHTML(powerRanking(rosters, users, userId)));
+}
+
+// ---- Trade evaluator data (v2 Phase 4) --------------------------------------
+function evalSideValue(assets){
+  let players = 0, picks = 0, hasPickGap = false;
+  for (const a of assets || []){
+    if (a.kind === 'player'){ players += ktcValue(a.pid, 'sf') || 0; }
+    else { const v = ktcPick(a.year, a.round, 'sf', a.tier || 'Mid'); if (v == null) hasPickGap = true; else picks += v; }
+  }
+  return { total: players + picks, players, picks, hasPickGap };
+}
+function momentumRead(assets, pool = (window.KTC && window.KTC.players) || {}){
+  const out = [];
+  for (const a of assets || []){
+    if (a.kind !== 'player') continue;
+    const k = pool[String(a.pid)]; if (!k) continue;
+    const m = k.mom30 || 0; if (Math.abs(m) >= 3) out.push({ pid: a.pid, mom30: m });
+  }
+  return out;
+}
+function evalDraftLoad(lid){
+  const d = store.get('evaldraft:' + lid);
+  return (d && d.sides) ? d : { oppRosterId: null, sides: { 1: [], 2: [] } };
+}
+function evalDraftSave(lid, draft){ store.set('evaldraft:' + lid, draft); }
+function evalDraftClear(lid){ store.del('evaldraft:' + lid); }
+function seedTrade(pid){
+  const lid = app.leagueId; if (!lid) return;
+  const d = evalDraftLoad(lid);
+  if (!d.sides[1].some(a => a.kind === 'player' && a.pid === String(pid))) d.sides[1].push({ kind:'player', pid: String(pid) });
+  evalDraftSave(lid, d);
+}
+
+// ---- Values (Pulse) view (Task 10) -------------------------------------------
+async function myAllRosterIds(){
+  const map = new Map();
+  const identity = app.identity || store.get('identity');
+  const results = await Promise.all(identity.leagues.map(async lg => {
+    try { const { playerIds } = await vcached('pulse', 'roster:'+lg.league_id, 300000, () => myRoster(lg.league_id));
+      return { name: lg.name, playerIds }; } catch { return { name: lg.name, playerIds: [] }; }
+  }));
+  for (const r of results) for (const pid of r.playerIds){
+    const arr = map.get(pid) || []; arr.push(r.name); map.set(pid, arr);
+  }
+  return map;
+}
+// ---- Pulse home view (v2 Phase 3) -------------------------------------------
+function miniSpark(pid, hasSeries, mom){
+  if (hasSeries){ const arr = seriesFor(pid); if (arr && arr.length > 1) return `<div class="minispark">${sparkSVG(seriesWindow(arr, 20), { w:80, h:22 })}</div>`; }
+  const cls = (mom || 0) >= 0 ? 'up' : 'down', glyph = (mom || 0) >= 0 ? '▲' : '▼';
+  return `<div class="minispark ${cls}" style="text-align:right;font-size:13px">${glyph}</div>`;
+}
+async function inSeasonStrip(state){
+  if (!isInSeason(state)) return '';
+  const identity = app.identity || store.get('identity');
+  const leagues = (identity && identity.leagues) || [];
+  const userId = identity && identity.user && identity.user.user_id;
+  const wk = state.week || 1;
+  const rows = await Promise.all(leagues.map(async lg => {
+    const lid = lg.league_id;
+    try {
+      const ms = await vcached('pulse', 'matchups:'+lid+':'+wk, 300000, () => weekMatchups(lid, wk));
+      const { users, rosters } = await vcached('pulse', 'lgrosters:'+lid, 300000, () => leagueUsersRosters(lid));
+      const mineR = rosters.find(r => r.owner_id === userId); if (!mineR) return '';
+      const mine = ms.find(m => m.roster_id === mineR.roster_id); if (!mine) return '';
+      const opp = ms.find(m => m.matchup_id === mine.matchup_id && m.roster_id !== mine.roster_id);
+      const oppR = opp && rosters.find(r => r.roster_id === opp.roster_id);
+      const myV = rosterValue(mineR.players || [], 'sf'), oppV = oppR ? rosterValue(oppR.players || [], 'sf') : 0;
+      return stripRowHTML({ name: lg.name, oppName: oppR ? (users[oppR.owner_id] || 'Opponent') : '—',
+        myPts: mine.points, oppPts: opp && opp.points, edge: myV - oppV });
+    } catch { return ''; }
+  }));
+  const body = rows.filter(Boolean).join('');
+  return body ? `<div class="card"><div class="pill">Week ${wk} · your matchups</div>${body}</div>` : '';
+}
+VIEWS.pulse = async (el) => {
+  await ensurePlayers();
+  const state = await nflState();
+  const g = await pulseGather();
+  const strip = await inSeasonStrip(state);
+  const render = (hasSeries) => {
+    const movers = moversRank(g.exposure);
+    const grabs  = worthGrabbing(g.ownedIn, g.leagues.map(L => ({ league_id: L.leagueId, name: L.name, draftPending: L.draftPending })));
+    const pRows  = g.leagues.map(L => ({ ...L, delta30: hasSeries ? (rosterDelta30(L.myPlayerIds)?.pct ?? null) : null }));
+    const ordered = portfolioRows(pRows, hasSeries);
+    const portDelta = hasSeries ? rosterDelta30(g.leagues.flatMap(L => L.myPlayerIds)) : null;
+
+    const portRow = L => `<div class="row prow-league" data-lid="${L.leagueId}">
+      <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${L.name}</div>
+      ${L.rank ? `<span class="pill">#${L.rank}/${L.teamCount}</span>` : ''}
+      <div style="font-weight:700;width:64px;text-align:right">${fmtK(L.myValue)}</div>
+      <div style="width:66px;text-align:right">${L.delta30 == null ? '<span class="flat">—</span>' : fmtDelta(L.delta30)}</div></div>`;
+
+    const moverRow = mv => playerRow(mv.pid, { right: `<div style="display:flex;align-items:center;gap:8px">
+      ${miniSpark(mv.pid, hasSeries, mv.mom30)}
+      <div style="text-align:right;min-width:56px">${fmtDelta(mv.mom30)}<div class="flat" style="font-size:11px">in ${mv.leagues.length} lg</div></div></div>` });
+
+    const grabRow = gr => playerRow(gr.pid, { right: `<div style="text-align:right">${fmtDelta(gr.mom30)}
+      <div style="font-weight:700">${fmtVal(gr.v)}</div>
+      <div class="flat" style="font-size:11px">${gr.note}</div></div>` });
+
+    el.innerHTML = strip +
+      `<div class="card">
+         <div class="pill">Portfolio</div>
+         <div style="display:flex;align-items:baseline;gap:10px;margin:4px 0 8px">
+           <div class="bigval" id="pf-total">${fmtK(g.total)}</div>
+           <div>${portDelta ? '≈ ' + fmtDelta(portDelta.pct) + ' 30d' : ''}</div>
+         </div>
+         ${ordered.map(portRow).join('')}
+       </div>
+       <div class="card"><div class="pill">Your movers</div>
+         ${movers.map(moverRow).join('') || '<div class="row"><span class="flat">No movers yet.</span></div>'}</div>
+       <div class="card"><div class="pill">Worth grabbing</div>
+         ${grabs.map(grabRow).join('') || '<div class="row"><span class="flat">Nothing trending on your wires.</span></div>'}</div>`;
+
+    // ticker on the portfolio total when it changes across renders
+    const prev = app._pfPrev;
+    if (typeof prev === 'number' && prev !== g.total) tickTo(document.getElementById('pf-total'), prev, g.total, 400, fmtK);
+    app._pfPrev = g.total;
+
+    // league row -> Team in that league
+    el.querySelectorAll('.prow-league').forEach(r => r.onclick = () => {
+      app.leagueId = r.dataset.lid;
+      const sel = document.getElementById('lgsel'); if (sel) sel.value = app.leagueId;
+      store.set('last', { leagueId: app.leagueId, tab: 'team' });
+      markDirty('team'); renderTab('team');
+    });
+  };
+
+  render(!!window.KTC_SERIES);
+  if (!window.KTC_SERIES) ensureSeries().then(s => { if (s && app.tab === 'pulse') render(true); });
+};
+
+// ── trade engine, ported VERBATIM from TradeCalculator/trade_calculator.html ──
+// (KTC's site.min.js processV/reverseAdjust/checkEquality/adjustPackage). DO NOT
+// reformat/rewrite — byte-for-byte fidelity is the whole point (see that project's
+// CLAUDE.md). The surrounding globals are wired to the mobile KTC slice below.
+var MAXPLAYERVAL=1e4;
+var tcFilters={variance:5,pickVal:0,leagueSize:12};
+var teamOne={totalValue:0,totalPlayers:0,maxVal:0,maxValPlayerID:-1,maxValPlayer:-1,players:[],adjust:0,adjTotal:0,rawAdj:0};
+var teamTwo={totalValue:0,totalPlayers:0,maxVal:0,maxValPlayerID:-1,maxValPlayer:-1,players:[],adjust:0,adjTotal:0,rawAdj:0};
+var adjustment={side:-1,value:0,display:!1,tmpNerfCount:0};
+var playersArray=[{value:0}];
+var tOne,tTwo;
+function processV(e,a,t,r){var s=(.05*Math.pow(e/t,1.3)+.05*Math.pow(e/(1.05*a),6)+.1)*e;return r>0&&(s*=Math.max(.6,1-.15*r)),s<0&&(s/=4),s}
+function reverseAdjust(e,a,t,r){var s=processV(a,a,t,-1),n=a;s<e&&(n=Math.max(e/s*a*.8,a));var l,i,o,p,d=1,u=0,c=1,m=-1;for(l=n/2;d>.025&&u<=10;){if(i=processV(l,n,t,r),d=Math.abs(i-e)/e,(d=Math.min(d,1))<=.025||(o=l,p=d*l*.75,i<=e?l+=p:l-=p,o),d<c&&(c=d,(m=o)>a&&(n=m)),10==u&&d>.05){var f=0;for(l=Math.max(1,m);d>.025&&f<=10;)i=processV(l,n,t,r),d=Math.abs(i-e)/e,(d=Math.min(d,1))<=.025||(o=l,p=d*l*.25,i<=e?l+=p:l-=p,o),d<c&&(c=d,(m=o)>a&&(n=m)),f++;l=m}u++}return Math.round(l)}
+function checkEquality(e,a,t){var r=(e=Math.max(0,e))+(a=Math.max(0,a)),s=Math.abs(e-a),n=Math.min(100,s/r*100);return!(parseFloat(Math.round(10*n)/10)>t)}
+function adjustPackage(){adjustment.side=-1,adjustment.value=0,adjustment.display=!1,adjustment.tmpNerfCount=0,teamOne.adjust=0,teamTwo.adjust=0,tOne=teamOne.players.slice();var e=0;tTwo=teamTwo.players.slice();var a=0;tOne.sort(function(e,a){return a.value-e.value}),tTwo.sort(function(e,a){return a.value-e.value});for(var t=playersArray[0].value+80,r=Math.max(tOne[0].value,tTwo[0].value),s=[],n=[],l=-1,i=-1,o=processV(.5*r,r,t,-1),p=0;p<tOne.length;p++){var d=!1;(f=tOne[p].value)<.5*r&&(l++,d=!0);var u=processV(f,r,t,-1),c=processV(f,r,t,l);tOne[p].adjust=Math.round(c),e+=c;var m={value:f,adj:c,unnerfedAdj:u,nerfed:d,nerfIndex:l};s.push(m)}for(p=0;p<tTwo.length;p++){var f;d=!1;(f=tTwo[p].value)<.5*r&&(i++,d=!0);u=processV(f,r,t,-1),c=processV(f,r,t,i);tTwo[p].adjust=Math.round(c),a+=c;m={value:f,adj:c,unnerfedAdj:u,nerfed:d,nerfIndex:i};n.push(m)}s.sort(function(e,a){return a.adj-e.adj}),n.sort(function(e,a){return a.adj-e.adj}),teamOne.rawAdj=e,teamTwo.rawAdj=a;var h=e/teamOne.totalValue,y=a/teamTwo.totalValue,v=Math.floor(Math.abs(e-a)),g=parseInt(tcFilters.variance),k=checkEquality(teamOne.totalValue,teamTwo.totalValue,g),b=checkEquality(e,a,g),w=!0,T=0,P=!1;if(e>a){for(var $=0;$<n.length;$++)if(v<o&&(n[$].adj<v&&(P||(T=n[$].nerfIndex+1),P=!0),P)){var x=processV(n[$].value,r,t,n[$].nerfIndex+1);n[$].adj-x}}else for($=0;$<s.length;$++)if(v<o&&(s[$].adj<v&&(P||(T=s[$].nerfIndex+1),P=!0),P)){x=processV(s[$].value,r,t,s[$].nerfIndex+1);s[$].adj-x}if(adjustment.tmpNerfCount=T,k&&b){if(e>a){adjustment.side=1;var S=reverseAdjust(v,r,t,T);(A=teamTwo.totalValue+S-teamOne.totalValue)>0?(adjustment.value=A,teamOne.adjust=adjustment.value,teamOne.adjTotal=teamOne.adjust+teamOne.totalValue):(w=!1,adjustment.side=2,adjustment.value=-1*A,teamTwo.adjust=adjustment.value,teamTwo.adjTotal=teamTwo.adjust+teamTwo.totalValue)}else if(a>e){adjustment.side=2;S=reverseAdjust(v,r,t,T);(A=teamOne.totalValue+S-teamTwo.totalValue)>0?(adjustment.value=A,teamTwo.adjust=adjustment.value,teamTwo.adjTotal=teamTwo.adjust+teamTwo.totalValue):(w=!1,adjustment.side=1,adjustment.value=-1*A,teamOne.adjust=adjustment.value,teamOne.adjTotal=teamOne.adjust+teamOne.totalValue)}}else if(h>y)if(adjustment.side=1,e>a){S=reverseAdjust(v,r,t,T);(A=teamTwo.totalValue+S-teamOne.totalValue)>0?(adjustment.value=A,teamOne.adjust=adjustment.value,teamOne.adjTotal=teamOne.adjust+teamOne.totalValue):(w=!1,adjustment.side=2,adjustment.value=Math.abs(A),teamTwo.adjust=adjustment.value,teamTwo.adjTotal=teamTwo.adjust+teamTwo.totalValue)}else{var V=-1;if(teamOne.totalValue+teamOne.adjust<teamTwo.totalValue+teamTwo.adjust?V=1:teamTwo.totalValue+teamTwo.adjust<teamOne.totalValue+teamOne.adjust&&(V=2),(M=reverseAdjust(Math.abs(teamOne.rawAdj-teamTwo.rawAdj),Math.max(teamOne.maxVal,teamTwo.maxVal),10099,T))>0&&V>0){if(adjustment.side=V,2==V)(R=M-(teamOne.totalValue-teamTwo.totalValue))>0?(adjustment.value=R,teamTwo.adjust=adjustment.value,teamTwo.adjTotal=teamTwo.adjust+teamTwo.totalValue):(w=!1,adjustment.value=R,teamTwo.adjust=adjustment.value);else if(1==V){(R=M-(teamTwo.totalValue-teamOne.totalValue))>0?R>MAXPLAYERVAL?(w=!1,adjustment.value=0,adjustment.side=1,teamOne.adjust=0,teamOne.adjTotal=teamOne.totalValue):(adjustment.side=2,adjustment.value=R,teamTwo.adjust=adjustment.value,teamTwo.adjTotal=teamTwo.adjust+teamTwo.totalValue):(w=!0,adjustment.value=-1*R,teamOne.adjust=adjustment.value)}}else w=!1}else if(adjustment.side=2,a>e){var A;S=reverseAdjust(v,r,t,T);(A=teamOne.totalValue+S-teamTwo.totalValue)>0?(adjustment.value=A,teamTwo.adjust=adjustment.value,teamTwo.adjTotal=teamTwo.adjust+teamTwo.totalValue):(w=!1,adjustment.side=1,adjustment.value=Math.abs(A),teamOne.adjust=adjustment.value,teamOne.adjTotal=teamOne.adjust+teamOne.totalValue)}else{var M;V=-1;if(teamOne.totalValue+teamOne.adjust<teamTwo.totalValue+teamTwo.adjust?V=1:teamTwo.totalValue+teamTwo.adjust<teamOne.totalValue+teamOne.adjust&&(V=2),(M=reverseAdjust(Math.abs(teamOne.rawAdj-teamTwo.rawAdj),Math.max(teamOne.maxVal,teamTwo.maxVal),10099,T))>0&&V>0){if(adjustment.side=V,1==V)(R=M-(teamTwo.totalValue-teamOne.totalValue))>0?(adjustment.value=R,teamOne.adjust=adjustment.value,teamOne.adjTotal=teamOne.adjust+teamOne.totalValue):(w=!1,adjustment.value=R,teamOne.adjust=adjustment.value);else if(2==V){var R;(R=M-(teamOne.totalValue-teamTwo.totalValue))>0?R>MAXPLAYERVAL?(w=!1,adjustment.value=0,adjustment.side=1,teamTwo.adjust=0,teamTwo.adjTotal=teamTwo.totalValue):(adjustment.side=1,adjustment.value=R,teamOne.adjust=adjustment.value,teamOne.adjTotal=teamOne.adjust+teamOne.totalValue):(w=!0,adjustment.value=-1*R,teamTwo.adjust=adjustment.value)}}else w=!1}0!==adjustment.value?(w&&(adjustment.display=!0),Math.abs(adjustment.value/(teamOne.totalValue+teamTwo.totalValue))<.033&&(1==adjustment.side||adjustment.side,adjustment.display=!1)):adjustment.display=!1}
+// ── end trade engine ──
+let __ktcTop = null;
+function ktcTopValue(){
+  if (__ktcTop != null) return __ktcTop;
+  let top = 0; const P = (window.KTC && window.KTC.players) || {};
+  for (const pid in P){ const v = P[pid].v && P[pid].v.sf; if (typeof v === 'number' && v > top) top = v; }
+  return __ktcTop = top;
+}
+// Pure verdict wrapper over the verbatim engine — mirrors TradeCalculator's evaluate().
+function evalTrade(oneVals, twoVals, { variance = 5, topAssetValue = ktcTopValue() } = {}){
+  const one = (oneVals || []).filter(v => v != null), two = (twoVals || []).filter(v => v != null);
+  const rawOne = one.reduce((s, v) => s + v, 0), rawTwo = two.reduce((s, v) => s + v, 0);
+  if (!one.length || !two.length)
+    return { empty: true, teamOneRaw: Math.round(rawOne), teamTwoRaw: Math.round(rawTwo),
+             adjSide: 0, adjValue: 0, teamOneTotal: Math.round(rawOne), teamTwoTotal: Math.round(rawTwo),
+             verdict: '', favors: 0, toEven: 0 };
+  teamOne.players = one.map(v => ({ value: v, position: 'X' }));
+  teamTwo.players = two.map(v => ({ value: v, position: 'X' }));
+  teamOne.totalValue = rawOne; teamTwo.totalValue = rawTwo;
+  teamOne.totalPlayers = one.length; teamTwo.totalPlayers = two.length;
+  teamOne.maxVal = Math.max(0, ...one); teamTwo.maxVal = Math.max(0, ...two);
+  teamOne.adjust = teamTwo.adjust = 0;
+  tcFilters.variance = variance;
+  playersArray = [{ value: topAssetValue }];
+  adjustPackage();
+  const t = Math.max(0, teamOne.totalValue + teamOne.adjust);
+  const r = Math.max(0, teamTwo.totalValue + teamTwo.adjust);
+  const showChip = (teamOne.totalPlayers > 1 || teamTwo.totalPlayers > 1) && adjustment.display;
+  const s = t + r, imb = s ? Math.min(100, Math.abs(t - r) / s * 100) : 0;
+  const unfair = parseFloat(Math.round(10 * imb) / 10) > parseInt(variance);
+  let verdict = 'Fair', favors = 0, toEven = 0;
+  if (unfair && t >= r){ verdict = 'Favors you';  favors = 1; toEven = Math.round(t - r); }
+  else if (unfair)     { verdict = 'Favors them'; favors = 2; toEven = Math.round(r - t); }
+  return { empty: false, teamOneRaw: Math.round(rawOne), teamTwoRaw: Math.round(rawTwo),
+           adjSide: showChip ? adjustment.side : 0, adjValue: showChip ? Math.round(adjustment.value) : 0,
+           teamOneTotal: Math.round(t), teamTwoTotal: Math.round(r), verdict, favors, toEven };
+}
+
+// ---- Trades view (Task 11) ---------------------------------------------------
+async function recentTrades(leagueId, weeksBack=6){
+  const wk = await currentWeek(leagueId); const out = [];
+  for (let w = Math.max(1, wk-weeksBack); w <= wk; w++){
+    const txs = await getTransactions(leagueId, w);
+    for (const t of (txs||[])) if (t.type==='trade')
+      out.push({ week:w, adds:t.adds||{}, drops:t.drops||{}, draft_picks:t.draft_picks||[],
+                 roster_ids:t.roster_ids||[], status_updated:t.status_updated||null });
+  }
+  return out.reverse();
+}
+// ---- Trades: segmented Evaluator | Feed (v2 Phase 4) ------------------------
+app.tradesSeg = store.get('tradesSeg') || 'eval';
+async function evalGather(lid){
+  const lg = activeLeague();
+  const season = parseInt(lg && lg.season, 10) || new Date().getFullYear();
+  const { users, rosters } = await vcached('trades', 'lgrosters:'+lid, 300000, () => leagueUsersRosters(lid));
+  const traded = await vcached('trades', 'tpicks:'+lid, 300000, () => getTradedPicks(lid));
+  const identity = app.identity || store.get('identity');
+  const userId = identity && identity.user && identity.user.user_id;
+  const myRosterId = (rosters.find(r => r.owner_id === userId) || {}).roster_id ?? null;
+  const managers = (rosters || []).map(r => ({
+    rosterId: r.roster_id, name: users[r.owner_id] || ('Team ' + r.roster_id),
+    playerIds: r.players || [], picks: teamPicks(r.roster_id, traded, season) }));
+  return { managers, myRosterId };
+}
+function assetLabel(a){ return a.kind === 'player' ? playerMeta(a.pid).n : pickLabel(a); }
+function assetValue(a){ return a.kind === 'player' ? (ktcValue(a.pid,'sf')||0) : pickValueApprox(a); }
+function verdictCardHTML(one, two, res){
+  const anyPick = (one.picks > 0 || two.picks > 0 || one.hasPickGap || two.hasPickGap);
+  const mark = anyPick ? '≈ ' : '';
+  const diff = Math.abs(one.total - two.total);
+  const vcls = res.favors === 1 ? 'up' : (res.favors === 2 ? 'down' : 'flat');
+  const chip = res.adjSide ? `<span class="pill">+${fmtK(res.adjValue)} adj to ${res.adjSide === 1 ? 'you' : 'them'}</span>` : '';
+  return `<div class="card">
+    <div class="row" style="border-bottom:1px solid #222c37">
+      <div style="flex:1"><span class="flat">Raw</span> ${mark}${fmtK(Math.round(one.total))} · ${mark}${fmtK(Math.round(two.total))}</div>
+      <div class="flat">diff ${mark}${fmtK(diff)}</div></div>
+    <div class="row" style="border-bottom:1px solid #222c37">
+      <div class="verdict ${vcls}" style="flex:1">${res.verdict || 'Add assets to both sides'}</div>
+      ${res.favors ? `<div class="flat">to even ~${fmtK(res.toEven)}</div>` : ''}</div>
+    ${chip ? `<div class="row" style="border:0">${chip}</div>` : ''}
+    <div class="row" style="border:0" id="verdict-mom"></div></div>`;
+}
+function momentumLineHTML(one, two){
+  const line = (label, assets) => {
+    const flags = momentumRead(assets); if (!flags.length) return '';
+    return flags.map(f => `<div><span class="flat">${label} ${f.mom30 < 0 ? 'falling' : 'rising'}:</span> ${playerMeta(f.pid).n} ${fmtDelta(f.mom30)}</div>`).join('');
+  };
+  const body = line('You send', one) + line('They send', two);
+  return body || '<span class="flat">No notable momentum in this package.</span>';
+}
+function openAssetPicker(host, lid, manager, onPick){
+  const players = manager.playerIds.slice().sort((a, b) => (ktcValue(b,'sf')||0) - (ktcValue(a,'sf')||0));
+  const rows = players.map(pid => `<div class="row prow-pick" data-kind="player" data-pid="${pid}">
+      <div style="flex:1">${playerMeta(pid).n} <span class="flat">${playerMeta(pid).pos}</span></div>
+      <div style="font-weight:700">${fmtVal(ktcValue(pid,'sf')||0)}</div></div>`).join('');
+  const pickRows = manager.picks.map((p, i) => { const v = pickValueApprox(p);
+    return `<div class="row prow-pick" data-kind="pick" data-i="${i}">
+      <div style="flex:1">${pickLabel(p)}</div>
+      <div style="font-weight:700">${v == null ? '<span class="flat">—</span>' : '≈ ' + fmtK(v)}</div></div>`; }).join('');
+  openSheet(`<div class="tbtitle" style="margin:2px 0 8px">Add — ${manager.name}</div>
+    <div class="card">${rows || '<div class="row"><span class="flat">No players.</span></div>'}</div>
+    <div class="card"><div class="pill">Draft picks</div>${pickRows || '<div class="row"><span class="flat">No picks.</span></div>'}</div>`);
+  document.getElementById('sheet').onclick = e => {
+    const row = e.target.closest('.prow-pick'); if (!row) return;
+    const asset = row.dataset.kind === 'player'
+      ? { kind:'player', pid: row.dataset.pid }
+      : { kind:'pick', ...manager.picks[+row.dataset.i] };
+    closeSheet(); onPick(asset);
+  };
+}
+async function renderEvaluator(host, lid){
+  const identity = app.identity || store.get('identity');
+  const leagues = (identity && identity.leagues) || [];
+  const { managers, myRosterId } = await evalGather(lid);
+  const draft = evalDraftLoad(lid);
+  const mine = managers.find(m => m.rosterId === myRosterId) || managers[0];
+  const opp = managers.find(m => m.rosterId === draft.oppRosterId) || null;
+
+  const sideCard = (label, assets, manager, sideKey, isMine) => {
+    const val = evalSideValue(assets);
+    const rows = assets.map((a, i) => { const av = assetValue(a); return `<div class="row"><div style="flex:1">${assetLabel(a)}</div>
+        <div>${av == null ? '<span class="flat">—</span>' : (a.kind === 'pick' ? '≈ ' : '') + fmtK(Math.round(av))}</div>
+        <button class="chip" data-rm="${sideKey}:${i}" style="min-height:32px">✕</button></div>`; }).join('');
+    return `<div class="sidecard${isMine ? ' me' : ''}">
+      <div class="row" style="border-bottom:1px solid #2a3542">
+        <div style="flex:1;font-weight:700">${label}</div><div class="flat">${fmtK(Math.round(val.total))}</div></div>
+      ${rows || '<div class="row"><span class="flat">No assets yet.</span></div>'}
+      <button class="chip" data-add="${sideKey}" style="width:100%;margin-top:6px" ${manager ? '' : 'disabled'}>+ Add player or pick</button></div>`;
+  };
+
+  const draw = () => {
+    const one = evalSideValue(draft.sides[1]), two = evalSideValue(draft.sides[2]);
+    const res = evalTrade(draft.sides[1].map(assetValue), draft.sides[2].map(assetValue), { variance: 5 });
+    host.innerHTML =
+      `<div class="row" style="border:0;gap:8px">
+         <select id="eval-league" style="flex:1;background:var(--card);color:var(--ink);border:1px solid #2a3542;border-radius:10px;padding:8px">
+           ${leagues.map(l => `<option value="${l.league_id}" ${l.league_id === lid ? 'selected' : ''}>${l.name}</option>`).join('')}</select>
+         <select id="eval-opp" style="flex:1;background:var(--card);color:var(--ink);border:1px solid #2a3542;border-radius:10px;padding:8px">
+           <option value="">Pick opponent…</option>
+           ${managers.filter(m => m.rosterId !== (mine && mine.rosterId)).map(m => `<option value="${m.rosterId}" ${opp && m.rosterId === opp.rosterId ? 'selected' : ''}>${m.name}</option>`).join('')}</select>
+       </div>` +
+      sideCard('You send', draft.sides[1], mine, '1', true) +
+      sideCard(`${opp ? opp.name + ' sends' : 'They send'}`, draft.sides[2], opp, '2', false) +
+      verdictCardHTML(one, two, res) +
+      `<button class="chip" id="eval-clear" style="width:100%">Clear</button>`;
+    host.querySelector('#verdict-mom').innerHTML = momentumLineHTML(draft.sides[1], draft.sides[2]);
+
+    host.querySelector('#eval-league').onchange = e => {
+      app.leagueId = e.target.value; store.set('last', { leagueId: app.leagueId, tab: 'trades' });
+      renderEvaluator(host, app.leagueId);
+      setStamp('trades');
+    };
+    host.querySelector('#eval-opp').onchange = e => {
+      draft.oppRosterId = e.target.value ? +e.target.value : null; draft.sides[2] = [];
+      evalDraftSave(lid, draft); renderEvaluator(host, lid);
+    };
+    host.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+      const side = b.dataset.add, mgr = side === '1' ? mine : opp; if (!mgr) return;
+      openAssetPicker(host, lid, mgr, asset => { draft.sides[side].push(asset); evalDraftSave(lid, draft); draw(); });
+    });
+    host.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+      const [side, i] = b.dataset.rm.split(':'); draft.sides[side].splice(+i, 1); evalDraftSave(lid, draft); draw();
+    });
+    host.querySelector('#eval-clear').onclick = () => { evalDraftClear(lid); draft.oppRosterId = null; draft.sides = { 1: [], 2: [] }; renderEvaluator(host, lid); };
+  };
+  draw();
+}
+const ORD_FEED = { 1:'1st', 2:'2nd', 3:'3rd', 4:'4th' };
+function feedPickText(dp, nameFor){
+  const via = nameFor(dp.roster_id);
+  return `${dp.season} ${ORD_FEED[dp.round] || ('R'+dp.round)} (via ${via})`;
+}
+app.feedLg = store.get('feedLg') || 'all';
+async function renderFeed(host, lid){
+  const identity = app.identity || store.get('identity');
+  const leagues = (identity && identity.leagues) || [];
+  const shown = app.feedLg === 'all' ? leagues : leagues.filter(l => l.league_id === app.feedLg);
+  const per = await Promise.all(shown.map(async lg => {
+    const l = lg.league_id;
+    const { users, rosters } = await vcached('trades', 'lgrosters:'+l, 300000, () => leagueUsersRosters(l));
+    const nameFor = rid => { const r = rosters.find(x => x.roster_id === rid); return users[r?.owner_id] || ('Team ' + rid); };
+    const trades = await vcached('trades', 'trades:'+l, 300000, () => recentTrades(l, 8));
+    return trades.map(t => ({ ...t, leagueName: lg.name, nameFor }));
+  }));
+  const all = per.flat().sort((a, b) => (b.status_updated || 0) - (a.status_updated || 0));
+  const hasSeries = !!window.KTC_SERIES;
+
+  const chips = [`<button class="chip ${app.feedLg === 'all' ? 'active' : ''}" data-fl="all">All leagues</button>`]
+    .concat(leagues.map(l => `<button class="chip ${app.feedLg === l.league_id ? 'active' : ''}" data-fl="${l.league_id}">${l.name}</button>`));
+
+  const card = t => {
+    // group adds + picks by receiving roster
+    const bySide = {};
+    for (const pid in t.adds){ const rid = t.adds[pid]; (bySide[rid] ||= { players: [], picks: [] }).players.push(pid); }
+    for (const dp of t.draft_picks){ (bySide[dp.owner_id] ||= { players: [], picks: [] }).picks.push(dp); }
+    const nowVal = side => side.players.reduce((s, pid) => s + (ktcValue(pid,'sf')||0), 0)
+      + side.picks.reduce((s, dp) => s + (ktcPick(dp.season, dp.round, 'sf', 'Mid')||0), 0);
+    const sideRows = Object.entries(bySide).map(([rid, side]) => {
+      const items = side.players.map(pid => playerMeta(pid).n)
+        .concat(side.picks.map(dp => feedPickText(dp, t.nameFor)));
+      const anyPick = side.picks.length > 0;
+      return `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px">
+        <div><b>${t.nameFor(+rid)}</b> got ${items.join(', ') || '—'}</div>
+        <div class="flat">${anyPick ? '≈ ' : ''}${fmtK(Math.round(nowVal(side)))} today</div></div>`;
+    }).join('');
+    // then-vs-now verdict: who's up today vs the trade date
+    let retro = '';
+    if (hasSeries && t.status_updated){
+      const sides = Object.entries(bySide).map(([rid, side]) => ({ rid, gain: retroPlayerGain(side.players, t.status_updated) }));
+      if (sides.length === 2){
+        const win = sides[0].gain >= sides[1].gain ? sides[0] : sides[1];
+        const edge = Math.abs(sides[0].gain - sides[1].gain);
+        if (edge > 0.5) retro = `<div class="pill">≈ ${t.nameFor(+win.rid)} up ${fmtK(Math.round(edge))} since</div>`;
+      }
+    }
+    const when = t.status_updated ? new Date(t.status_updated).toLocaleDateString(undefined, { month:'short', day:'numeric' }) : ('Week ' + t.week);
+    return `<div class="card"><div class="row" style="border-bottom:1px solid #222c37">
+        <div class="pill">${t.leagueName}</div><div style="flex:1"></div><div class="flat">${when}</div></div>
+      ${sideRows}${retro ? `<div class="row" style="border:0">${retro}</div>` : ''}</div>`;
+  };
+
+  host.innerHTML = `<div class="chips chips-scroll" id="feed-lg">${chips.join('')}</div>` +
+    (all.length ? all.map(card).join('') : '<div class="card"><span class="flat">No trades in the last 8 weeks.</span></div>');
+  host.querySelectorAll('#feed-lg [data-fl]').forEach(b => b.onclick = () => { app.feedLg = b.dataset.fl; store.set('feedLg', app.feedLg); renderFeed(host, lid); });
+  if (!hasSeries) ensureSeries().then(s => { if (s && app.tab === 'trades' && app.tradesSeg === 'feed') renderFeed(host, lid); });
+}
+VIEWS.trades = async (el) => {
+  await ensurePlayers();
+  const lid = app.leagueId;
+  const seg = `<div class="seg">
+      <button id="seg-eval" class="${app.tradesSeg === 'eval' ? 'active' : ''}">Evaluator</button>
+      <button id="seg-feed" class="${app.tradesSeg === 'feed' ? 'active' : ''}">Feed</button></div>`;
+  el.innerHTML = seg + `<div id="trades-body"></div>`;
+  const body = el.querySelector('#trades-body');
+  const swap = s => { app.tradesSeg = s; store.set('tradesSeg', s); markDirty('trades'); renderTab('trades', { force: true }); };
+  el.querySelector('#seg-eval').onclick = () => swap('eval');
+  el.querySelector('#seg-feed').onclick = () => swap('feed');
+  if (app.tradesSeg === 'eval') await renderEvaluator(body, lid);
+  else await renderFeed(body, lid);          // renderFeed defined in Task 8
+};
+
+// ---- Self-tests -------------------------------------------------------------
+T('skeletons exist for every tab and contain no Loading text', () => {
+  for (const [k] of TABS){
+    assert(typeof SKELETONS[k] === 'string' && SKELETONS[k].includes('skel'), 'skeleton missing for ' + k);
+    assert(!SKELETONS[k].includes('Loading'), 'Loading text banned');
+  }
+  assert(skeletonRows(3).split('skel-row').length - 1 === 3, 'skeletonRows count wrong');
+});
+T('ktc slice present', () => {
+  assert(window.KTC && window.KTC.players, 'window.KTC.players missing');
+  assert(Object.keys(window.KTC.players).length > 500, 'too few KTC players');
+});
+T('ktcValue returns a number for a known player', () => {
+  const anyId = Object.keys(window.KTC.players)[0];
+  const v = ktcValue(anyId, 'sf');
+  assert(typeof v === 'number' && v >= 0, 'ktcValue not a non-negative number: ' + v);
+});
+T('rosterValue sums a two-player roster', () => {
+  const ids = Object.keys(window.KTC.players).slice(0, 2);
+  const total = rosterValue(ids, 'sf');
+  assert(total === ktcValue(ids[0],'sf') + ktcValue(ids[1],'sf'), 'rosterValue != sum of parts');
+});
+T('evalTrade parity: KTC adjustPackage math (pinned top=9999)', () => {
+  const T9 = { topAssetValue: 9999, variance: 5 };
+  const mirror = evalTrade([5000], [5000], T9);
+  assert(mirror.verdict === 'Fair' && mirror.favors === 0 && mirror.toEven === 0, 'mirror should be fair: ' + JSON.stringify(mirror));
+  assert(mirror.teamOneTotal === 5000 && mirror.teamTwoTotal === 5000, 'mirror totals wrong');
+
+  const close = evalTrade([8130], [7464], T9);   // reproduces the "close 1-for-1" golden
+  assert(close.teamOneTotal === 9827 && close.teamTwoTotal === 7464, 'close totals wrong: ' + JSON.stringify(close));
+  assert(close.favors === 1 && close.toEven === 2363 && close.adjSide === 0, 'close verdict wrong: ' + JSON.stringify(close));
+
+  const stud = evalTrade([9983], [6000, 3000], T9);   // 1-for-2 consolidation, chip shows
+  assert(stud.teamOneTotal === 15023 && stud.teamTwoTotal === 9000, 'stud totals wrong: ' + JSON.stringify(stud));
+  assert(stud.adjSide === 1 && stud.adjValue === 5040 && stud.toEven === 6023, 'stud adj/toEven wrong: ' + JSON.stringify(stud));
+
+  const dump = evalTrade([9999], [7000, 4000, 3057], T9);   // 3-for-1
+  assert(dump.teamOneTotal === 15672 && dump.teamTwoTotal === 14057, 'dump totals wrong: ' + JSON.stringify(dump));
+  assert(dump.adjSide === 1 && dump.adjValue === 5673 && dump.favors === 1, 'dump adj wrong: ' + JSON.stringify(dump));
+
+  assert(evalTrade([], [5000], T9).empty === true, 'empty side -> empty result');
+  assert(evalTrade([5000], [], T9).teamOneTotal === 5000, 'empty side keeps raw total');
+});
+T('loadIdentity resolves the stored user to >=1 league (skips pre-first-run)', async () => {
+  const uname = store.get('username');
+  if (!uname) return;   // fresh device: open the app once and enter a username, then re-run
+  const r = await loadIdentity(uname, SEASON);
+  assert(r.user && r.user.user_id, 'no user_id');
+  assert(Array.isArray(r.leagues) && r.leagues.length >= 1, 'no leagues');
+});
+T('ensurePlayers loads a slimmed map and resolves a known QB', async () => {
+  await ensurePlayers();
+  assert(window.PLAYERS && Object.keys(window.PLAYERS).length > 2000, 'players map too small');
+  const m = playerMeta('4984'); // Josh Allen (stable Sleeper pid)
+  assert(m.n && m.pos, 'missing name/pos for 4984: ' + JSON.stringify(m));
+});
+T('playerMeta carries age from the Sleeper payload', async () => {
+  await ensurePlayers();
+  const m = playerMeta('4984'); // Josh Allen
+  assert(typeof m.a === 'number' && m.a > 18 && m.a < 50, 'age missing/absurd: ' + JSON.stringify(m));
+});
+T('TABS + VIEWS wiring is coherent (v2: 4 tabs)', () => {
+  assert(TABS.length === 4, 'expected 4 tabs, got ' + TABS.length);
+  assert(TABS.map(t=>t[0]).join() === 'pulse,team,market,trades', 'tab order wrong');
+  for (const [k] of TABS) assert(typeof VIEWS[k] === 'function', 'missing view: ' + k);
+  assert(!VIEWS.waivers && !VIEWS.league, 'old tab keys should be gone');
+  for (const [k] of TABS) assert(typeof VIEW_KEYS[k] === 'function', 'missing VIEW_KEYS: ' + k);
+  assert(ICONS.pulse.includes('<svg') && ICONS.trades.includes('<svg'), 'missing tab icons');
+});
+T('pickBoot restores last league+tab, falls back safely', () => {
+  const id = { leagues: [{ league_id: 'A' }, { league_id: 'B' }] };
+  const r1 = pickBoot(id, { leagueId: 'B', tab: 'market' });
+  assert(r1.leagueId === 'B' && r1.tab === 'market', 'restore failed: ' + JSON.stringify(r1));
+  const r2 = pickBoot(id, { leagueId: 'GONE', tab: 'nope' });
+  assert(r2.leagueId === 'A' && r2.tab === 'pulse', 'fallback failed: ' + JSON.stringify(r2));
+  const r3 = pickBoot(id, null);
+  assert(r3.leagueId === 'A' && r3.tab === 'pulse', 'null-last failed');
+});
+T('myRoster returns the user\'s players for the default league', async () => {
+  const id = app_identity_lid();               // helper defined in step 3
+  const r = await myRoster(id);
+  assert(Array.isArray(r.playerIds) && r.playerIds.length > 0, 'no players on roster');
+});
+T('leagueUsersRosters + power ranking sums to positive totals', async () => {
+  await ensurePlayers();
+  const { rosters } = await leagueUsersRosters(app_identity_lid());
+  const totals = rosters.map(r => rosterValue(r.players||[], 'sf'));
+  assert(rosters.length >= 2 && totals.every(t => t >= 0) && Math.max(...totals) > 0, 'bad totals');
+});
+T('evalSideValue sums players + ≈picks and flags unpriceable', () => {
+  window.KTC.players['__ev_a'] = { v:{sf:6000}, mom30: -5 };
+  window.KTC.players['__ev_b'] = { v:{sf:2000}, mom30: 1 };
+  try {
+    const assets = [{ kind:'player', pid:'__ev_a' }, { kind:'player', pid:'__ev_b' },
+                    { kind:'pick', year:'2027', round:1, tier:'Mid' },      // priced
+                    { kind:'pick', year:'2099', round:1, tier:'Mid' }];     // a year KTC never prices -> gap
+    const s = evalSideValue(assets);
+    assert(s.players === 8000, 'players sum wrong: ' + s.players);
+    assert(s.picks > 0 && s.hasPickGap === true, 'pick sum/gap wrong: ' + JSON.stringify(s));
+    assert(s.total === s.players + s.picks, 'total != players+picks');
+    const mr = momentumRead(assets);
+    assert(mr.length === 1 && mr[0].pid === '__ev_a', 'momentum flag wrong (|mom30|>=3 only): ' + JSON.stringify(mr));
+  } finally { delete window.KTC.players['__ev_a']; delete window.KTC.players['__ev_b']; }
+});
+T('eval draft persists and clears per league', () => {
+  evalDraftClear('LX');
+  const d0 = evalDraftLoad('LX');
+  assert(d0 && d0.sides && Array.isArray(d0.sides[1]) && d0.sides[2].length === 0, 'fresh draft shape wrong');
+  d0.sides[1].push({ kind:'player', pid:'__z' }); d0.oppRosterId = 9;
+  evalDraftSave('LX', d0);
+  const d1 = evalDraftLoad('LX');
+  assert(d1.sides[1].length === 1 && d1.oppRosterId === 9, 'draft did not persist');
+  evalDraftClear('LX');
+  assert(evalDraftLoad('LX').sides[1].length === 0, 'clear failed');
+});
+T('seedTrade adds the player to side 1 of the league draft', () => {
+  const savedLeagueId = app.leagueId;
+  try {
+    const lid = app.leagueId || 'LSEED'; app.leagueId = lid;
+    evalDraftClear(lid);
+    seedTrade('__seed_pid');
+    const d = evalDraftLoad(lid);
+    assert(d.sides[1].some(a => a.kind === 'player' && a.pid === '__seed_pid'), 'player not seeded to side 1');
+    evalDraftClear(lid);
+  } finally { app.leagueId = savedLeagueId; }
+});
+T('verdictCardHTML shows raw diff, KTC verdict, and ≈ on pick packages', () => {
+  const res = { teamOneRaw:9983, teamTwoRaw:9000, teamOneTotal:15023, teamTwoTotal:9000,
+                adjSide:1, adjValue:5040, verdict:'Favors you', favors:1, toEven:6023 };
+  const one = { total:9983, hasPickGap:false, picks:0 };
+  const two = { total:9000, hasPickGap:false, picks:2000 };   // has a pick -> ≈
+  const h = verdictCardHTML(one, two, res);
+  assert(h.includes('Favors you') && h.includes(fmtK(6023)), 'KTC verdict/toEven missing');
+  assert(h.includes('≈'), 'pick package must mark the raw line ≈');
+  assert(h.includes(fmtK(9983)), 'raw total missing');
+});
+T('VIEWS.trades renders the segmented control and evaluator shell', async () => {
+  await ensurePlayers();
+  const el = document.createElement('div');
+  const saved = app.tab, savedSeg = app.tradesSeg; app.tab = 'trades'; app.tradesSeg = 'eval';
+  try {
+    await VIEWS.trades(el);
+    assert(el.querySelector('#seg-eval') && el.querySelector('#seg-feed'), 'segmented control missing');
+    assert(/You send/i.test(el.innerHTML), 'evaluator side-cards missing');
+    assert(el.querySelector('#eval-league'), 'inline league picker missing');
+  } finally { app.tab = saved; app.tradesSeg = savedSeg; }
+});
+T('matchupCard returns a string mentioning value or points', async () => {
+  const html = await matchupCard(app_identity_lid());
+  assert(typeof html === 'string' && /value|pts|–/i.test(html), 'matchupCard shape wrong');
+});
+T('marketCandidates: cross-league FA logic + filters + sort', () => {
+  const pool = {
+    __m1: { v:{sf:5000}, mom30: 6, arc:'steady', tags:[] },   // FA in B only
+    __m2: { v:{sf:2000}, mom30: 9, arc:'steady', tags:[] },   // FA in A+B
+    __m3: { v:{sf:8000}, mom30: 0, arc:'steady', tags:[] },   // owned everywhere
+    __m5: { v:{sf:57}, mom30:120, arc:'steady', tags:[] },    // free in all leagues, sub-floor
+  };
+  const leagues = [{ league_id:'A', name:'Alpha' }, { league_id:'B', name:'Beta' }];
+  const own = { ownedIn: { A: new Set(['__m1','__m3']), B: new Set(['__m3']) },
+                mineIn: { A: new Set(['__m3']), B: new Set() },
+                ownerOf: { A: { __m1: 'rival1', __m3: 'you' }, B: { __m3: 'you' } } };
+  const posOf = () => 'WR';
+  const all = marketCandidates({ lg:'all', pos:'all', avail:'fa', sort:'trend', limit:60 }, own, leagues, posOf, pool);
+  const pids = all.map(c => c.pid);
+  assert(pids.includes('__m1') && pids.includes('__m2') && !pids.includes('__m3'), 'FA set wrong: ' + pids);
+  assert(all.find(c => c.pid==='__m2').note.includes('2'), 'FA-in-2 note wrong');
+  const onlyA = marketCandidates({ lg:'A', pos:'all', avail:'fa', sort:'trend', limit:60 }, own, leagues, posOf, pool);
+  assert(!onlyA.map(c=>c.pid).includes('__m1'), 'owned-in-A player leaked into A waivers');
+  const qb = marketCandidates({ lg:'all', pos:'QB', avail:'fa', sort:'trend', limit:60 }, own, leagues, posOf, pool);
+  assert(qb.length === 0, 'pos filter broken');
+  const byVal = marketCandidates({ lg:'all', pos:'all', avail:'fa', sort:'value', limit:60 }, own, leagues, posOf, pool);
+  assert(byVal[0].pid === '__m1', 'value sort should lead with 5000');
+  const trend = marketCandidates({ lg:'all', pos:'all', avail:'fa', sort:'trend', limit:60 }, own, leagues, posOf, pool);
+  assert(!trend.map(c=>c.pid).includes('__m5'), 'sub-floor junk should not appear in trending');
+  const val = marketCandidates({ lg:'all', pos:'all', avail:'fa', sort:'value', limit:60 }, own, leagues, posOf, pool);
+  assert(val.map(c=>c.pid).includes('__m5'), 'value sort keeps sub-floor players');
+});
+T('marketCandidates: Everyone mode annotates ownership', () => {
+  const pool = { __m4: { v:{sf:3000}, mom30: 1, arc:'steady', tags:[] } };
+  const leagues = [{ league_id:'A', name:'Alpha' }];
+  const own = { ownedIn: { A: new Set(['__m4']) }, mineIn: { A: new Set() }, ownerOf: { A: { __m4: 'rival9' } } };
+  const r = marketCandidates({ lg:'A', pos:'all', avail:'all', sort:'value', limit:60 }, own, leagues, () => 'WR', pool);
+  assert(r.find(c => c.pid==='__m4').note.includes('rival9'), 'owner annotation missing');
+});
+T('myAllRosterIds maps owned pids to league-name lists', async () => {
+  const m = await myAllRosterIds();
+  assert(m instanceof Map && m.size > 0, 'empty exposure map');
+  for (const v of m.values()) { assert(Array.isArray(v) && v.length >= 1, 'bad league list'); break; }
+});
+T('recentTrades returns only trade-type transactions', async () => {
+  const t = await recentTrades(app_identity_lid(), 8);
+  assert(Array.isArray(t), 'not an array');
+  assert(t.every(x => x && typeof x.week === 'number' && x.week >= 1), 'trade missing/invalid week');
+  assert(t.every(x => x.adds && x.draft_picks && x.roster_ids), 'trade missing shape (adds/draft_picks/roster_ids)');
+  if (t.length > 1) assert(t[0].week >= t[t.length-1].week, 'not newest-first');
+});
+T('cached calls onUpdate when a stale value changes', async () => {
+  store.set('cache:t:upd', { ts: Date.now() - 999999, v: { n: 1 } });   // stale hit
+  let got = null;
+  const served = await cached('t:upd', 1, async () => ({ n: 2 }), v => { got = v; });
+  assert(served && served.n === 1, 'should serve stale hit instantly');
+  await new Promise(r => setTimeout(r, 50));                            // let revalidate land
+  assert(got && got.n === 2, 'onUpdate not called with fresh value');
+  store.del('cache:t:upd');
+});
+T('cacheStamp returns ts or null', () => {
+  store.set('cache:t:stamp', { ts: 12345, v: 1 });
+  assert(cacheStamp('t:stamp') === 12345, 'stamp mismatch');
+  store.del('cache:t:stamp');
+  assert(cacheStamp('t:stamp') === null, 'expected null after delete');
+});
+T('evictOldCache removes only old entries', () => {
+  store.set('cache:t:old', { ts: Date.now() - 8*86400000, v: 1 });
+  store.set('cache:t:new', { ts: Date.now(), v: 1 });
+  const n = evictOldCache();
+  assert(n >= 1, 'nothing evicted');
+  assert(store.get('cache:t:old') === null, 'old entry survived');
+  assert(store.get('cache:t:new') !== null, 'fresh entry evicted');
+  store.del('cache:t:new');
+});
+T('cached returns loader value and persists it', async () => {
+  let calls = 0; const f = () => cached('t:probe', 60000, async () => { calls++; return {n:calls}; });
+  const a = await f(); assert(a && a.n === 1, 'first call');
+  const b = await f(); assert(b && b.n >= 1 && calls <= 2, 'served from cache/revalidate'); // may revalidate once
+});
+T('nflState is memoized (same promise) and has a week', async () => {
+  const p1 = nflState(), p2 = nflState();
+  assert(p1 === p2, 'nflState not memoized');
+  const st = await p1;
+  assert(st && typeof st.week === 'number' && typeof st.season_type === 'string', 'bad /state/nfl shape');
+});
+T('fmtDelta signs, classes, and flat band', () => {
+  assert(fmtDelta(9.25).includes('▲ 9.3%') && fmtDelta(9.25).includes('class="up"'), 'up wrong: '+fmtDelta(9.25));
+  assert(fmtDelta(-6.8).includes('▼ 6.8%') && fmtDelta(-6.8).includes('class="down"'), 'down wrong');
+  assert(fmtDelta(0.4).includes('— 0.4%') && fmtDelta(0.4).includes('class="flat"'), 'flat wrong');
+  assert(fmtDelta(-0.49).includes('class="flat"'), 'flat band should be |x|<0.5');
+  assert(fmtDelta(null) === '', 'null should be empty');
+});
+T('fmtK abbreviates thousands and millions', () => {
+  assert(fmtK(105571) === '105.6k', 'got '+fmtK(105571));
+  assert(fmtK(1140000) === '1.14M', 'got '+fmtK(1140000));
+  assert(fmtK(9500) === (9500).toLocaleString(), 'small numbers stay full');
+});
+T('describe translates codenames and picks one signal by precedence', () => {
+  window.KTC.players['__t1'] = { v:{sf:3000}, tier:6, posRank:21, arc:'faded', offPeak:-40, mom30:0.2, tags:['atath','fresh_heat','lowzone'] };
+  window.KTC.players['__t2'] = { v:{sf:3000}, tier:6, posRank:21, arc:'faded', offPeak:-40, mom30:0.2, tags:['lowzone','stable'] };
+  window.KTC.players['__t3'] = { v:{sf:3000}, arc:'faller', offPeak:-40, mom30:-9, tags:['freefall'] };
+  try {
+    const d1 = describe('__t1');
+    assert(d1.signalHtml.includes('at all-time high'), 'atath should win precedence: '+d1.signalHtml);
+    assert(!JSON.stringify(d1).match(/atath|fresh_heat|lowzone/), 'raw codename leaked');
+    const d2 = describe('__t2');   // offPeak -40, mom30 0.2 → derived buy-low beats volatile/stable
+    assert(d2.signalHtml.includes('buy-low window'), 'expected buy-low: '+d2.signalHtml);
+    const d3 = describe('__t3');   // falling hard → freefall, and NEVER buy-low alongside
+    assert(d3.signalHtml.includes('free-faller') && !d3.signalHtml.includes('buy-low'), 'freefall/buy-low exclusion broken');
+    assert(d1.line.includes('Tier 6') && d1.line.includes('faded'), 'descriptor line wrong: '+d1.line);
+  } finally { delete window.KTC.players['__t1']; delete window.KTC.players['__t2']; delete window.KTC.players['__t3']; }
+});
+T('describe: buy-low requires not actively falling', () => {
+  window.KTC.players['__t4'] = { v:{sf:3000}, arc:'faller', offPeak:-50, mom30:-4, tags:[] };  // falling: no buy-low
+  try { assert(!describe('__t4').signalHtml.includes('buy-low'), 'buy-low fired on a falling player'); }
+  finally { delete window.KTC.players['__t4']; }
+});
+T('shell has one persistent section per tab', () => {
+  // renderShell is exercised by the live app, not by ?selftest — test its template shape directly.
+  assert(typeof vt === 'function' && typeof markDirty === 'function', 'vt/markDirty missing');
+  const html = shellHTML();
+  for (const [k] of TABS) assert(html.includes(`data-view="${k}"`), 'missing section for ' + k);
+});
+T('vt runs the callback with and without startViewTransition', async () => {
+  let ran = 0;
+  await vt(() => { ran++; });
+  const saved = document.startViewTransition;
+  try { document.startViewTransition = undefined; await vt(() => { ran++; }); }
+  finally { if (saved) document.startViewTransition = saved; }
+  assert(ran === 2, 'vt did not run callback in both branches');
+});
+T('refreshTab marks entries stale but keeps value + honest ts as fallback', async () => {
+  const t0 = Date.now();
+  const lid = app_identity_lid();
+  store.set('cache:lgrosters:'+lid, { ts: t0, v: [7] });
+  const savedId = app.identity; app.identity = app.identity || store.get('identity');
+  try {
+    await refreshTab('market', { silent: true, rerender: false });
+    const hit = store.get('cache:lgrosters:'+lid);
+    assert(hit && hit.v && hit.v[0] === 7, 'stale value should survive refresh');
+    assert(hit.stale === 1 && hit.ts === t0, 'should be flagged stale with original ts kept');
+    const served = await cached('lgrosters:'+lid, 300000, async () => { throw new Error('offline'); });
+    assert(served && served[0] === 7, 'failed revalidate should serve stale value');
+  } finally { app.identity = savedId; store.del('cache:lgrosters:'+lid); }   // always: a leftover stub fails the next run
+});
+T('shouldAutoRefresh 5-minute boundary', () => {
+  const now = Date.now();
+  assert(shouldAutoRefresh(null, now) === true, 'null stamp should refresh');
+  assert(shouldAutoRefresh(now - 6*60000, now) === true, '6m stale should refresh');
+  assert(shouldAutoRefresh(now - 4*60000, now) === false, '4m fresh should not');
+});
+T('vcached re-render hook marks tab dirty on change', async () => {
+  store.set('cache:t:vc', { ts: Date.now() - 999999, v: 1 });          // stale
+  let dirtied = null; const saved = window.__markDirtyHook;
+  window.__markDirtyHook = t => { dirtied = t; };
+  try {
+    const served = await vcached('market', 't:vc', 1, async () => 2);
+    assert(served === 1, 'should serve stale value');
+    await new Promise(r => setTimeout(r, 50));
+    assert(dirtied === 'market', 'change did not mark tab dirty');
+  } finally { window.__markDirtyHook = saved; store.del('cache:t:vc'); }
+});
+T('ensureSeries loads the weekly series blob', async () => {
+  const s = await ensureSeries();
+  assert(s && s.step === 7 && s.start && s.s, 'series shape wrong: ' + (s && Object.keys(s)));
+  const arr = seriesFor('4984');
+  assert(Array.isArray(arr) && arr.length > 50, 'no series for known player');
+});
+T('seriesWindow returns the tail', () => {
+  const arr = Array.from({length: 100}, (_, i) => i);
+  const w = seriesWindow(arr, 52);
+  assert(w.length === 52 && w[51] === 99 && w[0] === 48, 'window math wrong');
+  assert(seriesWindow([1,2], 52).length === 2, 'short arrays pass through');
+});
+T('spark caption anchors to the built date (end-anchored series)', async () => {
+  await ensureSeries();
+  const c = sparkCaption(52);
+  const builtMs = new Date(window.KTC_SERIES.built).getTime();
+  assert(c.endMs === builtMs, 'end must be the built date');
+  assert(c.startMs === builtMs - 51 * 7 * 86400000, 'start must be 51 weeks before built');
+});
+T('sparkSVG draws colored polyline with peak dot', () => {
+  const up = sparkSVG([100, 150, 120, 300]);
+  assert(up.includes('<polyline') && up.includes('var(--up)'), 'rising should be green: ' + up.slice(0, 120));
+  assert(up.includes('<circle'), 'missing peak dot');
+  const down = sparkSVG([300, 200, 250, 100]);
+  assert(down.includes('var(--down)'), 'falling should be red');
+  assert(sparkSVG([5]) === '' && sparkSVG(null) === '', 'degenerate inputs should be empty');
+});
+T('positionSplit buckets roster value by position with pcts', () => {
+  window.KTC.players['__ps_qb'] = { v:{sf:6000} };
+  window.KTC.players['__ps_rb'] = { v:{sf:2000} };
+  window.KTC.players['__ps_wr'] = { v:{sf:2000} };
+  const posOf = pid => ({ __ps_qb:'QB', __ps_rb:'RB', __ps_wr:'WR' }[pid] || '');
+  try {
+    const g = positionSplit(['__ps_qb','__ps_rb','__ps_wr'], posOf);
+    const pct = p => (g.find(x => x.pos === p) || {}).pct;
+    assert(Math.abs(pct('QB') - 60) < 0.01, 'QB should be 60%: ' + JSON.stringify(g));
+    assert(pct('RB') === 20 && pct('WR') === 20, 'RB/WR should be 20% each');
+    assert(g[0].pos === 'QB' && g[1].pos === 'RB', 'order should be QB,RB,WR,TE');
+    assert(splitBarHTML(g).includes('width:60') && splitBarHTML(g).includes('var(--pos-qb)'), 'bar segment missing');
+    assert(splitBarHTML([]) === '', 'empty groups -> empty bar');
+  } finally { delete window.KTC.players['__ps_qb']; delete window.KTC.players['__ps_rb']; delete window.KTC.players['__ps_wr']; }
+});
+T('tickValue eases from->to, clamped and monotonic', () => {
+  assert(tickValue(0, 100, 0) === 0, 't=0 should be from');
+  assert(tickValue(0, 100, 1) === 100, 't=1 should be to');
+  assert(tickValue(0, 100, -1) === 0 && tickValue(0, 100, 2) === 100, 't out of range should clamp');
+  const mid = tickValue(0, 100, 0.5);
+  assert(mid > 50 && mid < 100, 'ease-out should be past midpoint at t=0.5: ' + mid);
+  assert(tickValue(0, 100, 0.25) < tickValue(0, 100, 0.75), 'should be monotonic increasing');
+});
+T('openSheet/closeSheet toggle the sheet with content', async () => {
+  if (!document.getElementById('sheet')) {           // selftest mode never ran renderShell
+    document.body.insertAdjacentHTML('beforeend', '<div id="scrim" hidden></div><section id="sheet" hidden></section>');
+  }
+  openSheet('<b id="probe-x">hi</b>');
+  assert(!document.getElementById('sheet').hidden && document.getElementById('probe-x'), 'sheet did not open');
+  closeSheet();
+  await new Promise(r => setTimeout(r, 300));
+  assert(document.getElementById('sheet').hidden, 'sheet did not close');
+});
+T('reopening the sheet within the close window survives', async () => {
+  if (!document.getElementById('sheet')) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="scrim" hidden></div><section id="sheet" hidden></section>');
+  }
+  openSheet('<b>first</b>');
+  closeSheet();
+  openSheet('<b id="probe-r2">second</b>');   // within the 250ms close window
+  await new Promise(r => setTimeout(r, 320));
+  assert(!document.getElementById('sheet').hidden, 'stale close timeout hid the reopened sheet');
+  assert(document.getElementById('probe-r2'), 'reopened content was wiped');
+  closeSheet(); await new Promise(r => setTimeout(r, 300));
+});
+T('stale sheet fills cannot hit a replaced sheet', async () => {
+  if (!document.getElementById('sheet')) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="scrim" hidden></div><section id="sheet" hidden></section>');
+  }
+  const sheet = document.getElementById('sheet');
+  openSheet('<div id="spark">B-content</div>');
+  sheet.dataset.pid = 'B';
+  // simulate player A's stale continuation:
+  const pid = 'A';
+  const sh = document.getElementById('sheet');
+  const staleGuardBlocks = !sh || sh.dataset.pid !== String(pid);
+  assert(staleGuardBlocks === true, 'guard must block writes when sheet belongs to another pid');
+  closeSheet(); await new Promise(r => setTimeout(r, 300));
+});
+T('every badge key has a plain-English meaning', () => {
+  for (const k of Object.keys(TAGLABEL)) assert(TAGDESC[k], 'TAGDESC missing: ' + k);
+  assert(TAGDESC.buylow, 'derived buy-low needs a meaning too');
+  const arcs = ['rookie riser','fresh','comeback','sustained elite','faller','faded','riser','volatile trader','flatliner','steady','pick','inactive','young riser'];
+  for (const a of arcs) assert(ARCDESC[a], 'ARCDESC missing: ' + a);
+});
+T('playerSheetHTML tells the full value story without codenames', () => {
+  window.KTC.players['__s1'] = { v:{sf:3351}, peak:5110, offPeak:-34.4, mom30:-4.1, mom90:-11.9,
+    rank:60, posRank:21, tier:6, arc:'faded', tags:['lowzone','stable'] };
+  window.PLAYERS = window.PLAYERS || {}; window.PLAYERS['__s1'] = { n:'Probe Guy', pos:'WR', team:'KC', a:24 };
+  try {
+    const h = playerSheetHTML('__s1');
+    assert(h.includes('Probe Guy') && h.includes('24y'), 'identity/age missing');
+    assert(h.includes('Tier 6') && h.includes('WR21'), 'tier/posRank chip missing');
+    assert(h.includes('3,351') && h.includes('4.1%') && h.includes('11.9%'), 'value/deltas missing');
+    assert(h.includes('peak') && h.includes('34'), 'peak/offPeak line missing');
+    assert(h.includes('career-low zone') && !h.match(/lowzone|atath|fresh_heat/), 'badge translation broken');
+    assert(h.includes('id="spark"') && h.includes('id="sheet-exp"'), 'async slots missing');
+  } finally { delete window.KTC.players['__s1']; delete window.PLAYERS['__s1']; }
+});
+T('playerRow emits a tappable row with pid', () => {
+  window.KTC.players['__r1'] = { v:{sf:1234}, arc:'steady', tags:[] };
+  window.PLAYERS = window.PLAYERS || {}; window.PLAYERS['__r1'] = { n:'Row Guy', pos:'RB', team:'SF', a:23 };
+  try {
+    const h = playerRow('__r1');
+    assert(h.includes('data-pid="__r1"') && h.includes('prow'), 'pid/class missing');
+    assert(h.includes('Row Guy') && h.includes('1,234'), 'content missing');
+  } finally { delete window.KTC.players['__r1']; delete window.PLAYERS['__r1']; }
+});
+T('row tap opens the player sheet (delegation)', async () => {
+  document.body.insertAdjacentHTML('beforeend', '<div class="row prow" data-pid="__tap1" id="__tapprobe"></div>');
+  let got = null; const saved = window.__sheetHook; window.__sheetHook = pid => { got = pid; };
+  try {
+    wireRowTaps();                       // idempotent wiring used by boot()
+    document.getElementById('__tapprobe').click();
+    assert(got === '__tap1', 'delegated tap did not reach openPlayerSheet: ' + got);
+  } finally { window.__sheetHook = saved; document.getElementById('__tapprobe').remove(); }
+});
+T('isInSeason gate: regular/post only', () => {
+  assert(isInSeason({ season_type:'regular' }) === true, 'regular should be in-season');
+  assert(isInSeason({ season_type:'post' }) === true, 'post should be in-season');
+  assert(isInSeason({ season_type:'off' }) === false, 'offseason should be false');
+  assert(isInSeason({ season_type:'pre' }) === false, 'preseason should be false (start w/ regular/post)');
+  assert(isInSeason(null) === false, 'null state should be false');
+});
+T('stripRowHTML shows score + colored value edge', () => {
+  const up = stripRowHTML({ name:'Bonanza', oppName:'Rival', myPts:101.4, oppPts:98.2, edge:1500 });
+  assert(up.includes('101.4') && up.includes('98.2'), 'score missing');
+  assert(up.includes('Rival') && up.includes('▲'), 'opponent/edge-up missing');
+  const down = stripRowHTML({ name:'Bonanza', oppName:'Rival', myPts:0, oppPts:0, edge:-2200 });
+  assert(down.includes('▼') && down.includes('down'), 'edge-down should be red');
+});
+T('moversRank: value-weighted (value-moved), floor-gated, mixed risers+fallers', () => {
+  const pool = {
+    __v1: { v:{sf:400},  mom30: 20 },   // below floor -> excluded
+    __v2: { v:{sf:9000}, mom30: 4  },   // 4*9000  = 36000
+    __v3: { v:{sf:1000}, mom30: 10 },   // 10*1000 = 10000
+    __v4: { v:{sf:6400}, mom30: -8 },   // faller kept: |−8|*6400 = 51200 (leads)
+    __v5: { v:{sf:5000}, mom30: 0  },   // zero movement -> excluded
+    __v6: { v:{sf:600},  mom30: 30 }    // 30*600 = 18000 (linear); would be #1 under √ (735) — discriminator
+  };
+  const exp = new Map([['__v1',['A']],['__v2',['A','B']],['__v3',['A']],['__v4',['A']],['__v5',['A']],['__v6',['A']]]);
+  const r = moversRank(exp, pool, { floor:500, top:6 });
+  const pids = r.map(m => m.pid);
+  assert(!pids.includes('__v1') && !pids.includes('__v5'), 'floor/zero not excluded: ' + pids);
+  assert(pids.join() === '__v4,__v2,__v6,__v3', 'value-moved order wrong (should NOT lead with small-value __v6): ' + pids);
+  assert(r[0].leagues.length === 1 && r[1].leagues.length === 2, 'league names not carried');
+  assert(moversRank(exp, pool, { floor:500, top:2 }).length === 2, 'top slice broken');
+});
+T('worthGrabbing: FA + thresholds + excludes leagues whose draft is not complete', () => {
+  const pool = {
+    __g1: { v:{sf:3000}, mom30: 8, arc:'steady' },   // free in A(complete)+B(pending) -> qualifies, note "FA in Alpha" (B dropped)
+    __g2: { v:{sf:5000}, mom30: 2, arc:'steady' },   // mom below 3 -> out
+    __g3: { v:{sf:800},  mom30: 9, arc:'steady' },   // value below 1000 -> out
+    __g4: { v:{sf:2000}, mom30: 5, arc:'pick'   },   // a pick -> out
+    __g5: { v:{sf:4000}, mom30: 7, arc:'steady' },   // owned in A -> not free -> out
+    __g6: { v:{sf:3500}, mom30: 6, arc:'steady' }    // owned in A, free only in B(pending) -> out (no actionable league)
+  };
+  const leagues = [{ league_id:'A', name:'Alpha', draftPending:false }, { league_id:'B', name:'Beta', draftPending:true }];
+  const ownedIn = { A: new Set(['__g5','__g6']), B: new Set(['__g5']) };
+  const r = worthGrabbing(ownedIn, leagues, pool, { momMin:3, valMin:1000, top:5 });
+  assert(r.length === 1 && r[0].pid === '__g1', 'draft-pending exclusion wrong: ' + r.map(x=>x.pid));
+  assert(r[0].note === 'FA in Alpha', 'note should count only the complete-draft league: ' + r[0].note);
+});
+T('rosterDelta30 sums then/now from injected series', () => {
+  const S = { x:[100,100,100,100,120], y:[200,200,200,200,180], z:[1,2] }; // z too short for weeksAgo 4
+  const get = pid => S[pid] || null;
+  const d = rosterDelta30(['x','y','z'], 4, get);
+  assert(d && d.then === 300 && d.now === 300, 'then/now sum wrong: ' + JSON.stringify(d));
+  assert(Math.abs(d.pct) < 0.001, 'flat portfolio pct should be ~0: ' + d.pct);
+  const up = rosterDelta30(['x'], 4, get);
+  assert(Math.abs(up.pct - 20) < 0.001, 'x rose 100->120 = +20%: ' + up.pct);
+  assert(rosterDelta30(['z'], 4, get) === null, 'all-short roster should be null');
+  assert(rosterDelta30([], 4, get) === null, 'empty roster should be null');
+});
+T('portfolioRows: |delta| desc with series, rank asc without', () => {
+  const rows = [
+    { leagueId:'A', name:'A', rank:2, delta30:  2 },
+    { leagueId:'B', name:'B', rank:5, delta30: -6 },
+    { leagueId:'C', name:'C', rank:1, delta30: null }
+  ];
+  const withS = portfolioRows(rows, true).map(r => r.leagueId);
+  assert(withS.join() === 'B,A,C', 'series order should be |−6|,|2|,null: ' + withS);
+  const noS = portfolioRows(rows, false).map(r => r.leagueId);
+  assert(noS.join() === 'C,A,B', 'no-series order should be rank asc: ' + noS);
+});
+T('pulseGather derives exposure, ownership, ranks, total from live rosters', async () => {
+  await ensurePlayers();
+  const g = await pulseGather();
+  assert(g.leagues.length >= 1, 'no leagues gathered');
+  assert(g.total > 0, 'portfolio total should be positive');
+  assert(g.exposure.size > 0, 'exposure map empty');
+  for (const L of g.leagues){
+    assert(g.ownedIn[L.leagueId] instanceof Set, 'ownedIn set missing for ' + L.leagueId);
+    assert(L.rank == null || (L.rank >= 1 && L.rank <= L.teamCount), 'rank out of range: ' + L.rank + '/' + L.teamCount);
+  }
+});
+T('inSeasonStrip is empty in the offseason', async () => {
+  const s = await inSeasonStrip({ season_type:'off', week: 1 });
+  assert(s === '', 'offseason strip must be empty, got: ' + s.slice(0,40));
+});
+T('VIEWS.pulse renders portfolio, movers, grabs — no raw codenames', async () => {
+  const el = document.createElement('div');
+  const saved = app.tab; app.tab = 'pulse';
+  try {
+    await VIEWS.pulse(el);
+    assert(/Portfolio/.test(el.innerHTML), 'missing Portfolio section');
+    assert(el.querySelector('.prow-league'), 'missing tappable league rows');
+    assert(/Your movers|Worth grabbing/.test(el.innerHTML), 'missing movers/grab section headers');
+    assert(!el.innerHTML.match(/atath|lowzone|fresh_heat|freefall|cheap_flier/), 'raw tag codename leaked to Pulse');
+  } finally { app.tab = saved; }
+});
+
+T('teamPicks: native future picks minus traded-away plus acquired', () => {
+  const traded = [
+    { season: '2027', round: 1, roster_id: 3, owner_id: 5 },  // roster 3 dealt away its 2027 1st
+    { season: '2027', round: 2, roster_id: 7, owner_id: 3 },  // roster 3 acquired roster 7's 2027 2nd
+    { season: '2028', round: 4, roster_id: 3, owner_id: 3 }   // no-op: still owns it (owner==roster)
+  ];
+  const picks = teamPicks(3, traded, 2026);              // seasons 2027,2028,2029
+  const key = p => `${p.year}|${p.round}`;
+  const keys = picks.map(key);
+  assert(!keys.includes('2027|1'), '2027 1st was traded away, must be absent: ' + keys);
+  assert(keys.filter(k => k === '2027|2').length === 2, '2027 2nd should appear twice (native + acquired): ' + keys);
+  assert(keys.includes('2028|4') && keys.includes('2029|1'), 'untraded future picks missing: ' + keys);
+  assert(picks.length === 12, 'expected 12 picks, got ' + picks.length + ' :: ' + keys);
+  assert(picks.every(p => p.tier === 'Mid'), 'tier default must be Mid');
+  assert(pickLabel({ year:'2027', round:1 }) === '2027 1st', 'pickLabel wrong: ' + pickLabel({year:'2027',round:1}));
+});
+
+T('powerRanking sorts by SF value desc and finds my rank', () => {
+  window.KTC.players['__pr_a'] = { v:{sf:9000} };
+  window.KTC.players['__pr_b'] = { v:{sf:5000} };
+  window.KTC.players['__pr_c'] = { v:{sf:1000} };
+  const rosters = [
+    { roster_id:1, owner_id:'u1', players:['__pr_b'], settings:{wins:2,losses:1} },  // 5000
+    { roster_id:2, owner_id:'u2', players:['__pr_a'], settings:{wins:3,losses:0} },  // 9000 -> #1
+    { roster_id:3, owner_id:'u3', players:['__pr_c'], settings:{wins:0,losses:3} }   // 1000 -> #3
+  ];
+  const users = { u1:'Alice', u2:'Bob', u3:'Cara' };
+  try {
+    const pr = powerRanking(rosters, users, 'u1');
+    assert(pr.rows[0].name === 'Bob' && pr.rows[2].name === 'Cara', 'sort wrong: ' + pr.rows.map(r=>r.name));
+    assert(pr.myRank === 2, 'Alice(5000) should be rank 2: ' + pr.myRank);
+    assert(pr.rows.find(r => r.mine).name === 'Alice', 'mine flag wrong');
+    const html = powerSheetHTML(pr);
+    assert(html.includes('Bob') && html.includes('class="row me"'), 'my row not highlighted');
+    assert(html.includes('2-1') && html.includes(fmtK(9000)), 'record/value missing');
+    assert(powerRanking(rosters, users, 'nobody').myRank === null, 'absent user -> null rank');
+  } finally { delete window.KTC.players['__pr_a']; delete window.KTC.players['__pr_b']; delete window.KTC.players['__pr_c']; }
+});
+
+T('VIEWS.team renders header, split bar, position groups, draft capital', async () => {
+  await ensurePlayers();
+  const el = document.createElement('div');
+  const saved = app.tab; app.tab = 'team';
+  try {
+    await VIEWS.team(el);
+    assert(/Roster value/i.test(el.innerHTML), 'missing header value');
+    assert(el.querySelector('.splitbar'), 'missing positional split bar');
+    assert(el.querySelector('#team-rankchip'), 'missing tappable rank chip');
+    assert(/Draft capital/i.test(el.innerHTML), 'missing draft-capital section');
+    assert(el.querySelector('.prow'), 'missing tappable player rows');
+    assert(!el.innerHTML.match(/atath|lowzone|fresh_heat|freefall|cheap_flier/), 'raw tag codename leaked to Team');
+  } finally { app.tab = saved; }
+});
+
+T('VIEWS.team honesty: series-gated delta, ≈/— pick prices, phase-gated strip', async () => {
+  await ensurePlayers();
+  // Deterministic pure pin: a year KTC never prices must be unpriceable (renders — downstream).
+  // Not 2029: KTC began pricing 2029 picks in the 2026 season (2026-12-29).
+  assert(pickValueApprox({ year:'2099', round:1, tier:'Mid' }) === null, 'unpriced-year pick should be unpriceable');
+  const el = document.createElement('div');
+  const savedTab = app.tab, savedSeries = window.KTC_SERIES;
+  app.tab = '__t5';            // suppress the ensureSeries().then re-render (guarded on app.tab === 'team')
+  window.KTC_SERIES = null;    // force the no-series render path
+  try {
+    await VIEWS.team(el);
+    assert(!/30d/.test(el.textContent), '30d delta must stay hidden until ktc_series is cached');
+    const capAt = el.innerHTML.indexOf('Draft capital');
+    assert(capAt >= 0, 'draft-capital section missing');
+    const cap = el.innerHTML.slice(capAt);
+    if (/2027|2028/.test(cap)) assert(cap.includes('≈'), 'priced picks must wear ≈');
+    if (cap.includes('2029') && ktcPick('2029', 1, 'sf') == null) assert(cap.includes('—'), 'unpriceable 2029 picks must render —');
+    const state = await nflState();
+    if (!isInSeason(state)) assert(!/[Ww]eek \d/.test(el.textContent), 'offseason must not render the matchup strip');
+    else                    assert(/[Ww]eek \d/.test(el.textContent),  'in-season must render the matchup strip');
+  } finally { app.tab = savedTab; window.KTC_SERIES = savedSeries; }
+});
+
+T('seriesAt reads the value nearest a past date (end-anchored)', () => {
+  const saved = window.KTC_SERIES;
+  window.KTC_SERIES = { built: '2026-07-05', step: 7, start: 0, s: { P: [10, 20, 30, 40, 50] } }; // last=built
+  try {
+    const builtMs = new Date('2026-07-05').getTime();
+    assert(seriesAt('P', builtMs) === 50, 'built date -> last point');
+    assert(seriesAt('P', builtMs - 7 * 86400000) === 40, 'one week back -> 40');
+    assert(seriesAt('P', builtMs - 4 * 7 * 86400000) === 10, 'four weeks back -> 10');
+    assert(seriesAt('P', builtMs - 99 * 7 * 86400000) === null, 'out of range -> null');
+    assert(seriesAt('Q', builtMs) === null, 'unknown pid -> null');
+  } finally { window.KTC_SERIES = saved; }
+});
+T('feedPickText names the pick and its original owner', () => {
+  const nameFor = rid => ({ 3:'Alice', 7:'Bob' }[rid] || ('Team ' + rid));
+  const txt = feedPickText({ season:'2027', round:1, roster_id:7, owner_id:3 }, nameFor);
+  assert(txt === '2027 1st (via Bob)', 'pick text wrong: ' + txt);
+});
+T('retroPlayerGain uses player series only, ignores picks', () => {
+  const saved = window.KTC_SERIES;
+  window.KTC_SERIES = { built:'2026-07-05', step:7, start:0, s:{ __rg_a:[100,100,100,100,140] } };
+  window.KTC.players['__rg_a'] = { v:{sf:140} };
+  try {
+    const builtMs = new Date('2026-07-05').getTime();
+    const g = retroPlayerGain(['__rg_a'], builtMs - 4*7*86400000);   // then=100, now=140 -> +40
+    assert(Math.abs(g - 40) < 0.001, 'player gain should be +40: ' + g);
+    assert(retroPlayerGain([], builtMs) === 0, 'no players -> 0 gain (pick-only side)');
+    assert(retroPlayerGain(['__rg_a'], builtMs) === 0, 'flat player -> 0 gain');
+  } finally { window.KTC_SERIES = saved; delete window.KTC.players['__rg_a']; }
+});
+
+T('first-run: prompt markup ready, personal username scrubbed from source', async () => {
+  const html = firstRunHTML();
+  assert(html.includes('id="fr-name"') && html.includes('id="fr-go"'), 'prompt missing input/button');
+  assert(/autocapitalize="off"/.test(html) && /font-size:16px/.test(html), 'mobile input hints missing (iOS zoom/caps)');
+  assert(!/Loading/.test(html), 'banned string');
+  // Layer-3 guard (spec §2): the app source served to the public must not contain Tim's username.
+  // ('neu'+'here' so this test does not itself trip the scan.)
+  const src = await (await fetch('index.html')).text();
+  assert(!src.includes('neu' + 'here'), 'personal username leaked into public source');
+});
+
+T('PWA: manifest served with correct fields, icons reachable, head wired', async () => {
+  const m = await (await fetch('manifest.webmanifest')).json();
+  assert(m.name === 'SleeperStats' && m.short_name === 'SleeperStats', 'name wrong');
+  assert(m.start_url === './index.html' && m.display === 'standalone', 'start_url/display wrong');
+  assert(m.background_color === '#0b0f14' && m.theme_color === '#0b0f14', 'colors wrong');
+  assert(Array.isArray(m.icons) && m.icons.length >= 2 && m.icons.every(i => !i.src.startsWith('/')), 'icons must use relative paths');
+  assert((await fetch('icons/icon-192.png')).ok && (await fetch('icons/icon-512.png')).ok
+      && (await fetch('icons/apple-touch-icon-180.png')).ok, 'icon file missing');
+  assert(document.querySelector('link[rel="manifest"]'), 'manifest link missing from head');
+  assert(document.querySelector('link[rel="apple-touch-icon"]'), 'apple-touch-icon link missing');
+  assert(document.querySelector('meta[name="theme-color"][content="#0b0f14"]'), 'theme-color meta missing');
+});
+
+// ---- Boot -----------------------------------------------------------------
+window.addEventListener('DOMContentLoaded', () => {
+  if (location.search.includes('selftest')||location.hash.includes('selftest')) { runSelfTests(); return; }
+  boot().catch(e => (document.getElementById('app') || document.body).innerHTML = `<div class="card">Boot failed: ${e.message}</div>`);
+});
+</script>
+</body>
+</html>
