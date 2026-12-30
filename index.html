@@ -5,8 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
 <script>window.PHONE_META = {"built": "2026-12-29T22:50", "builder": "build_phone.py", "data_through": "2026-12-29", "ktc": "2026-12-29", "analysts": "2026-12-29T20:45:04"};</script>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<script>
+  // His own link, .../#u=NAME (2026-12-30): the name goes into this phone's storage, so it is never typed and never in the
+  // public files. A home-screen app starts with empty storage, so in Safari the name stays in the address (the app keeps it
+  // there itself) and the manifest (whose start_url would drop it) is left out: Add to Home Screen then saves this exact address.
+  (() => {
+    const own = /^#u=([^&]+)$/.exec(location.hash), any = own || /[?&]u=([^&]+)/.exec(location.hash);
+    const icon = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    try { if (any && (own || !localStorage.getItem('ss_phone_user'))) localStorage.setItem('ss_phone_user', decodeURIComponent(any[1])); } catch (_) {}
+    if (icon && /^#(all\/gameday\?)?u=[^&]+$/.test(location.hash)) history.replaceState(null, '', '#all/gameday');
+    else if (own) history.replaceState(null, '', '#all/gameday?u=' + own[1]);
+    if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
+  })();
+</script>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png?v=2">
 <meta name="theme-color" content="#0b0f14">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
