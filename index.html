@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
-<script>window.PHONE_META = {"built": "2026-12-30T19:28", "builder": "build_phone.py", "data_through": "2026-12-30", "ktc": "2026-12-30", "analysts": "2026-12-30T19:05:23", "names": "2026-12-30", "playersBytes": 14763443};</script>
+<script>window.PHONE_META = {"built": "2026-12-30T20:54", "builder": "build_phone.py", "data_through": "2026-12-30", "ktc": "2026-12-30", "analysts": "2026-12-30T19:05:23", "names": "2026-12-30", "playersBytes": 14763443};</script>
 <script>
   // His own link, .../#u=NAME (2026-12-30): the name goes into this phone's storage, so it is never typed and never in the
   // public files. A home-screen app starts with empty storage, so in Safari the name stays in the address (the app keeps it
@@ -18,7 +18,7 @@
     if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
   })();
 </script>
-<script id="phone-names" src="player_names.js?v=20261230192806" async onerror="window.phoneNamesFailed = true"></script>
+<script id="phone-names" src="player_names.js?v=20261230205425" async onerror="window.phoneNamesFailed = true"></script>
 <script>
   // Ask Sleeper while the page is still loading (2026-12-30). The app is one 2.4 MB file and asks for nothing until it has run,
   // then asks in a chain: who you are, your leagues, each league. On a Game Day open this asks the same questions, word for
@@ -121,8 +121,7 @@
   #content .gd-ctl input{width:18px;height:18px;margin:0}
   #content .gd-hide-count{font-size:11px}
 
-  /* The card's head: names wrap over their own half, the opponent's Sleeper name under the team name. */
-  #content .gd-grid > .gd-card:not(:last-child){margin-bottom:12px}
+  /* An open board's head: names wrap over their own half, the opponent's Sleeper name under the team name. */
   #content .gd-pair{grid-template-columns:minmax(0,1fr) 54px minmax(86px,98px) 54px minmax(0,1fr);row-gap:3px}
   #content .gd-pair > .gd-tn{display:block;align-self:start;white-space:normal;overflow:visible;font-size:13px;line-height:16px}
   #content .gd-pair .gd-tn .gd-tnm{overflow-wrap:anywhere}
@@ -133,6 +132,43 @@
   #content .gd-pair .gd-sub{align-self:start;font-size:11px;line-height:13px;white-space:normal;overflow:visible;text-wrap:balance}
   #content .gd-pair .gd-pv{font-size:12px;line-height:14px;overflow:visible}
   #content .gd-pair .gd-pv .gd-pd,#content .gd-kick,#content .gd-kick .gd-pill,#content .gd-kick .gd-mg,#content .gd-kick .gd-stale{font-size:11px;line-height:13px}
+
+  /* Leagues: one line each in one box, an open league's board in its line's place, then the leagues he isn't trying to win
+     under one line of their own (section 8 below). */
+  #content .gd-grid > .gd-card{margin:0;border-bottom:0;border-radius:0}
+  #content .gd-grid > .gd-card:first-child,#content .gdl-fold + .gd-card{border-radius:12px 12px 0 0}
+  #content .gd-grid > .gd-card:last-child,#content .gd-grid > .gd-card:has(+ :not(.gd-card)){border-bottom:1px solid var(--hair);border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+  #content .gdl-b,#content .gdl-end button,#content .gdl-fold button{font-family:inherit}
+  #content .gdl-b{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(46px,auto) 10px;align-items:center;column-gap:8px;width:100%;min-height:52px;padding:6px 9px 7px 12px;text-align:left;color:var(--tx1)}
+  #content .gdl-b::after,#content .gdl-fold button::after{content:'›';font-size:15px;color:var(--tx3);text-align:right}
+  #content .gdl-n{display:block;font-size:13.5px;line-height:17px;font-weight:600;overflow-wrap:anywhere}
+  #content .gdl-s{display:block;font-size:12px;line-height:15px;color:var(--tx2)}
+  #content .gdl-s b{font-weight:600;color:var(--up)}
+  #content .gdl-s i{font-style:normal;color:var(--warn)}
+  #content .gdl-p{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap;color:var(--tx2)}
+  #content .gdl-p.no{font-family:inherit;font-size:12px}
+  #content .gdl-p b{font-weight:700;color:var(--tx1)}
+  #content .gdl-p b.w{color:var(--up)}
+  #content .gdl-w{font-family:var(--font-num);font-size:19px;font-weight:700;text-align:right;white-space:nowrap}
+  #content .gdl-end button,#content .gdl-end label{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;font-size:13.5px;line-height:17px;color:var(--tx2);border-top:1px solid var(--hair);cursor:pointer}
+  #content .gdl-end label{box-sizing:border-box;justify-content:flex-start;padding:6px 12px;color:var(--tx1)}
+  #content .gdl-end label small{display:block;font-size:12px;line-height:15px;color:var(--tx2)}
+  #content .gdl-end input{flex:none;width:20px;height:20px;margin:0}
+  #content .gdl-fold{margin:10px 0 0;border:1px solid var(--hair);border-radius:12px}
+  #content .gdl-fold:has(+ *){margin-bottom:10px}
+  #content .gdl-fold button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 9px 0 12px;text-align:left;font-size:13.5px;color:var(--tx2)}
+  #content .gdl-fold button::after{transform:rotate(90deg)}
+  #content .gdl-fold button[aria-expanded=true]::after{transform:rotate(-90deg)}
+  #content .gd-grid > .gd-race{margin:10px 0 0}
+  #content .gd-race .gdr-k,#content .gd-race th,#content .gd-race .gdr-cu > span,#content .gd-race .gdr-vs,#content .gd-race .gdr-ft{font-size:11px;letter-spacing:0}
+  #content .gd-race .gdr-k,#content .gd-race .gdr-lg,#content .gd-race td.gdr-tm{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+
+  /* Pull down to refresh, Game Day only: the page slides down off this strip, which sits between the header and the page. */
+  html.pull-own,html.pull-own body{overscroll-behavior-y:contain}
+  #phone-pull{display:flex;align-items:center;justify-content:center;gap:9px;height:0;overflow:hidden;font-size:13px;color:var(--tx2)}
+  #phone-pull i{box-sizing:border-box;width:18px;height:18px;border:2px solid var(--hair-strong);border-top-color:var(--acc);border-radius:50%}
+  @media (prefers-reduced-motion:no-preference){#phone-pull.back{transition:height .18s ease-out}#phone-pull.busy i{animation:phone-turn .8s linear infinite}}
+  @keyframes phone-turn{to{transform:rotate(360deg)}}
 
   /* A player: a short name and his position, then what he did, on as many lines as it takes (phoneCardBody below). */
   #content .gd-table col.gd-n{width:49px}
@@ -4799,7 +4835,8 @@ document.documentElement.classList.toggle('dark', _t === 'dark');
   <div id="err-banner" class="max-w-[1800px] mx-auto px-4" hidden></div>
 
   
-  <script>
+  <div id="phone-pull" role="status"><i></i><span></span></div>
+<script>
   (() => {
     let who = '';
     try { who = localStorage.getItem('ss_phone_user') || ''; } catch (_) {}
@@ -4858,9 +4895,9 @@ document.documentElement.classList.toggle('dark', _t === 'dark');
   </footer>
 
 
-<script src="ktc_data.js?v=20261230192806"></script>
+<script src="ktc_data.js?v=20261230205425"></script>
 
-<script src="analyst_data.js?v=20261230192806"></script>
+<script src="analyst_data.js?v=20261230205425"></script>
 
 <script>const BASE = 'https://api.sleeper.app/v1';
 const CURRENT_SEASON = '2026';
@@ -7188,7 +7225,7 @@ if (cb && !waiting.includes(cb)) waiting.push(cb);
 if (ensure.state === 'loading') return;
 ensure.state = 'loading';
 const s = document.createElement('script');
-s.src = src + '?v=' + '20261230192806';
+s.src = src + '?v=' + '20261230205425';
 const settle = () => {
 ensure.state = 'ready';
 if (meta) { try { registerSource(src, meta()); } catch (e) { console.warn('source meta failed', src, e); } }
@@ -29302,7 +29339,7 @@ const t=toWin?toWin.tally:out.tally, count=t.live+t.pending+t.final, words=gameD
 const live=gathered.games.filter(g=>gathered.states[`${g.away}@${g.home}`]==='live').map(g=>{const sb=gathered.sbByKey?.[`${g.away}@${g.home}`];return `${g.away} ${sb?.as??'—'}–${sb?.hs??'—'} ${g.home} ${slateClockLabel(sb)||'clock unavailable'}`;});
 const notes=face==='towin'?[]:[...out.skipped.map(l=>`${leagueLink(l.lid,esc(l.name))}: ${esc(l.reason)}`),...out.noOpponent.map(l=>`${leagueLink(l.lid,esc(l.name))}: no game for you this week — not shown`),gathered.pending.length?esc('Loading: '+[...new Set(gathered.pending)].join(' · ')):null].filter(Boolean);
 const chip=w=>{const on=gameDayWindowSelected(out.win,w.key);return `<button class="gd-wc gd-${w.state}${on?' gd-on':''}" data-gd-win="${w.key}" aria-pressed="${on}" title="your starters · theirs, per league">${esc(w.label)}<span class="gd-n"><b class="gd-sk-me">${w.stake.me}</b> · ${w.stake.opp}</span>${w.state==='pre'&&!w.next?'':`<span class="gd-st">${w.next?'next':w.state}</span>`}</button>`;};
-const cardHtml=face!=='leagues'?new Map():new Map([...out.cards.map(c=>[String(c.lid),gameDayCardHtml(c,gathered,historyNotes,out.win,failedBy.get(String(c.lid))||null)]),
+const cardHtml=face!=='leagues'?new Map():phoneBoard([...out.cards.map(c=>[String(c.lid),gameDayCardHtml(c,gathered,historyNotes,out.win,failedBy.get(String(c.lid))||null)]),
 ...[...races].map(([lid,r])=>['race-'+lid,gameDayRaceHtml(r,{lastFinal:raceLastFinal})])]);
 if(face==='pos') { _gdModel.pos=gameDayPosBuild(out.cards,out.win); _gdModel.faceHtml=gameDayPosHtml(_gdModel.pos,gathered,out.cards); }
 if(toWin) _gdModel.faceHtml=gameDayToWinHtml(toWin,{hideFinal:selection.gameDayHideFinal,pending:gathered.pending});
@@ -33758,6 +33795,111 @@ if (boot) loadUser(boot);
       if (!e.target.matches('[data-wvp-pos]')) return;
       selection.teamWaiverPos = e.target.value; selection.teamWaiverShow = 30; renderContent();
     });
+
+    // 8. Game Day's leagues (2026-12-30; picked from mockups/GAMEDAY-PHONE-DECISIONS.html). One line per league: score, win % and
+    //    players left, every one the desktop card's own. A tap opens that league's board in the line's place. A league he ticks as
+    //    not one he is trying to win folds under one line at the bottom; the tick stays in this phone's storage. Positions and To win
+    //    are untouched.
+    const deskBoard = gameDayCardHtml, TICKS = 'ss_phone_aside', gd = { args: new Map(), open: new Set(), hold: new Map(), races: new Set(), fold: false };
+    const ticks = new Set((() => { try { const v = JSON.parse(localStorage.getItem(TICKS)); return Array.isArray(v) ? v.map(String) : []; } catch (_) { return []; } })());
+    const isAside = lid => gd.hold.has(lid) ? gd.hold.get(lid) : ticks.has(lid);   // a league ticked while it is open moves when he closes it, not under his thumb
+    const leftTxt = s => !s ? '—' : !s.left && s.bench ? `${s.bench} bench left` : `${s.left} left`;   // starters, live ones too; when none are left, best ball's bench men who can still get in
+    const lineHtml = (c, stale) => {
+      const m = c.margin == null ? null : shownDelta(c.opp.pts, c.me.pts), live = c.me.summary.live, at = stale && gameDayClock(stale.lastGoodAt);
+      const left = c.state === 'final' ? 'Final' : `${live ? `<b>${live} live</b> · ` : ''}${leftTxt(c.me.summary)}, ${c.opp ? `they have ${leftTxt(c.opp.summary).replace(' left', '')}` : 'no opponent'}`;
+      const pts = (v, won) => `<b${won ? ' class="w"' : ''}>${gameDayFmt(v)}</b>`, begun = [c.me, c.opp].some(s => s && (s.summary.live || s.summary.final || s.pts));   // before that Sleeper has 0.0 for a lineup league and nothing for best ball
+      return `<article class="gd-card gdl" id="gd-${esc(c.lid)}"><button type="button" class="gdl-b" data-gdl-open="${esc(c.lid)}" aria-expanded="false"><span><span class="gdl-n">${esc(c.name)}</span><span class="gdl-s">${left}${stale ? ` · <i>${at ? `scores from ${at}` : 'not updated'}</i>` : ''}</span></span>`
+        + `<span class="gdl-p${begun ? '' : ' no'}">${begun ? `${pts(c.me.pts, m > 0)} – ${pts(c.opp?.pts, m < 0)}` : 'Not started'}</span><span class="gdl-w ${gameDayColor(c.winProb)}">${gameDayPct(c)}${c.odds.partial ? '*' : ''}</span></button></article>`;
+    };
+    gameDayCardHtml = function (c, gathered, notes, win, stale) {
+      const lid = String(c.lid); gd.args.set(lid, arguments);
+      if (!gd.open.has(lid)) return lineHtml(c, stale);
+      const on = ticks.has(lid), moves = on !== isAside(lid);
+      return deskBoard.apply(this, arguments).replace(/<\/article>$/, `<div class="gdl-end"><label><input type="checkbox" data-gdl-tick="${esc(lid)}"${on ? ' checked' : ''}><span>I’m not trying to win this league${moves ? `<small>${on ? 'It goes to the bottom' : 'It goes back up'} when you close it.</small>` : ''}</span></label><button type="button" data-gdl-shut="${esc(lid)}">Close ▴</button></div></article>`);
+    };
+    // The board's order (a patch in build_phone.py hands it over): his leagues, the fold's line, then what is in it while it is open.
+    window.phoneBoard = entries => {
+      const id = k => k.replace(/^race-/, ''), top = entries.filter(([k]) => k === id(k) && !isAside(k)), away = entries.filter(e => !top.includes(e));
+      const n = new Set([...away.map(([k]) => id(k)), ...gd.races]).size; gd.races.clear();
+      return new Map(!n ? top : [...top, ['aside', `<div class="gdl-fold" id="gd-aside"><button type="button" data-gdl-fold aria-expanded="${gd.fold}">${n} league${n === 1 ? '' : 's'} you’re not trying to win</button></div>`], ...(gd.fold ? away : [])]);
+    };
+    // The 1.01 race card, for a league he ticked: the desktop knows those from a private file the phone doesn't have. Its earlier
+    // weeks and the projections for the weeks left are read when he opens the fold. The simulator's own chance isn't here either.
+    window.SEASON_ODDS ||= { missing: true, leagues: [] };                     // not on the phone; this is what the desktop makes of a missing file, without asking for it
+    const deskRace = gameDayRaceGather, deskOdds = seasonOddsRow; let racing = null;
+    seasonOddsRow = function (lid) { return racing === String(lid) ? { posture: 'tank' } : deskOdds.apply(this, arguments); };
+    gameDayRaceGather = function (L, o) {
+      const lid = String(L.lid ?? L.leagueId), league = ss.overviewByLeague[lid]?.league;
+      if (!league || !isAside(lid) || o.wk >= matchupWeekSpan(league.settings).playoffWeekStart) return null;
+      gd.races.add(lid);
+      if (!gd.fold) return null;
+      racing = lid; try { return deskRace.apply(this, arguments); } finally { racing = null; }
+    };
+    // One league redrawn from the last read, without building the page again. The desktop's next refresh compares against it.
+    const redrawLeague = lid => {
+      const el = document.getElementById('gd-' + lid), args = gd.args.get(lid); if (!el || !args) { gameDayRepaint(); return; }
+      const t = document.createElement('template'), html = gameDayCardHtml(...args); t.innerHTML = html;
+      el.replaceWith(t.content.firstElementChild); _gdModel?.cardHtml?.set(lid, html);
+    };
+    document.getElementById('content').addEventListener('click', e => {
+      const b = e.target.closest('[data-gdl-open],[data-gdl-shut],[data-gdl-fold]'); if (!b) return;
+      if ('gdlFold' in b.dataset) { gd.fold = !gd.fold; gameDayRepaint(); return; }
+      const lid = b.dataset.gdlOpen || b.dataset.gdlShut;
+      if (b.dataset.gdlOpen) { gd.open.add(lid); redrawLeague(lid); return; }
+      const top = b.closest('.gd-card').getBoundingClientRect().top + window.scrollY - document.querySelector('header').offsetHeight - 8;
+      gd.open.delete(lid);
+      if (gd.hold.delete(lid)) gameDayRepaint(); else redrawLeague(lid);
+      if (window.scrollY > top) window.scrollTo(0, top);                      // a long board closed from its end: back to where its line is
+    });
+    document.getElementById('content').addEventListener('change', e => {
+      const lid = e.target.dataset?.gdlTick; if (!lid) return;
+      if (!gd.hold.has(lid)) gd.hold.set(lid, ticks.has(lid));
+      if (e.target.checked) ticks.add(lid); else ticks.delete(lid);
+      try { localStorage.setItem(TICKS, JSON.stringify([...ticks])); } catch (_) {}
+      redrawLeague(lid);
+    });
+
+    // 9. Pull down to refresh, on Game Day, beside the button: the same read (gameDayRefreshNow). Safari has its own pull, which
+    //    loads the whole page again, and the CSS that turns it off is ignored there (WebKit bug 275947). So the page takes the
+    //    pull itself, from the finger's first move: once it has, Safari never sees one. The listener is on before the finger is
+    //    down (one added during a touch can't stop anything on an iPhone) and off on every other page.
+    const strip = document.getElementById('phone-pull'), GO = 52; let hand = null, taking = false;
+    const stretch = (h, text, cls = '') => { strip.className = cls; strip.style.height = h + 'px'; if (text != null) strip.lastElementChild.textContent = text; };
+    const letGo = () => stretch(0, null, 'back');
+    const onMove = e => {
+      if (!hand) return;
+      const t = e.touches[0], dx = t.clientX - hand.x, dy = t.clientY - hand.y;
+      if (!hand.on) {
+        if (!dx && !dy) return;
+        if (dy <= 0 || Math.abs(dx) > dy || e.touches.length > 1 || !e.cancelable) { hand = null; return; }   // a scroll, or a swipe along the kickoff times
+        hand.on = true;
+      }
+      if (e.cancelable) e.preventDefault();
+      hand.h = Math.min(84, Math.max(0, dy) / 2);
+      if (gameDayRefreshing) stretch(Math.max(44, hand.h), 'Refreshing…', 'busy');
+      else { stretch(hand.h, hand.h >= GO ? 'Let go to refresh' : 'Pull down to refresh'); strip.firstElementChild.style.transform = `rotate(${hand.h * 5}deg)`; }
+    };
+    const refreshing = async () => {
+      strip.firstElementChild.style.transform = ''; stretch(44, 'Refreshing…', 'back busy');
+      gameDayRefreshNow();
+      while (gameDayRefreshing && gameDayOnPage()) await wait(100);
+      if (!hand?.on) letGo();
+    };
+    document.addEventListener('touchstart', e => {
+      hand = taking && e.touches.length === 1 && gameDayOnPage() && window.scrollY <= 0 && !document.querySelector('#img-zoom,#chip-pop') && !e.target.closest?.('#phone-tabs,#phone-wait,#overflow-menu')
+        ? { x: e.touches[0].clientX, y: e.touches[0].clientY, h: 0, on: false } : null;
+    }, { passive: true });
+    const onUp = e => {
+      const was = hand; hand = null; if (!was?.on) return;
+      if (gameDayRefreshing || (e.type === 'touchend' && was.h >= GO)) refreshing(); else letGo();
+    };
+    document.addEventListener('touchend', onUp); document.addEventListener('touchcancel', onUp);
+    const drawPage = renderContent;
+    renderContent = function () {
+      const out = drawPage.apply(this, arguments), on = onGameDay();
+      if (on !== taking) { taking = on; document[on ? 'addEventListener' : 'removeEventListener']('touchmove', onMove, { passive: false }); document.documentElement.classList.toggle('pull-own', on); if (!on) { hand = null; stretch(0); } }
+      return out;
+    };
 
     // The desktop warms every view after a load, a crawl of the whole network included. A phone needs three pages.
     warmCaches = function () {
