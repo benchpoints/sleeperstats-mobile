@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
-<script>window.PHONE_META = {"built": "2026-12-30T19:01", "builder": "build_phone.py", "data_through": "2026-12-29", "ktc": "2026-12-30", "analysts": "2026-12-30T11:51:38", "names": "2026-12-30", "playersBytes": 14763443};</script>
+<script>window.PHONE_META = {"built": "2026-12-30T19:28", "builder": "build_phone.py", "data_through": "2026-12-30", "ktc": "2026-12-30", "analysts": "2026-12-30T19:05:23", "names": "2026-12-30", "playersBytes": 14763443};</script>
 <script>
   // His own link, .../#u=NAME (2026-12-30): the name goes into this phone's storage, so it is never typed and never in the
   // public files. A home-screen app starts with empty storage, so in Safari the name stays in the address (the app keeps it
@@ -18,7 +18,7 @@
     if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
   })();
 </script>
-<script id="phone-names" src="player_names.js?v=20261230183823" async onerror="window.phoneNamesFailed = true"></script>
+<script id="phone-names" src="player_names.js?v=20261230192806" async onerror="window.phoneNamesFailed = true"></script>
 <script>
   // Ask Sleeper while the page is still loading (2026-12-30). The app is one 2.4 MB file and asks for nothing until it has run,
   // then asks in a chain: who you are, your leagues, each league. On a Game Day open this asks the same questions, word for
@@ -278,15 +278,13 @@
 
   /* ---- Waiver Targets (2026-12-30). One row of filters, then name · value · points · projection, each name whole.
      Section 7 below picks the columns and moves the notes; every word and number is the desktop's. ---- */
-  #content:has(.wv-bench){padding:14px 0 calc(84px + env(safe-area-inset-bottom))!important}
+  #content:has(.wv-bench),#content:has(.wvp-page){padding:14px 0 calc(84px + env(safe-area-inset-bottom))!important}
   #content .wv-bench{display:flex;flex-direction:column;align-items:stretch;gap:8px}
   .chippop [data-chip-pick]{min-height:44px}                                  /* the league and manager menus: 32px rows are too short for a thumb */
   #context-chip .knu{display:none}                                            /* the keyboard letter beside a league's name */
   /* A player's page: his production tags took the photo's column and squeezed his name to nothing. They get their own row under it. */
   @media (max-width:560px){.pg-hd:has(.pg-id > .pg-sigs) .pg-price{grid-row:3}.pg-hd:has(.pg-id > .pg-sigs) .pg-hd-facts{grid-row:4}.pg-hd .pg-id > .pg-sigs{grid-column:1/-1;grid-row:2;min-width:0}}
   #content .wvp-top{display:flex;align-items:stretch;gap:6px;margin:0 0 6px}
-  #content .wvp-top .seg{display:flex;flex:1 1 auto;padding:2px}
-  #content .wvp-top .seg button{flex:1 1 0;min-height:44px;padding:0 6px;font-size:13px}
   #content .wvp-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;padding:0 12px;font-size:13px;color:var(--tx2);
     background:none;border:1px solid var(--hair-strong);border-radius:var(--r2);cursor:pointer}
   #content .wvp-btn[aria-expanded=true]{color:var(--tx1);background:var(--acc-soft);border-color:var(--acc)}
@@ -305,6 +303,7 @@
   #content .wvp-find input{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;font-size:16px}
   #content .wvp-about{margin:0 0 6px;padding:12px;font-size:12.5px;line-height:18px;color:var(--tx2);border:1px solid var(--hair);border-radius:var(--r2)}
   #content .wvp-about[hidden]{display:none}
+  #content .wvp-about > *{margin:0}
   #content .wvp-about > * + *{margin-top:8px}
   #content .wvp-about b{font-weight:600;color:var(--tx1)}
   #content .wvp-about .full{color:var(--warn)}
@@ -324,7 +323,7 @@
   #content .wv-work .t-scroll tbody td{padding:3px 4px;font-size:14px}
   #content .wv-work .t-scroll tbody td.wv-c-player{padding-left:5px}
   #content .wv-work .t-scroll tbody td .text-xs{font-size:13px}
-  #content .wv-work tbody tr[data-pid]:hover{text-decoration:none}
+  #content .wv-work tbody tr[data-wvp-pid]{cursor:pointer}
   #content .wv-work .pchip{display:flex;min-height:44px}
   #content .wv-work .pchip .prail .jn,#content .wv-work .pchip .prail .pp{font-size:11px}
   #content .wv-work .pchip .pbody{padding:3px 6px 4px 8px}
@@ -339,17 +338,54 @@
   #content .wv-work .t-scroll > div .text-\[10px\]{font-size:12px}
   #content .wv-work .t-scroll > div button{display:block;width:100%;min-height:44px;margin-top:4px;font-size:14px;color:var(--tx1);border:1px solid var(--hair-strong);border-radius:var(--r2)}
 
-  /* Who can I drop, and the Advisor: a thumb's height and nothing under 11px. How the Advisor should read is still an open question. */
+  /* Who can I drop, under the list. */
   #content .wv-cut{padding:12px}
-  #content .wv-drop-mini{margin:8px 0;padding:0;list-style:none;font-size:14px;gap:0}
+  #content .wv-drop-mini{margin:8px 0 0;padding:0;list-style:none;font-size:14px;gap:0}
   #content .wv-drop-mini li{padding:7px 0}
   #content .wv-drop-mini .wv-decision-sub{font-size:12px}
-  #content .wv-cut button.wv-decision-expand{width:100%;min-height:44px;font-size:14px;text-decoration:none;border:1px solid var(--hair-strong);border-radius:var(--r2)}
-  #content .wv-decisions .wv-decision-expand{display:flex;align-items:center;min-height:44px;font-size:13px}
-  #content .wv-decision-control select{min-height:44px;font-size:16px}
-  #content .wv-decisions .adv-card .pchip{max-width:100%}
-  #content .wv-decisions .text-\[10px\],#content .wv-decisions .text-\[9px\],#content .wv-decisions .pchip .prail .jn{font-size:11px}
-  #content .wv-decisions [data-teamadvisor-more]{min-height:44px}
+
+  /* Every league on one page: its two best pickups and who could go. The panel's rows are the same rows. */
+  #content .wvp-t{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:0 4px;font-size:12.5px;line-height:17px;color:var(--tx2)}
+  #content .wvp-t b{font-weight:600;color:var(--tx1)}
+  #content .wvp-t h2{margin:0;font-size:19px;line-height:25px;font-weight:600;color:var(--tx1)}
+  #content .wvp-page{padding-top:2px}
+  #content .wvp-card{margin:0 0 8px;overflow:hidden;background:var(--s1);border:1px solid var(--hair);border-radius:var(--r2)}
+  #content .wvp-card.wait{min-height:174px}                                   /* what a read card takes, so the page doesn't jump as they fill in */
+  #content .wvp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:4px 10px;text-align:left;font-size:15px;line-height:19px;color:var(--tx1);background:var(--s2)}
+  #content .wvp-h b{font-weight:600}
+  #content .wvp-h small{margin-left:4px;font-size:12px;color:var(--tx2);white-space:nowrap}
+  #content .wvp-h i{flex:none;font-style:normal;font-size:13px}
+  .wvp-r{display:grid;grid-template-columns:30px minmax(0,1fr) auto 9px;column-gap:7px;align-items:center;width:100%;min-height:48px;padding:4px 10px 5px;text-align:left;border-top:1px solid var(--hair)}
+  .wvp-p{font-size:12px;font-weight:700}
+  .wvp-nm{display:block;font-size:14.5px;line-height:18px;font-weight:600;color:var(--tx1);overflow-wrap:anywhere}
+  .wvp-nm i{font-style:normal;font-weight:400;font-size:12px;color:var(--tx2)}
+  .wvp-nm .cursor-help,.wvp-ph .cursor-help{margin-left:4px;font-size:11px;line-height:14px;vertical-align:1px}
+  .wvp-why{display:block;font-size:12px;line-height:15px;color:var(--tx2)}
+  .wvp-why b{font-weight:600;color:var(--tx1)}
+  .wvp-v{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:16px;line-height:18px;color:var(--tx1);text-align:right}
+  .wvp-v.k{color:var(--gold)}
+  .wvp-v small{display:block;font-family:var(--font-ui,inherit);font-size:11px;line-height:12px;color:var(--tx2)}
+  .wvp-go{font-size:15px;color:var(--tx3)}
+  #content .wvp-d{margin:0;padding:7px 10px 8px;font-size:12.5px;line-height:17px;color:var(--tx2);border-top:1px solid var(--hair)}
+  #content .wvp-d b{font-weight:600;color:var(--tx1)}
+
+  /* The panel over the list. It covers the bottom bar; ✕, the dimmed page and the phone's own Back all close it. */
+  html.wvp-held{overflow:hidden}
+  .wvp-shade{position:fixed;inset:0;z-index:60;background:rgba(4,8,16,.62);touch-action:none}
+  .wvp-panel{position:fixed;left:0;right:0;bottom:0;z-index:61;box-sizing:border-box;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px calc(12px + env(safe-area-inset-bottom));
+    background:var(--s1);border-top:1px solid var(--hair-strong);border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.5);outline:none}
+  .wvp-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--tx2)}
+  .wvp-ph b{font-size:19px;line-height:24px;font-weight:600;color:var(--tx1)}
+  .wvp-ph button{flex:none;width:44px;height:44px;margin-right:-12px;font-size:18px;color:var(--tx2)}
+  .wvp-c{display:grid;grid-template-columns:22px minmax(0,1fr);padding:7px 0;font-size:14px;line-height:18px;color:var(--tx1);border-top:1px solid var(--hair)}
+  .wvp-c i{font-style:normal;font-weight:700;color:var(--tx3)}
+  .wvp-c.y i{color:var(--up)}
+  .wvp-c small{display:block;font-size:12.5px;line-height:16px;color:var(--tx2)}
+  .wvp-panel h3{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;margin:0;padding:10px 0 4px;font-size:14px;line-height:18px;font-weight:600;color:var(--tx1);border-top:1px solid var(--hair)}
+  .wvp-panel h3 small{font-size:12px;font-weight:400;color:var(--tx2)}
+  .wvp-panel .wvp-r{grid-template-columns:30px minmax(0,1fr) auto minmax(44px,auto);column-gap:10px;padding:4px 0 5px}
+  .wvp-rest{margin:0;padding:4px 0 2px 40px;font-size:12px;line-height:16px;color:var(--tx2)}
+  .wvp-panel .wvp-full{width:100%;min-height:44px;margin-top:8px;font-size:14px;color:var(--tx1);border:1px solid var(--hair-strong);border-radius:var(--r2)}
 </style>
   
   <script>window.SS_REAL_DATE = window.SS_REAL_DATE || Date;
@@ -4822,9 +4858,9 @@ document.documentElement.classList.toggle('dark', _t === 'dark');
   </footer>
 
 
-<script src="ktc_data.js?v=20261230183823"></script>
+<script src="ktc_data.js?v=20261230192806"></script>
 
-<script src="analyst_data.js?v=20261230183823"></script>
+<script src="analyst_data.js?v=20261230192806"></script>
 
 <script>const BASE = 'https://api.sleeper.app/v1';
 const CURRENT_SEASON = '2026';
@@ -7152,7 +7188,7 @@ if (cb && !waiting.includes(cb)) waiting.push(cb);
 if (ensure.state === 'loading') return;
 ensure.state = 'loading';
 const s = document.createElement('script');
-s.src = src + '?v=' + '20261230183823';
+s.src = src + '?v=' + '20261230192806';
 const settle = () => {
 ensure.state = 'ready';
 if (meta) { try { registerSource(src, meta()); } catch (e) { console.warn('source meta failed', src, e); } }
@@ -33100,13 +33136,13 @@ if (boot) loadUser(boot);
 <nav id="phone-tabs" aria-label="Pages">
   <button data-phone="all/gameday"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M3 12h3M18 12h3"/></svg>Game Day</button>
   <button data-phone="all/lineups"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10M18 5v13M15 15l3 3 3-3"/></svg>Lineups</button>
-  <button data-phone="team/waivers"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 4 .9M18 14v6M15 17h6"/></svg>Waivers</button>
+  <button data-phone="all/waivers"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 4 .9M18 14v6M15 17h6"/></svg>Waivers</button>
 </nav>
 <div id="phone-wait" role="status" hidden><span></span><button type="button" hidden>Try now</button></div>
 <script>
   (() => {
     const tabs = document.getElementById('phone-tabs');
-    const paint = () => tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.phone === scope.level + '/' + scope.view));
+    const paint = () => tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.phone === (scope.view === 'waivers' ? 'all' : scope.level) + '/' + scope.view));
     tabs.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const [level, view] = b.dataset.phone.split('/');
@@ -33119,7 +33155,7 @@ if (boot) loadUser(boot);
 
     // ---- Opening fast (2026-12-29). The first player waits only for what Game Day draws.
     const onGameDay = () => !detail && scope.level === 'all' && scope.view === 'gameday';   // true while the user is still loading, too
-    const onPhonePage = () => !detail && !!tabs.querySelector(`[data-phone="${scope.level}/${scope.view}"]`);
+    const onPhonePage = () => !detail && (scope.level + '/' + scope.view === 'team/waivers' || !!tabs.querySelector(`[data-phone="${scope.level}/${scope.view}"]`));   // one league's waiver list opens from the page by league
 
     // 1. This week's matchups, not the season: the desktop does that itself since 2026-12-30 (slateWeekBundle), and starts its
     //    first reads together. The phone asks for the same reads in its own order (2, and warmCaches below): the big ones wait for the cards.
@@ -33463,10 +33499,13 @@ if (boot) loadUser(boot);
       for (const v of Object.values(ss.slateLiveByKey || {})) if (v && Date.now() - (v.fetched || 0) > 3000) v.fetched = 0;
     }, true);
 
-    // 7. Waiver Targets (2026-12-30). The desktop decides who is free, every number and the order; this keeps the columns a phone
-    //    has room for, says on his own row which waiver list names him (those columns were hidden here), and folds the notes away.
-    const WV = 'team/waivers', wvDesk = VIEW_RENDERERS[WV], deskTable = faTableHtml, deskChip = playerChipHtml;
-    let wvPool = null, wvAbout = false, wvFind = false;
+    // 7. Waiver Targets (2026-12-30; picked from mockups/WAIVERS-PHONE-DECISIONS.html). The Waivers button opens one page with every
+    //    league's two best pickups, a league opens its whole list, and a player opens a panel over either. The desktop decides who is
+    //    free, every number, both orders and who could be dropped. The one thing worked out here is the panel's start check.
+    const WV = 'team/waivers', WVA = 'all/waivers', wvDesk = VIEW_RENDERERS[WV], deskTable = faTableHtml, deskChip = playerChipHtml, deskEvidence = waiverEvidenceModel, deskMenu = chipPopItems;
+    const esc = gameDayEscape, n1 = v => v == null ? '—' : v.toFixed(1), last = pid => esc(playerName(pid));
+    let wvPool = null, wvAbout = false, wvFind = false, wvGrab = null, wvSeen = null;
+    if (!window.KTC_SERIES) window.KTC_SERIES = { start: '', step: 7, s: {}, p: {}, l: {} };   // not on the phone; this is what the desktop makes of a missing file, without asking for it
     faTableHtml = function (pool, cfg) {
       if (!wvPool) return deskTable.apply(this, arguments);
       for (const e of pool) wvPool.set(String(e.pid), e);
@@ -33474,44 +33513,214 @@ if (boot) loadUser(boot);
       return deskTable(pool, { ...cfg, cols: ['player', 'value', 'actual', 'proj'], widths: ['0%', '54%', '15%', '13%', '18%'], heads: { ...cfg.heads, proj: [proj.replace(' projected', '<br>projected'), ...rest] } });
     };
     // "J&H pickup #5 · K TE28": his place on a waiver list, then his rank at his position this week. No links: too small to tap.
-    const onLists = e => {
-      const words = c => c ? c.html.split('<br>').map(h => h.replace(/<[^>]+>/g, '').trim()) : [];
-      const said = [...words(e?.voice).map(w => `<b>${w.replace(' #', ' pickup #')}</b>`), ...words(e?.vrank)];
-      return said.length ? `<span class="wvp-ls">${said.map(w => `<span>${w}</span>`).join(' · ')}</span>` : '';
-    };
+    const words = c => c ? c.html.split('<br>').map(h => h.replace(/<[^>]+>/g, '').trim()) : [];
+    const onLists = (voice, rank) => [...words(voice).map(w => `<b>${w.replace(' #', ' pickup #')}</b>`), ...words(rank)];
     playerChipHtml = function (pid) {
-      const html = deskChip.apply(this, arguments), e = wvPool?.get(String(pid)), end = '</span></span>';
-      return e && html.endsWith(end) ? html.slice(0, -end.length) + onLists(e) + end : html;
+      const html = deskChip.apply(this, arguments), e = wvPool?.get(String(pid)), end = '</span></span>', said = e ? onLists(e.voice, e.vrank) : [];
+      return said.length && html.endsWith(end) ? `${html.slice(0, -end.length)}<span class="wvp-ls">${said.map(w => `<span>${w}</span>`).join(' · ')}</span>${end}` : html;
     };
-    // Three data files are not on the phone. Without them the Advisor's cards said "he didn't play 4+ games" of a man with 14, and
-    // "no comparable adds" of a league it had not looked at. Those two lines go; the past claims (up to 75 reads) are not fetched.
-    if (!window.KTC_SERIES) window.KTC_SERIES = { start: '', step: 7, s: {}, p: {}, l: {} };   // what the desktop makes of a missing file, without asking for it
-    const noHistory = () => !KTC_SERIES.start, noVorp = () => !window.VORP_SLEEPER?.index?.seasons?.length;
-    const claims = ensureAdvisorClaims;
-    ensureAdvisorClaims = function (lid) { if (!noHistory()) return claims.apply(this, arguments); cache.advClaims[lid] = null; return Promise.resolve(null); };
+
+    // The desktop's pickup model for one roster: its page is asked for that league with every filter off, and stopped as soon as the
+    // model is made. Kept until something it was made from changes. null: not read yet, or the read failed.
+    const GOT = {}, OPEN = { teamWaiverSeg: 'advisor', teamWaiverFilter: '', teamWaiverPos: 'all', teamWaiverListed: false, teamWaiverRookie: false, teamWaiverIr: false }, models = new Map();
+    waiverEvidenceModel = function (a) {
+      const m = wvSeen = Object.assign(deskEvidence.apply(this, arguments), { args: a });
+      if (!wvGrab) return m;
+      wvGrab.m = m; throw GOT;
+    };
+    const wvWeek = () => { const c = waiverWeekCtx(), pick = c.weeks.filter(w => !w.live).at(-1); return { ...c, pick, actMap: pick && ss.weeklyStatsData[`${CURRENT_SEASON}|${pick.week}`] }; };
+    const madeFrom = lid => {
+      const ov = ss.overviewByLeague[lid], w = wvWeek();
+      return !ov || readFailed(ov) || !ss.trending || !listIn() ? null : [ov, playersMap, ss.trending, w.projMap, w.actMap, w.projWeek, window.PRODTAGS, window.SCHEDULES, window.ANALYSTS, window.KTC];
+    };
+    const current = (was, from) => !!was && was.from.every((v, i) => v === from[i]);
+    const modelOf = (lid, uid = ss.myUserId) => {
+      const from = madeFrom(lid), key = `${lid}~${uid}`, was = models.get(key); if (!from) return null;
+      if (current(was, from)) return was.m;
+      const at = [scope.leagueId, scope.userId], set = Object.fromEntries(Object.keys(OPEN).map(k => [k, selection[k]])), got = wvGrab = {};
+      try { scope.leagueId = lid; scope.userId = uid; Object.assign(selection, OPEN); wvDesk(); }
+      catch (e) { if (e !== GOT) throw e; }
+      finally { [scope.leagueId, scope.userId] = at; Object.assign(selection, set); wvGrab = null; }
+      if (got.m) models.set(key, { from, m: got.m });
+      return got.m || null;
+    };
+    for (const f of ['waiverFit', 'availCount']) { const desk = window[f]; window[f] = function () { return wvGrab ? null : desk.apply(this, arguments); }; }   // two columns no phone page has
+    // A model takes a phone about a tenth of a second and there is one per league, so a page that wants them all gets what is on hand
+    // and the rest one at a time, each put in its place when it is ready.
+    const queue = new Set(); let working = false;
+    const work = () => {
+      const lid = queue.values().next().value;
+      if (lid === undefined || scope.view !== 'waivers' || detail) { queue.clear(); working = false; return; }
+      queue.delete(lid);
+      let m = null, broke = false; try { m = modelOf(lid); } catch (e) { console.error(e); broke = true; }
+      const pop = document.querySelector(`#chip-pop [data-chip-pick="${lid}"] .sub`), card = document.querySelector(`#content [data-wvp-card="${lid}"]`);
+      if (m && pop) pop.textContent = onList(m);
+      if ((m || broke) && card) { card.outerHTML = leagueCard({ lid, l: ss.leagues.find(l => l.league_id === lid), m, broke }); if (!queue.size) document.querySelector('#content .wvp-page .wvp-t span').textContent = freeSomewhere(); }
+      setTimeout(work, 0);
+    };
+    const onHand = lid => {
+      const from = madeFrom(lid), was = models.get(`${lid}~${ss.myUserId}`); if (!from) return null;
+      if (!current(was, from)) { queue.add(lid); if (!working) { working = true; setTimeout(work, 0); } }
+      return was?.m || null;
+    };
+    const toDrop = m => m.bench.filter(e => e.call === 'review');
+    // No drop named: nobody stands out, or the desktop couldn't judge the bench at all (it waits for the week's lists and every number).
+    const noDrop = (m, your = 'the') => !m.bench.some(e => e.reasons[0] === 'Some evidence is unavailable') ? `Nobody on ${your} bench stands out to drop`
+      : m.voices.speaks ? 'Can’t name a drop: some numbers didn’t load' : `Can’t name a drop until week ${m.ctx.projWeek}’s waiver lists are out`;
+    const roomIn = m => m.blocked ? 'adds are off' : m.space == null ? '' : m.space < 0 ? `${-m.space} over the limit` : m.space === 0 ? 'roster full' : `${m.space} open spot${m.space === 1 ? '' : 's'}`;
+    const listDates = v => { const t = waiverVoiceLine(v, window.ANALYSTS_META); return /\.bat/.test(t) ? 'The waiver lists didn’t load with this page. Reload to try again.' : t + '.'; };
+    const listed = m => m.args.pool.filter(e => m.voices.named.has(String(e.pid)));
+
+    // The league menu: how many of this week's listed players are free there. With no list out this week it says so.
+    const onList = m => m.voices.speaks ? `${listed(m).length} on a list` : 'no list yet';
+    chipPopItems = function (kind) {
+      const items = deskMenu.apply(this, arguments);
+      if (kind !== 'league' || scope.level + '/' + scope.view !== WV || detail) return items;
+      return items.map(it => { const m = onHand(it.val); return { ...it, sub: m ? onList(m) : madeFrom(it.val) ? '…' : 'not read yet' }; });
+    };
+
+    // Every league on one page. Nothing is asked for that a league's own list wouldn't ask for, and no transactions.
+    let wvAsked = null, wvIn = false, wvDue = 0, wvAgain = 0, wvY = 0;
+    const redrawAll = () => { wvDue ||= setTimeout(() => { wvDue = 0; if (scope.level + '/' + scope.view === WVA && !detail) renderContent(); }, 80); };
+    const askAll = () => wvAsked ||= Promise.race([wait(12000), Promise.allSettled([ensurePlayers(), ensureTrending(),
+      new Promise(done => window.PRODTAGS ? done() : ensureProdTags(done)), new Promise(done => window.SCHEDULES ? done() : ensureSchedules(done)),
+      ensureNflState().then(() => { const w = wvWeek(); return Promise.all([w.projMap || ensureWeeklyProjections(CURRENT_SEASON, w.projWeek), !w.pick || w.actMap || ensureWeeklyStats(CURRENT_SEASON, w.pick.week)]); })])])
+      .then(() => { wvIn = true; redrawAll(); });
+    const posMark = p => `<span class="wvp-p" style="color:var(--pos-${esc(String(p || 'other').toLowerCase())},var(--tx2))">${esc(p || '')}</span>`;
+    const reasons = (e, m) => [...onLists(e.voice, e.rank), e.role && (e.role === 'rising' ? 'rising role' : 'new role'), e.actual != null && `${n1(e.actual)} in week ${m.ctx.pick?.week}`, e.bye && 'on bye'].filter(Boolean).join(' · ')
+      || (e.value ? `KTC ${e.value.toLocaleString()}` : '');
+    const leagueCard = ({ l, lid, m, failed, broke }) => {
+      const name = `<b>${esc(leagueName(l))}</b>`;
+      if (!m) return `<section class="wvp-card${failed || broke ? '' : ' wait'}" data-wvp-card="${esc(lid)}"><div class="wvp-h">${name}</div><p class="wvp-d">${failed ? 'Couldn’t read this league from Sleeper. Trying again in half a minute.' : broke ? 'Something went wrong with this league. Reload to try again.' : 'Reading this league…'}</p></section>`;
+      const drops = toDrop(m), top = m.targets.slice(0, 2);
+      return `<section class="wvp-card" data-wvp-card="${esc(lid)}"><button type="button" class="wvp-h" data-wvp-open="${esc(lid)}"><span>${name} <small>${roomIn(m)}</small></span><i>See all ›</i></button>`
+        + (top.map((e, i) => `<button type="button" class="wvp-r" data-wvp-pid="${esc(e.pid)}" data-wvp-lid="${esc(lid)}">${posMark(e.pos)}<span><span class="wvp-nm">${esc(e.name)} <i>${esc(e.p.team || '')}</i>${injuryTag(e.p)}</span><span class="wvp-why">${reasons(e, m)}</span></span>`
+          + `<span class="wvp-v">${n1(e.proj)}${i ? '' : '<small>projected</small>'}</span><span class="wvp-go">›</span></button>`).join('') || '<p class="wvp-d">No free agent stands out here.</p>')
+        + `<p class="wvp-d">${!m.args.roster ? 'You have no roster in this league' : drops.length ? `Could drop <b>${drops.slice(0, 2).map(e => esc(phoneName(e.pid))).join(', ')}</b>${drops.length > 2 ? ` +${drops.length - 2}` : ''}` : noDrop(m)}</p></section>`;
+    };
+    const freeSomewhere = () => {
+      const read = ss.leagues.map(l => onHand(l.league_id)).filter(Boolean), v = read[0]?.voices, free = new Set(read.flatMap(m => listed(m).map(e => String(e.pid))));
+      return !v ? '' : !v.speaks ? `No waiver list for week ${wvWeek().projWeek} yet`
+        : `${free.size} of this week’s ${v.named.size} listed players ${free.size === 1 ? 'is' : 'are'} free ${read.length < ss.leagues.length ? `in the ${read.length} leagues read so far` : 'somewhere'}`;
+    };
+    VIEW_RENDERERS[WVA] = function () {
+      askAll();
+      if (wvIn) { waiverKickWeekLoads(wvWeek(), redrawAll); if (!ss.trending) waiverKickOnce('wvp|trending', ensureTrending, redrawAll); }
+      if (!wvIn || !ss.trending || !listIn()) return loadingHtml('Loading pickups…');
+      const all = ss.leagues.map(l => {
+        const lid = l.league_id, ov = ss.overviewByLeague[lid], failed = readFailed(ov);
+        if (!ov || failed) {
+          waiverKickOnce(`wvp|${lid}`, () => loadLeagueOverviewBase(lid), redrawAll);
+          wvAgain ||= setTimeout(() => { wvAgain = 0; redrawAll(); }, WAIVER_KICK_COOL_MS + 1000);
+        }
+        return { l, lid, failed, m: onHand(lid) };
+      });
+      const v = all.find(x => x.m)?.m.voices;
+      return `<div class="wvp-page"><div class="wvp-top"><div class="wvp-t"><h2>Best pickups, week ${wvWeek().projWeek}</h2><span>${freeSomewhere()}</span></div><button type="button" class="wvp-btn" data-wvp-about aria-expanded="${wvAbout}" aria-controls="wvp-about">About</button></div>`
+        + `<div class="wvp-about" id="wvp-about"${wvAbout ? '' : ' hidden'}><p>Each league’s two best pickups, projected in its own scoring. A player on a waiver list or with a new or rising role comes first, then the highest projection, then last week’s points.</p>`
+        + `<p><b>Could drop</b> names bench players with no reason to keep them: no waiver list, no new role, KTC under ${WAIVER_KEEP.market.toLocaleString()}, under ${WAIVER_KEEP.projected} points projected and under ${WAIVER_KEEP.scored} last week. A player who is hurt or on bye isn’t named.</p>${v ? `<p>${listDates(v)}</p>` : ''}</div>`
+        + `${all.map(leagueCard).join('')}</div>`;
+    };
+
+    // The panel over the list. Would he start: the desktop's own best lineup on this roster, with him and without him. A game that has
+    // started is settled: its starter keeps the seat and its bench player can't be used (in best ball, a started player has his points).
+    const startCheck = ({ args: { league, roster }, ctx: { projMap, projWeek: wk } }, pid, team, redraw) => {
+      const rid = roster.roster_id, live = ss.slateLiveByKey?.[`${league.league_id}|${wk}`], row = live?.rows?.[rid], bb = league.settings?.best_ball === 1, slots = startSlotsOf(league.roster_positions);
+      const lockOf = kickoffLockOf(wk, weekScoreboardByKey(wk, redraw)), now = Date.now(), begun = p => { const k = lockOf(p); return k != null && k < now; };
+      const pool = matchupStartablePool(roster).map(String), starters = (row?.starters || roster.starters || []).map(String), stateOf = weekPlayerStateOf(wk, redraw);
+      const projOf = p => linePoints(projMap, p, league.scoring_settings), actualOf = p => { const v = row?.playersPoints?.[p]; return typeof v === 'number' ? v : null; };
+      const best = ids => { const r = (bb ? matchupBestBallLineup : matchupLockedLineup)({ slots, starters, pool: ids, projOf, actualOf, stateOf, lockOf, now }); return { total: r.total, in: new Set(r.slotPicks.map(s => s.pid).filter(Boolean)) }; };
+      const base = best(pool), out = { bb, wk, inBest: p => base.in.has(String(p)) };
+      if (lineupsNoGame({ week: wk, settings: league.settings, live, rid })) return { ...out, noGame: true };
+      if (begun(pid)) return { ...out, late: true };
+      const plus = best([...pool, pid]), gain = plus.total - base.total;
+      if (plus.in.has(pid) && gain > 0.04) return { ...out, yes: true, gain, over: [...base.in].find(p => !plus.in.has(p)) };
+      const need = bb ? bestBallBench([...pool, pid], slots, stateOf, p => slateValueOf(stateOf(p), actualOf(p), projOf(p)), posGroups)
+        : bestBallBench([...pool.filter(p => !begun(p)), pid], slots.filter((_, i) => !(starters[i] && begun(starters[i]))), () => 'pre', projOf, posGroups);
+      return { ...out, need: need.find(b => b.pid === pid)?.need };
+    };
+    const sheet = document.createElement('div'); sheet.id = 'wvp-sheet'; sheet.hidden = true; document.body.append(sheet);
+    let at = null;                                                            // { lid, uid, pid, checked } while the panel is open
+    const line = (mark, head, sub) => `<div class="wvp-c ${mark}"><i>${{ y: '✓', n: '✕', o: '–' }[mark]}</i><span>${head}<small>${sub}</small></span></div>`;
+    const drawSheet = () => {
+      if (!at) return;
+      const m = modelOf(at.lid, at.uid), e = m?.args.pool.find(x => String(x.pid) === at.pid); if (!e) return;
+      const mine = at.uid === ss.myUserId, you = mine ? 'you' : 'them', your = mine ? 'your' : 'their', wk = m.ctx.projWeek, k = e.k?.value, roster = m.args.roster, drops = toDrop(m), bye = nflOppOf(e.p.team, wk, null, m.args.schedules).bye;
+      const on = ['regular', 'post'].includes(nflState?.seasonType), t = roster && on && at.checked ? startCheck(m, at.pid, e.p.team, drawSheet) : null;
+      const proj = bye ? `On bye in week ${wk}` : e.proj == null ? `No projection for week ${wk}` : `${injurySeverity(e.p.injury_status) === 'out' ? `${esc(injuryWord(e.p.injury_status))}. ` : ''}${n1(e.proj)} projected`;
+      const close = t?.need != null && e.proj != null && n1(t.need) === n1(e.proj);    // 9.02 against 9.04: one decimal would call them the same
+      const start = !on ? line('o', 'No lineup to check', 'The NFL season isn’t on.') : !roster ? line('o', 'No lineup to check', 'Your roster isn’t in this league.')
+        : !t ? line('o', `Checking ${your} lineup…`, proj)
+        : t.noGame ? line('o', `${mine ? 'You have' : 'They have'} no game in week ${wk}`, `${proj}, but this week doesn’t count for ${you}`)
+        : t.late ? line('o', `Too late to ${t.bb ? 'count' : 'start'} him in week ${wk}`, 'His game has started')
+        : t.yes ? line('y', t.bb ? `He’d count in ${your} best-ball lineup` : `He’d start for ${you}`, `${proj}, ${t.gain.toFixed(1)} more than ${t.over ? last(t.over) : 'the empty spot'}`)
+        : line('n', t.bb ? `He wouldn’t count in ${your} best-ball lineup` : `He wouldn’t start for ${you}`, bye || t.need == null ? proj : `${close ? proj.replace(n1(e.proj), e.proj.toFixed(2)) : proj}; he’d need ${close ? t.need.toFixed(2) : n1(t.need)}`);
+      const hold = !m.market ? line('o', 'KTC value doesn’t matter here', 'This is a redraft league') : !ktcReady() ? line('o', 'No KTC values', 'They didn’t load with this page')
+        : line(k >= WAIVER_KEEP.market ? 'y' : 'n', k >= WAIVER_KEEP.market ? 'Worth holding for his value' : 'Not worth holding for his value', k ? `KTC ${k.toLocaleString()}. The line is ${WAIVER_KEEP.market.toLocaleString()}` : 'KTC has no value for him');
+      const said = [...words(e.voice).map(w => w.replace(' #', ' pickup #')), ...words(e.vrank)].join(' · ');
+      const lists = !m.voices.speaks ? line('o', `No waiver list for week ${wk} yet`, said || '—') : line(e.voice ? 'y' : 'n', e.voice ? 'On a waiver list' : 'Not on a waiver list', said || 'No rank this week either');
+      const shown = drops.length > 5 ? drops.slice(0, 4) : drops, room = roomIn(m) + (m.blocked || m.space == null ? '' : m.space > 0 ? ' · no drop needed' : m.space < 0 ? ` · drop ${1 - m.space} to add him` : '');
+      const top = sheet.querySelector('.wvp-panel')?.scrollTop || 0;
+      sheet.innerHTML = `<div class="wvp-shade" data-wvp-x></div><div class="wvp-panel" role="dialog" aria-modal="true" aria-label="${last(e.pid)}" tabindex="-1">
+        <div class="wvp-ph"><div><b>${last(e.pid)}</b> <span>${esc(posGroupName(e.p.position) || '')} · ${esc(e.p.team || 'no team')}</span>${injuryTag(e.p)}</div><button type="button" data-wvp-x aria-label="Close">✕</button></div>
+        ${start}${hold}${lists}
+        ${roster ? `<h3><span>${!drops.length ? noDrop(m, your) : m.space > 0 ? `Who ${mine ? 'you' : 'they'} could drop` : 'Who to drop for him'}</span><small>${room}</small></h3>` : ''}
+        ${shown.map(d => `<button type="button" class="wvp-r" data-wvp-full="${esc(d.pid)}">${posMark(d.pos)}<span><span class="wvp-nm">${esc(d.name)}${injuryTag(d.p)}</span><span class="wvp-why">${!t || t.noGame ? esc(d.p.team || 'no team') : t.inBest(d.pid) ? `in ${your} best lineup` : t.bb ? 'wouldn’t count' : 'wouldn’t start'}</span></span>`
+          + `<span class="wvp-v">${n1(d.proj)}<small>projected</small></span><span class="wvp-v k">${d.value ? d.value.toLocaleString() : '—'}<small>KTC</small></span></button>`).join('')}
+        ${drops.length > shown.length ? `<p class="wvp-rest">and ${drops.length - shown.length} more, at the bottom of the league’s list</p>` : ''}
+        <button type="button" class="wvp-btn wvp-full" data-wvp-full="${esc(e.pid)}">His full page ›</button></div>`;
+      sheet.querySelector('.wvp-panel').scrollTop = top;
+    };
+    const hideSheet = () => { at = null; sheet.hidden = true; sheet.innerHTML = ''; document.documentElement.classList.remove('wvp-held'); };
+    const openSheet = (lid, uid, pid, push = true) => {
+      const m = modelOf(lid, uid); if (!m) return;
+      if (!m.args.pool.some(x => String(x.pid) === pid)) { openDetail('player', pid); return; }   // somebody has him by now
+      const me = at = { lid, uid, pid, checked: false }, wk = m.ctx.projWeek, key = `${lid}|${wk}`, ready = () => { if (at === me && !me.checked) { me.checked = true; drawSheet(); } };
+      if (push) history.pushState({ wvp: { lid, uid, pid } }, '', location.href);              // the phone's own Back closes the panel
+      // One small read, this week's matchup: is there a game, who is set to start, what a started player has.
+      if (m.args.roster && !slateLiveFresh(ss.slateLiveByKey?.[key])) Promise.race([ensureSlateLiveMatchups(lid, wk), wait(5000)]).then(ready, ready); else me.checked = true;
+      sheet.hidden = false; document.documentElement.classList.add('wvp-held'); drawSheet();
+      sheet.querySelector('.wvp-panel').focus({ preventScroll: true });
+    };
+    let stepped = 0;                                                          // ✕ also takes the panel's step out of the history. That lands a moment later, and must not close the next panel
+    const closeSheet = () => { const mine = history.state?.wvp; hideSheet(); if (mine) { stepped = Date.now(); history.back(); } };
+    window.addEventListener('popstate', e => {
+      if (Date.now() - stepped < 1000) { stepped = 0; return; }
+      const s = e.state?.wvp; if (s && !detail) openSheet(s.lid, s.uid, s.pid, false); else if (at) hideSheet();
+    });
+    document.addEventListener('keydown', e => { if (at && e.key === 'Escape') { e.stopPropagation(); closeSheet(); } }, true);
+    sheet.addEventListener('click', e => {
+      const b = e.target.closest('[data-wvp-x],[data-wvp-full]'); if (!b) return;
+      e.stopPropagation();
+      if ('wvpX' in b.dataset) { closeSheet(); return; }
+      scope.leagueId = at.lid; hideSheet(); openDetail('player', b.dataset.wvpFull);            // Back from his page opens the panel again
+    });
+
     const arrangeWaivers = html => {
       const t = document.createElement('template'); t.innerHTML = html;
       const root = t.content, one = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)], tools = one('.wv-tools'), seg = one('.seg');
       if (!tools || !seg) return html;                                        // still loading, or a failed read in its own words
-      const board = selection.teamWaiverSeg !== 'advisor', el = (tag, cls, inner = '') => { const n = document.createElement(tag); n.className = cls; n.innerHTML = inner; return n; };
+      const el = (tag, cls, inner = '') => { const n = document.createElement(tag); n.className = cls; n.innerHTML = inner; return n; };
 
       // Behind "About": the lists' dates, the IR spots, which week's points, what the columns are.
       const about = el('div', 'wvp-about'); about.hidden = !wvAbout; about.id = 'wvp-about';
-      const lists = one('.wv-voice-line')?.textContent || '', ir = [...tools.children].find(n => /^IR /.test(n.textContent)), full = ir?.querySelector('[title]'), week = one('[data-waiver-actwk]')?.closest('label');
-      about.append(el('p', '', /\.bat/.test(lists) ? 'The waiver lists didn’t load with this page. Reload to try again.' : gameDayEscape(lists) + '.'));
-      if (ir) about.append(el('p', full ? 'full' : '', gameDayEscape(ir.textContent.replace('IR ', 'IR spots: ')) + '.' + (full ? ` ${gameDayEscape(full.title)}` : '')));
+      const ir = [...tools.children].find(n => /^IR /.test(n.textContent)), full = ir?.querySelector('[title]'), week = one('[data-waiver-actwk]')?.closest('label');
+      about.append(el('p', '', listDates(wvSeen.voices)));
+      if (ir) about.append(el('p', full ? 'full' : '', esc(ir.textContent.replace('IR ', 'IR spots: ')) + '.' + (full ? ` ${esc(full.title)}` : '')));
       if (week) about.append(week);
-      if (board) about.append(el('p', '', `<b>Value</b> is KTC’s price in this league’s format. The points are his Sleeper line in this league’s scoring. <b>Projected</b> is Sleeper’s own number. — means no value or no line that week; 0.0 is a real zero.`),
+      about.append(el('p', '', `<b>Value</b> is KTC’s price in this league’s format. The points are his Sleeper line in this league’s scoring. <b>Projected</b> is Sleeper’s own number. — means no value or no line that week; 0.0 is a real zero.`),
         el('p', '', `<b>J&amp;H pickup #5</b> is his place on Josh &amp; Hayden’s waiver video. <b>K&nbsp;TE28</b> is Kiorkof’s rank for him at his position this week. The IR filter shows only players this league’s IR would take.`));
 
-      const top = el('div', 'wvp-top'), head = seg.parentElement;             // "Best available" and the count say what the Board button already says
-      top.append(seg, el('button', 'wvp-btn', 'About')); head.replaceWith(top); top.after(about);
-      Object.assign(top.lastChild, { type: 'button' }).dataset.wvpAbout = ''; top.lastChild.setAttribute('aria-expanded', wvAbout); top.lastChild.setAttribute('aria-controls', 'wvp-about');
+      // One list and no tabs: the way back to every league, how many are free, and About.
+      const drops = toDrop(wvSeen), them = scope.userId === ss.myUserId ? 'your' : 'their', some = tools.querySelector('.wv-chip.on:not([data-teamwaiver-pos=all])') || selection.teamWaiverFilter;
+      const top = el('div', 'wvp-top', `<button type="button" class="wvp-btn" data-wvp-all>‹ All leagues</button><div class="wvp-t"><span><b>${wvPool.size.toLocaleString()}</b> free agent${wvPool.size === 1 ? '' : 's'}${some ? ' shown' : ''}</span><span>${drops.length ? `${drops.length} on ${them} bench to review` : /^Can/.test(noDrop(wvSeen)) ? 'no drops named yet' : `nobody on ${them} bench to review`}</span></div>`
+        + `<button type="button" class="wvp-btn" data-wvp-about aria-expanded="${wvAbout}" aria-controls="wvp-about">About</button>`);
+      seg.parentElement.replaceWith(top); top.after(about);
 
       // One row: position, the lists, rookies, IR, and a search that opens under it.
-      const pos = [...tools.querySelectorAll('[data-teamwaiver-pos]')].map(n => ({ v: n.dataset.teamwaiverPos, on: n.classList.contains('on') })), at = pos.find(p => p.on)?.v || 'all';
+      const pos = [...tools.querySelectorAll('[data-teamwaiver-pos]')].map(n => ({ v: n.dataset.teamwaiverPos, on: n.classList.contains('on') })), now = pos.find(p => p.on)?.v || 'all';
       const find = wvFind || !!selection.teamWaiverFilter, row = el('div', 'wvp-f');
-      row.append(el('label', `wvp-btn wvp-pos${at === 'all' ? '' : ' on'}`, `<span>${at === 'all' ? 'Position' : gameDayEscape(at)}</span><select data-wvp-pos aria-label="Position">${pos.map(p => `<option value="${gameDayEscape(p.v)}"${p.on ? ' selected' : ''}>${p.v === 'all' ? 'All positions' : gameDayEscape(p.v)}</option>`).join('')}</select>`),
+      row.append(el('label', `wvp-btn wvp-pos${now === 'all' ? '' : ' on'}`, `<span>${now === 'all' ? 'Position' : esc(now)}</span><select data-wvp-pos aria-label="Position">${pos.map(p => `<option value="${esc(p.v)}"${p.on ? ' selected' : ''}>${p.v === 'all' ? 'All positions' : esc(p.v)}</option>`).join('')}</select>`),
         ...tools.querySelectorAll('[data-teamwaiver-listed],[data-teamwaiver-rookie],[data-teamwaiver-ir]'),
         el('button', 'wvp-btn', `<svg viewBox="0 0 24 24">${find ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>'}</svg>`));
       const glass = row.lastChild; glass.type = 'button'; glass.dataset.wvpFind = ''; glass.setAttribute('aria-expanded', find); glass.setAttribute('aria-label', find ? 'Close the search' : 'Search players and teams');
@@ -33520,23 +33729,26 @@ if (boot) loadUser(boot);
       if (find) { const box = el('div', 'wvp-find'); box.append(input); tools.append(box); }
 
       all('th br').forEach(br => { const a = br.parentNode.querySelector('span'); if (a) br.before(' ', a); });   // the sort arrow stays on the first line
-      all('.wv-work .t-scroll tbody tr').forEach(tr => { const p = tr.querySelector('.wv-c-player [data-pid]'); if (p) { tr.dataset.pid = p.dataset.pid; p.removeAttribute('data-pid'); } });   // the whole row opens him
-      all('[data-teamwaiver-more],[data-teamadvisor-more]').forEach(b => { const n = b.previousElementSibling; if (n) n.textContent = n.textContent.replace(/ · $/, ''); });   // the button sits under it now
+      all('.wv-work .t-scroll tbody tr').forEach(tr => { const p = tr.querySelector('.wv-c-player [data-pid]'); if (p) { tr.dataset.wvpPid = p.dataset.pid; tr.dataset.wvpLid = scope.leagueId; p.removeAttribute('data-pid'); } });   // the whole row opens the panel
+      all('[data-teamwaiver-more]').forEach(b => { const n = b.previousElementSibling; if (n) n.textContent = n.textContent.replace(/ · $/, ''); });   // the button sits under it now
       one('.wv-cut > details')?.remove();                                     // "How to read this" explained columns a phone doesn't have
-      if (noVorp()) all('.adv-row').forEach(n => { if (n.querySelector('.adv-k')?.textContent === 'VORP') n.remove(); });
-      if (noHistory()) {
-        all('.adv-bid > .adv-receipt.adv-quiet').forEach(n => n.remove());
-        all('[data-waiver-bid-content] .ml-auto').forEach(n => { n.textContent = n.textContent.replace(/ · 0 past claims priced$/, ''); });
-      }
+      one('.wv-cut [data-teamwaiver-seg]')?.remove();
+      // The desktop names three here and leaves the rest to its Advisor. The phone has no Advisor, so all of them are here.
+      one('.wv-drop-mini')?.insertAdjacentHTML('beforeend', drops.slice(3).map(e => `<li><span data-pid="${esc(e.pid)}" class="cursor-pointer font-semibold">${esc(e.name)}</span><div class="wv-decision-sub">${esc(e.reasons[0])}</div></li>`).join(''));
       return t.innerHTML;
     };
     VIEW_RENDERERS[WV] = function () {
+      selection.teamWaiverSeg = 'board';                                      // a link to the Advisor, which the phone doesn't have
       wvPool = new Map();
       try { return arrangeWaivers(wvDesk.apply(this, arguments)); } finally { wvPool = null; }
     };
     document.getElementById('content').addEventListener('click', e => {
-      const b = e.target.closest('[data-wvp-about],[data-wvp-find]'); if (!b) return;
-      if ('wvpAbout' in b.dataset) { wvAbout = !wvAbout; renderContent(); return; }
+      const b = e.target.closest('[data-wvp-about],[data-wvp-find],[data-wvp-all],[data-wvp-open],[data-wvp-pid]'); if (!b) return;
+      const d = b.dataset;
+      if ('wvpPid' in d) { openSheet(d.wvpLid, scope.level === 'all' ? ss.myUserId : scope.userId, d.wvpPid); return; }
+      if ('wvpOpen' in d) { wvY = window.scrollY; scope.leagueId = d.wvpOpen; scope.userId = ss.myUserId; go('team', 'waivers'); window.scrollTo(0, 0); return; }
+      if ('wvpAll' in d) { go('all', 'waivers'); window.scrollTo(0, wvY); return; }              // back to the card he left from
+      if ('wvpAbout' in d) { wvAbout = !wvAbout; renderContent(); return; }
       wvFind = !(wvFind || selection.teamWaiverFilter);
       if (!wvFind && selection.teamWaiverFilter) { selection.teamWaiverFilter = ''; selection.teamWaiverShow = 30; }
       renderContent();
