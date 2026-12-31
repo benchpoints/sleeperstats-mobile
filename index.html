@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
-<script>window.PHONE_META = {"built": "2026-12-29T22:50", "builder": "build_phone.py", "data_through": "2026-12-29", "ktc": "2026-12-29", "analysts": "2026-12-29T20:45:04"};</script>
+<script>window.PHONE_META = {"built": "2026-12-30T04:13", "builder": "build_phone.py", "data_through": "2026-12-29", "ktc": "2026-12-29", "analysts": "2026-12-29T20:45:04", "names": "2026-12-30", "playersBytes": 14763443};</script>
 <script>
   // His own link, .../#u=NAME (2026-12-30): the name goes into this phone's storage, so it is never typed and never in the
   // public files. A home-screen app starts with empty storage, so in Safari the name stays in the address (the app keeps it
@@ -16,6 +16,45 @@
     if (icon && /^#(all\/gameday\?)?u=[^&]+$/.test(location.hash)) history.replaceState(null, '', '#all/gameday');
     else if (own) history.replaceState(null, '', '#all/gameday?u=' + own[1]);
     if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
+  })();
+</script>
+<script id="phone-names" src="player_names.js?v=20261230041341" async onerror="window.phoneNamesFailed = true"></script>
+<script>
+  // Ask Sleeper while the page is still loading (2026-12-30). The app is one 2.4 MB file and asks for nothing until it has run,
+  // then asks in a chain: who you are, your leagues, each league. On a Game Day open this asks the same questions, word for
+  // word, from the first line of the page. The app's own fetch then picks each answer up once, within 30 seconds; anything
+  // that failed, went stale or was never asked for goes to Sleeper as usual. No extra calls: an address asked here isn't asked again.
+  (() => {
+    let who = ''; try { who = localStorage.getItem('ss_phone_user') || ''; } catch (_) {}
+    if (!who || (location.hash && location.hash !== '#all/gameday')) return;
+    const API = 'https://api.sleeper.app', real = window.fetch.bind(window), early = new Map(), asked = new Set(), t0 = Date.now();
+    const ask = (url, live) => {
+      if (asked.has(url)) throw new Error('the app is ahead');                // it already asked for itself: stop here
+      const p = real(live ? `${url}?_=${Date.now()}` : url, live ? { cache: 'no-store' } : undefined).then(async r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+      const read = p.then(JSON.parse); read.catch(() => {});                   // a failure here is quiet: the app asks again itself
+      early.set(url, p); return read;
+    };
+    window.fetch = (input, opts) => {
+      const url = String(input).replace(/\?_=\d+$/, ''), p = early.get(url);
+      if (!p) { asked.add(url); return real(input, opts); }
+      early.delete(url);
+      if (Date.now() - t0 > 30000) return real(input, opts);
+      return new Promise((ok, no) => {
+        opts?.signal?.addEventListener('abort', () => no(new DOMException('Aborted', 'AbortError')));
+        p.then(t => ok(new Response(t)), () => real(input, opts).then(ok, no));
+      });
+    };
+    const user = ask(`${API}/v1/user/${who}`), state = ask(`${API}/v1/state/nfl`);
+    Promise.all([user, state]).then(async ([u, s]) => {
+      if (!u?.user_id) return;
+      const leagues = ask(`${API}/v1/user/${u.user_id}/leagues/nfl/${s.season}`);
+      const week = ['regular', 'post'].includes(s.season_type) ? Math.max(1, Math.min(18, s.display_week || s.week)) : 0;
+      if (week) ask(`${API}/scores/nfl/regular/${s.season}/${week}`, true);
+      for (const l of await leagues) {
+        for (const leg of ['/rosters', '/users', '', '/winners_bracket', '/losers_bracket']) ask(`${API}/v1/league/${l.league_id}${leg}`);
+        if (week) ask(`${API}/v1/league/${l.league_id}/matchups/${week}`, true);
+      }
+    }).catch(() => {});
   })();
 </script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png?v=2">
@@ -42,6 +81,273 @@
   #phone-first input{width:100%;min-height:46px;margin:12px 0 10px;padding:10px 12px;font-size:16px;color:var(--tx1);background:var(--s0);
     border:1px solid var(--hair);border-radius:var(--r2)}
   #phone-first button{width:100%;min-height:46px;font-size:15px}
+
+  /* Every page: what a slow or failed player list means for what is on screen (section 3 below). */
+  #phone-wait{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:49;display:flex;align-items:center;gap:10px;
+    padding:8px 12px;font-size:12.5px;line-height:17px;color:var(--tx1);background:#1c2433;border-top:1px solid var(--hair)}
+  #phone-wait[hidden],#phone-wait button[hidden]{display:none}
+  #phone-wait span{flex:1 1 auto}
+  #phone-wait button{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--hair-strong);border-radius:99px;font-size:13px}
+
+  /* Every page: the tap targets the desktop header left small. */
+  #cmd-band button{min-height:44px;min-width:44px}
+
+  /* ---- Game Day (2026-12-29). Nothing under 11px, nothing cut with "…", nothing past the edge. #content outranks the
+     desktop's own rules, which come later in the page. Faces: cards (Leagues), .gdp-* (Positions), .gtw-* (To win). ---- */
+  #content:has(.gd-root){padding-top:14px!important;padding-left:0!important;padding-right:0!important}
+  #content .gd-head{position:relative;gap:5px;padding:0 4px 8px}
+  #content .gd-kicker{font-size:11px;margin-bottom:6px}
+  #content .gd-score .gd-ctx{display:none}                                   /* live + waiting + final, two lines down, add up to it */
+  #content .gd-head-meta{max-width:none;flex-wrap:wrap;white-space:normal;gap:4px 8px;font-size:12px}
+  #content .gd-head-meta .gd-upd{white-space:normal;overflow:visible;font-size:12px}   /* a failed read says all of why */
+  #content .gd-live-state{font-size:11px}
+  #content .gd-refresh{position:absolute;top:0;right:0;min-height:44px;padding:0 14px;font-size:13px}
+  #content .gd-context{gap:4px 10px;margin:0 4px 8px;font-size:12px}
+  #content .gd-live-games{white-space:normal;overflow:visible}
+  #content .gd-cant{flex-wrap:wrap;gap:2px 10px;white-space:normal}
+  #content .gd-cant .gd-cant-list{flex:1 1 100%;order:1;white-space:normal;overflow:visible}
+  #content .gd-cant .gd-cant-lead,#content .gd-cant .gd-cant-tag{font-size:11px}
+  #content .gd-cant button[data-go-view]{min-height:44px}
+
+  /* Three rows: kickoff windows (sideways, the whole width), the three views, the two switches. */
+  #content .gd-ctl{flex-wrap:wrap;gap:4px;padding:0;border:0;background:none}
+  #content .gd-ctl .gd-wins{flex:1 1 100%;order:0}
+  #content .gd-ctl .gdp-seg{flex:1 1 100%;order:1;margin:0}
+  #content .gd-ctl .gdp-seg .gd-wc{flex:1 1 0;justify-content:center}
+  #content .gd-wc{height:44px;min-width:44px;justify-content:center;padding:0 12px;font-size:13px}
+  #content .gd-wc .gd-st{font-size:11px}
+  #content .gd-ctl label.gd-hidefinal{order:2;flex:1 1 0;min-height:44px;margin:0;padding:0 0 0 8px;font-size:13px}
+  #content .gd-ctl label.gd-hidefinal:not(.gd-showout){border-left-color:transparent}
+  #content .gd-ctl input{width:18px;height:18px;margin:0}
+  #content .gd-hide-count{font-size:11px}
+
+  /* The card's head: names wrap over their own half, the opponent's Sleeper name under the team name. */
+  #content .gd-grid > .gd-card:not(:last-child){margin-bottom:12px}
+  #content .gd-pair{grid-template-columns:minmax(0,1fr) 54px minmax(86px,98px) 54px minmax(0,1fr);row-gap:3px}
+  #content .gd-pair > .gd-tn{display:block;align-self:start;white-space:normal;overflow:visible;font-size:13px;line-height:16px}
+  #content .gd-pair .gd-tn .gd-tnm{overflow-wrap:anywhere}
+  #content .gd-pair .gd-tn .gd-rec{margin-left:5px;font-size:11px;white-space:nowrap}
+  #content .gd-pair .gd-me .tdh{display:none}                                /* his own username, on his own phone */
+  #content .gd-pair .gd-them .tdh{font-size:11px;font-weight:400;color:var(--tx2)}
+  #content .gd-pair .gd-them .tdh::before{content:'\A';white-space:pre}
+  #content .gd-pair .gd-sub{align-self:start;font-size:11px;line-height:13px;white-space:normal;overflow:visible;text-wrap:balance}
+  #content .gd-pair .gd-pv{font-size:12px;line-height:14px;overflow:visible}
+  #content .gd-pair .gd-pv .gd-pd,#content .gd-kick,#content .gd-kick .gd-pill,#content .gd-kick .gd-mg,#content .gd-kick .gd-stale{font-size:11px;line-height:13px}
+
+  /* A player: a short name and his position, then what he did, on as many lines as it takes (phoneCardBody below). */
+  #content .gd-table col.gd-n{width:49px}
+  #content .gd-card .gd-table tr:not(.gd-gap) td{height:36px}
+  #content .gd-card .gd-table td.gd-pl{padding:3px 2px 3px 4px}
+  #content .gd-card .gd-table td.gd-pl.gd-r{padding:3px 4px 3px 2px}
+  #content .gd-cp{height:auto;min-height:30px;gap:5px}
+  #content .gd-cid{width:24px;min-height:30px}
+  #content .gd-cid > div{width:24px!important}
+  #content .gd-cid .gd-cj{font-size:11px;line-height:11px}
+  #content .gd-card .gd-table td.gd-pl .gd-nm{display:block;white-space:normal;overflow:visible;font-size:12.5px;line-height:15px}
+  #content .gd-card .gd-table td.gd-pl .gd-nm > [data-pid]{display:inline;white-space:normal;overflow:visible}
+  #content .gd-card .gd-table td.gd-pl .gd-ln{white-space:normal;overflow:visible;font-size:11px;line-height:13px}
+  #content .gd-card .gd-table td.gd-pl .gd-ps{font-size:11px;font-weight:600;margin:0}
+  #content .gd-nm .cursor-help{font-size:11px;margin-left:4px;padding:0 3px}
+  #content .gd-ln .gd-poss,#content .gd-ln .gd-rz,#content .gd-bn{font-size:11px;margin:0}
+  #content .gd-card .gd-table td.gd-n{font-size:14px;padding-right:4px}
+  #content .gd-card .gd-table td.gd-n.gd-rr{padding-left:4px;padding-right:0}
+  #content .gd-table td.gd-n .gd-pj{font-size:11px;line-height:12px}
+  #content .gd-table tr.gd-gap td{white-space:normal;overflow:visible;font-size:11px;line-height:14px;padding:5px 8px}
+  #content .gd-foot{display:block;margin:12px 4px 0;font-size:11px;line-height:1.5}
+  #content .gd-foot span{display:block}
+  #content .gd-foot span::before{content:none}
+
+  /* Positions */
+  #content .gdp-spine .gdp-ct,#content .gdp-spine .gdp-side,#content .gdp-spine .gdp-x,#content .gdp-context,#content .gdp-league-heading,
+  #content .gdp-league-proj,#content .gdp-spine .gd-table td.gd-pl .gd-nm .gd-tm,#content .gd-table td.gd-pl.gdp-none,#content .gdp-trk-hd,#content .gdp-trk-st{font-size:11px}
+  #content .gdp-trk-nm{white-space:normal;overflow:visible}
+  /* To win */
+  #content .gtw-root .gtw-ctl{flex-wrap:wrap;gap:6px}
+  #content .gtw-root .gtw-ctl > .gdp-seg{flex:1 1 100%}
+  #content .gtw-verb{font-size:11px}
+  #content .gtw-toggle{min-width:44px;min-height:44px;margin-left:-14px;font-size:13px}
+
+  /* ---- Lineups (2026-12-30). One row per player: his slot, his name and number, then one line of facts and one line of ranks.
+     The boxes, outlines and words are the desktop's; section 6 below draws the row. Nothing under 11px, nothing on top of anything. ---- */
+  #content:has(.lu-head){padding:14px 0 calc(84px + env(safe-area-inset-bottom))!important}
+  #content .lu-head{gap:1px 8px;margin:0 0 8px;padding:0 4px}
+  #content .lu-head .lu-ctx{flex:1 1 100%;font-size:13px;line-height:18px}
+  #content .lu-head .seg{display:flex;flex:1 1 100%;flex-wrap:nowrap;margin:6px 0 0;padding:2px}
+  #content .lu-head .seg button{flex:1 1 auto;min-height:44px;padding:0 5px;font-size:12.5px;line-height:15px;text-align:center}   /* a wider phone font breaks "Second opinions" in two lines, never the row */
+  #content .lu-notes{margin:0 4px 8px;font-size:12px;line-height:16px}
+  #content .lu-card{margin-bottom:10px}
+
+  /* A league: its name and the points on the bench at the left, the door to its lineup at the right. */
+  #content .lu-ch{position:relative;display:block;padding:8px 122px 7px 10px}
+  #content .lu-ch .lu-ln{display:block;font-size:15px;line-height:19px}
+  #content .lu-ch .lu-gap{display:block;margin:1px 0 0;font-size:14px;line-height:17px}
+  #content .lu-ch .lu-gap small{font-size:12px;margin-left:5px}
+  #content .lu-ch .lu-der{display:block;margin-right:-112px;font-size:12px;line-height:16px}
+  #content .lu-ch > [data-team-roster]{position:absolute;top:0;right:0;display:flex;align-items:center;min-height:44px;padding:0 10px;font-size:13px}
+  #content .lu-duh{display:flex;gap:0;padding:5px 10px 4px 0}
+  #content .lu-duh span{font-size:11px;padding:0}
+  #content .lu-duh span:first-child{width:50px;text-align:center}
+  #content .lu-duh span:last-child:not(:nth-child(2)){margin-left:auto}
+
+  /* A call: the starters, then the bench under them, all on the same two columns. */
+  #content .lu-du{grid-template-columns:44px minmax(0,1fr);gap:4px 0;align-items:center;padding:6px 6px 6px 3px}
+  #content .lu-du ~ .lu-du{border-top:1px solid var(--hair-strong)}
+  #content .lu-du .lu-bn{grid-column:1 / -1;gap:4px}
+  #content .lu-slot{padding:0}
+  #content .lu-slot .mu-tile{width:40px;font-size:13px}
+  #content .lu-tag{font-size:11px;padding:1px 4px;letter-spacing:0}
+  #content .lup-b{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center}
+  #content .lup-bt{justify-self:center;font-size:11px;line-height:14px;color:var(--tx3)}
+  #content .lup-bt.held{padding:0 4px;color:var(--tx1);font-weight:600;border:1px solid var(--hair-strong);border-radius:3px}
+  #content .lu-none{padding:4px 0 4px 44px;font-size:12px}
+  #content .lu-st .lu-none{padding:0 0 0 8px;font-size:13px}
+  #content .lu-lk{font-size:11.5px}
+  #content .lu-more{gap:4px}
+  #content .lu-more[open] > .lup-b:not(:last-child){margin-bottom:4px}
+  #content .lu-more > summary{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:13px;color:var(--tx2)}
+
+  #content .lup-c{display:flex;align-items:stretch;min-width:0;border-radius:var(--r1)}
+  [data-theme=light] #content .lu-du .lup-c.ag-in{box-shadow:0 0 0 1.5px var(--up)!important}   /* light mode's flat rows take the desktop's outline off, and the outline is the call */
+  [data-theme=light] #content .lu-du .lup-c.ag-out{box-shadow:0 0 0 1.5px var(--dn)!important}
+  #content .lup-c > .shrink-0:first-child{width:22px!important}
+  #content .lup-c > .shrink-0:first-child img{width:18px!important}
+  #content .lup-c > .shrink-0:first-child span{font-size:11px}
+  #content .lup-x{flex:1 1 auto;min-width:0;padding:5px 8px 6px}
+  #content .lup-1{display:flex;align-items:baseline;gap:6px}
+  #content .lup-nm{min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:18px;font-weight:600;color:var(--tx1)}
+  #content .lup-b .lup-nm{font-weight:400;color:var(--tx2)}
+  #content .lup-c.ag-in .lup-nm{font-weight:600;color:var(--tx1)}
+  #content .lup-1 .cursor-help{flex:none;align-self:center;margin:0;padding:0 4px;font-size:11px;line-height:14px}
+  #content .lup-pj{margin-left:auto;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:16px;line-height:18px;color:var(--tx1)}
+  #content .lup-2{font-size:11.5px;line-height:15px;color:var(--tx2)}
+  #content .lup-2 .sep{color:var(--tx3)}
+  #content .lup-2 > *{white-space:nowrap}
+  #content .lup-sl{font-size:11.5px;line-height:15px;color:var(--tx2)}
+  #content .lup-cap{margin-top:2px;font-size:11.5px;line-height:15px;color:var(--tx2)}
+  #content .lup-cap b{font-weight:600;color:var(--tx1)}
+  #content .lup-cap.st,#content .lup-cap.st b{color:var(--warn)}
+
+  /* The ranks: each list once, his rank at his position, then its FLEX rank. */
+  #content .lup-v{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:1px;font-size:11.5px;line-height:16px;color:var(--tx3)}
+  #content .lup-v > span{white-space:nowrap}
+  #content .lup-v b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:500;color:var(--tx2)}
+  #content .lup-v b.lead{font-weight:700;color:var(--tx1)}
+  #content .lup-v b.top{color:var(--up)}
+  #content .lup-v b.off{font-weight:400;color:var(--tx3)}
+  #content .lup-v.many{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+
+  /* Slot order: from this slot down to that one, beside the player. */
+  #content .lu-mv{grid-template-columns:44px minmax(0,1fr);gap:0}
+  #content .lu-mv .lu-slot{grid-row:1;align-self:end}
+  #content .lu-mv .lu-st{grid-column:2;grid-row:1 / span 2}
+  #content .lu-mv .lu-bn{grid-column:1;grid-row:2;align-self:start}
+  #content .lu-mv .lu-to{flex-direction:column;gap:0;padding:0}
+  #content .lu-mv .lu-arrow{transform:rotate(90deg);font-size:12px;line-height:14px}
+  #content .lu-mv .mu-tile{height:22px;padding-top:5px;font-size:12px}
+  #content .lu-why{padding:0 10px 9px 11px;font-size:12px;line-height:17px}
+  #content .lu-why + .lu-du{border-top:1px solid var(--hair-strong)}
+
+  /* Every player: the same row in a list. */
+  #content .lu-evcols{gap:10px}
+  #content .lu-evt tr{position:relative;grid-template-columns:44px minmax(0,1fr);padding:5px 8px 6px 3px}
+  #content .lu-evt tr.lu-evg{padding:0}
+  #content .lu-evt td{padding:0}
+  #content .lu-evt td.nm{padding-left:6px}
+  #content .lu-evt td.sl .mu-tile{width:40px;font-size:13px}
+  #content .lu-evt td.pj{position:absolute;top:5px;right:8px;font-size:16px;line-height:18px}
+  #content .lu-evn1{padding-right:46px;line-height:18px}
+  #content .lu-evpn{font-size:14px;white-space:normal;overflow:visible}
+  #content .lu-evinj{font-size:11px}
+  #content .lu-evn2{overflow:visible;font-size:11.5px;line-height:15px}
+  #content .lu-evbn{min-width:0;padding:1px 4px;font-family:inherit;font-size:11px;font-weight:400}
+  #content .lu-evg td{padding:8px 10px 5px;font-size:11px}
+  #content .lu-evh > summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 10px;font-size:12px}
+  #content .lu-evh > summary::after{content:'+';font-size:16px}
+  #content .lu-evh[open] > summary::after{content:'–'}
+
+  /* Under the calls. */
+  #content .lu-settled,#content .lu-skipped,#content .lup-after{margin:10px 4px 0;font-size:12.5px;line-height:18px;color:var(--tx3)}
+  #content .lup-about{margin:12px 0 0;border:1px solid var(--hair);border-radius:var(--r2)}
+  #content .lup-about > summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;font-size:13px;color:var(--tx2);cursor:pointer;list-style:none}
+  #content .lup-about > summary::-webkit-details-marker{display:none}
+  #content .lup-about > summary::after{content:'+';font-size:16px;color:var(--tx3)}
+  #content .lup-about[open] > summary::after{content:'–'}
+  #content .lup-about p{margin:0 12px 12px;font-size:12px;line-height:17px;color:var(--tx3)}
+
+  /* ---- Waiver Targets (2026-12-30). One row of filters, then name · value · points · projection, each name whole.
+     Section 7 below picks the columns and moves the notes; every word and number is the desktop's. ---- */
+  #content:has(.wv-bench){padding:14px 0 calc(84px + env(safe-area-inset-bottom))!important}
+  #content .wv-bench{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .chippop [data-chip-pick]{min-height:44px}                                  /* the league and manager menus: 32px rows are too short for a thumb */
+  #context-chip .knu{display:none}                                            /* the keyboard letter beside a league's name */
+  /* A player's page: his production tags took the photo's column and squeezed his name to nothing. They get their own row under it. */
+  @media (max-width:560px){.pg-hd:has(.pg-id > .pg-sigs) .pg-price{grid-row:3}.pg-hd:has(.pg-id > .pg-sigs) .pg-hd-facts{grid-row:4}.pg-hd .pg-id > .pg-sigs{grid-column:1/-1;grid-row:2;min-width:0}}
+  #content .wvp-top{display:flex;align-items:stretch;gap:6px;margin:0 0 6px}
+  #content .wvp-top .seg{display:flex;flex:1 1 auto;padding:2px}
+  #content .wvp-top .seg button{flex:1 1 0;min-height:44px;padding:0 6px;font-size:13px}
+  #content .wvp-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;padding:0 12px;font-size:13px;color:var(--tx2);
+    background:none;border:1px solid var(--hair-strong);border-radius:var(--r2);cursor:pointer}
+  #content .wvp-btn[aria-expanded=true]{color:var(--tx1);background:var(--acc-soft);border-color:var(--acc)}
+  #content .wvp-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  #content .wvp-f{display:flex;gap:5px}
+  #content .wvp-f > *{flex:1 1 auto;justify-content:center;padding:0 5px;white-space:nowrap}
+  #content .wvp-f .tabular-nums{font-size:11.5px}
+  @media (max-width:360px){#content .wvp-f .tabular-nums{display:none}}
+  #content .wvp-f .wv-chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:13px;font-weight:600;color:var(--tx2);border-radius:var(--r2)}
+  #content .wvp-f .wv-chip.on,#content .wvp-pos.on{color:var(--tx1);background:var(--acc-soft);border-color:var(--acc)}
+  #content .wvp-f [data-wvp-find]{flex:0 0 44px;padding:0}
+  #content .wvp-pos{position:relative;gap:4px;font-weight:600}
+  #content .wvp-pos::after{content:'▾';font-size:11px;color:var(--tx3)}
+  #content .wvp-pos select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}   /* 16px: anything smaller and an iPhone zooms the page in when it opens */
+  #content .wvp-find{margin-top:6px}
+  #content .wvp-find input{box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;font-size:16px}
+  #content .wvp-about{margin:0 0 6px;padding:12px;font-size:12.5px;line-height:18px;color:var(--tx2);border:1px solid var(--hair);border-radius:var(--r2)}
+  #content .wvp-about[hidden]{display:none}
+  #content .wvp-about > * + *{margin-top:8px}
+  #content .wvp-about b{font-weight:600;color:var(--tx1)}
+  #content .wvp-about .full{color:var(--warn)}
+  #content .wvp-about label{gap:8px;margin:0;font-size:12.5px;color:var(--tx2)!important}
+  #content .wvp-about select{min-height:44px;padding:0 10px;font-size:16px}
+
+  /* The list. The # column is gone and the numbers take only what they need; the name gets the rest, and wraps before it cuts. */
+  #content .wv-c-num,#content .wv-work .t-scroll thead tr:not(:last-child){display:none}
+  #content col.wv-c-num{width:0!important}
+  #content col.wv-c-player{width:auto!important}
+  #content col.wv-c-value{width:56px!important}
+  #content col.wv-c-act{width:46px!important}
+  #content col.wv-c-proj{width:64px!important}
+  #content .wv-work .t-scroll thead th{height:44px;padding:0 4px;font-size:11.5px;line-height:13px;letter-spacing:0;text-transform:none;font-weight:600}
+  #content .wv-work .t-scroll thead th.wv-c-player{padding-left:10px}
+  #content .wv-work .t-scroll thead th.wv-c-proj,#content .wv-work .t-scroll tbody td.wv-c-proj{padding-right:9px}
+  #content .wv-work .t-scroll tbody td{padding:3px 4px;font-size:14px}
+  #content .wv-work .t-scroll tbody td.wv-c-player{padding-left:5px}
+  #content .wv-work .t-scroll tbody td .text-xs{font-size:13px}
+  #content .wv-work tbody tr[data-pid]:hover{text-decoration:none}
+  #content .wv-work .pchip{display:flex;min-height:44px}
+  #content .wv-work .pchip .prail .jn,#content .wv-work .pchip .prail .pp{font-size:11px}
+  #content .wv-work .pchip .pbody{padding:3px 6px 4px 8px}
+  #content .wv-work .pchip .pbody > span{overflow:visible;white-space:normal;overflow-wrap:anywhere}
+  #content .wv-work .pchip .pbody > span:first-child{font-size:14px;line-height:18px}
+  #content .wv-work .pchip .pbody > span:not(:first-child){font-size:11.5px;line-height:15px}
+  #content .wv-work .pchip .pbody .cursor-help,#content .wv-work .pchip .pbody .align-middle{font-size:11px;margin-left:4px}
+  #content .wvp-ls{color:var(--tx3)}
+  #content .wvp-ls b{font-weight:600;color:var(--tx1)}
+  #content .wvp-ls > span{white-space:nowrap}
+  #content .wv-work .t-scroll > div{padding:8px;font-size:12px;line-height:17px}
+  #content .wv-work .t-scroll > div .text-\[10px\]{font-size:12px}
+  #content .wv-work .t-scroll > div button{display:block;width:100%;min-height:44px;margin-top:4px;font-size:14px;color:var(--tx1);border:1px solid var(--hair-strong);border-radius:var(--r2)}
+
+  /* Who can I drop, and the Advisor: a thumb's height and nothing under 11px. How the Advisor should read is still an open question. */
+  #content .wv-cut{padding:12px}
+  #content .wv-drop-mini{margin:8px 0;padding:0;list-style:none;font-size:14px;gap:0}
+  #content .wv-drop-mini li{padding:7px 0}
+  #content .wv-drop-mini .wv-decision-sub{font-size:12px}
+  #content .wv-cut button.wv-decision-expand{width:100%;min-height:44px;font-size:14px;text-decoration:none;border:1px solid var(--hair-strong);border-radius:var(--r2)}
+  #content .wv-decisions .wv-decision-expand{display:flex;align-items:center;min-height:44px;font-size:13px}
+  #content .wv-decision-control select{min-height:44px;font-size:16px}
+  #content .wv-decisions .adv-card .pchip{max-width:100%}
+  #content .wv-decisions .text-\[10px\],#content .wv-decisions .text-\[9px\],#content .wv-decisions .pchip .prail .jn{font-size:11px}
+  #content .wv-decisions [data-teamadvisor-more]{min-height:44px}
 </style>
   
   <script>window.SS_REAL_DATE = window.SS_REAL_DATE || Date;
@@ -4514,9 +4820,9 @@ document.documentElement.classList.toggle('dark', _t === 'dark');
   </footer>
 
 
-<script src="ktc_data.js?v=20261229224951"></script>
+<script src="ktc_data.js?v=20261230041341"></script>
 
-<script src="analyst_data.js?v=20261229224951"></script>
+<script src="analyst_data.js?v=20261230041341"></script>
 
 <script>const BASE = 'https://api.sleeper.app/v1';
 const CURRENT_SEASON = '2026';
@@ -4735,9 +5041,9 @@ let playersLoadedAt = 0;
 let playersFailedAt = 0;
 let playersBackoffPromise = null;
 let playersPromise = null;
-const PLAYERS_CACHE_KEY = 'ssRedesign_players_nfl';
+let playersSaid = false;
 const PLAYERS_CACHE_TTL = 60 * 60 * 1000;
-const PLAYERS_RETRY_AFTER = 60 * 1000;
+const PLAYERS_RETRY_AFTER = 10 * 1000;
 const STATS_CACHE_PREFIX = 'ssRedesign_stats_';
 const SCOPES = {
 home: {
@@ -5154,13 +5460,25 @@ const foot = `<div class="text-[11px] text-gray-500 mt-2">Rank 1 = the toughest 
 return `<div class="df-page">${head(lede)}${table}${foot}</div>`;
 }
 PLAYER_SRC_RENDERERS.defenses = renderPlayersDefenses;
-async function fetchJSON(url, { timeoutMs = 20000, fetchFn = fetch, cache = null } = {}) {
+async function fetchJSON(url, { timeoutMs = 20000, fetchFn = fetch, cache = null, big = null } = {}) {
 const controller = new AbortController();
-const timer = setTimeout(() => controller.abort(), timeoutMs);
+let timer = 0;
+const arm = () => { clearTimeout(timer); timer = setTimeout(() => controller.abort(), timeoutMs); };
+arm();
 try {
 const r = await fetchFn(url, cache ? { signal: controller.signal, cache } : { signal: controller.signal });
 if (!r.ok) throw new Error(`HTTP ${r.status} for ${url}`);
-return await r.json();
+if (!big || !r.body) return await r.json();
+const from = r.body.getReader(), parts = [];
+for (let got = 0; ;) {
+const { done, value } = await from.read();
+if (done) break;
+arm(); parts.push(value); got += value.length;
+big.part?.(got);
+}
+const bytes = await new Blob(parts).arrayBuffer(), data = JSON.parse(new TextDecoder().decode(bytes));
+big.bytes?.(bytes, data);
+return data;
 } finally {
 clearTimeout(timer);
 }
@@ -6832,7 +7150,7 @@ if (cb && !waiting.includes(cb)) waiting.push(cb);
 if (ensure.state === 'loading') return;
 ensure.state = 'loading';
 const s = document.createElement('script');
-s.src = src + '?v=' + '20261229224951';
+s.src = src + '?v=' + '20261230041341';
 const settle = () => {
 ensure.state = 'ready';
 if (meta) { try { registerSource(src, meta()); } catch (e) { console.warn('source meta failed', src, e); } }
@@ -7221,6 +7539,31 @@ const age = Math.floor((now - Date.UTC(+m[1], +m[2] - 1, +m[3])) / YEAR_MS);
 if (age >= 0 && age < 60) p.age = age;
 }
 }
+const playersWhole = (map) => !!map && Object.keys(map).length > 5000;
+const playersRead = { part: null, bytes: (bytes, map) => { if (playersWhole(map)) savePlayers(bytes); } };
+function savedRow(mode, act) {
+return new Promise((ok, no) => {
+const open = indexedDB.open('ssRedesign', 1);
+open.onupgradeneeded = () => open.result.createObjectStore('saved');
+open.onerror = () => no(open.error);
+open.onsuccess = () => {
+const db = open.result, tx = db.transaction('saved', mode), ask = act(tx.objectStore('saved'));
+tx.oncomplete = () => { db.close(); ok(ask.result); };
+tx.onerror = tx.onabort = () => { db.close(); no(tx.error); };
+};
+});
+}
+async function savePlayers(bytes, at = Date.now(), key = 'players') {
+try { await savedRow('readwrite', (s) => s.put({ at, bytes }, key)); return true; } catch { return false; }
+}
+async function savedPlayers(maxAgeMs = Infinity, key = 'players') {
+try {
+const row = await Promise.race([savedRow('readonly', (s) => s.get(key)), wait(3000)]);
+if (!row || Date.now() - row.at > maxAgeMs) return null;
+const map = JSON.parse(new TextDecoder().decode(row.bytes));
+return playersWhole(map) ? { map, at: row.at } : null;
+} catch { return null; }
+}
 async function ensurePlayers(maxAgeMs = PLAYERS_CACHE_TTL) {
 if (Object.keys(playersMap).length > 0 && Date.now() - playersLoadedAt < Math.min(PLAYERS_CACHE_TTL, maxAgeMs)) return;
 const left = PLAYERS_RETRY_AFTER - (Date.now() - playersFailedAt);
@@ -7234,24 +7577,24 @@ return playersBackoffPromise;
 if (playersPromise) return playersPromise;
 playersPromise = (async () => {
 try {
-playersMap = await fetchJSON(`${BASE}/players/nfl`);
+const map = await fetchJSON(`${BASE}/players/nfl`, { big: playersRead });
+if (!playersWhole(map)) throw new Error('the player list came back short');
+playersMap = map;
 normalizePlayerAges(playersMap);
 playersLoadedAt = Date.now();
-try { localStorage.setItem(PLAYERS_CACHE_KEY, JSON.stringify({ ts: playersLoadedAt, data: playersMap })); }
-catch { }
+if (playersSaid) { playersSaid = false; setStatus(''); }
 return;
-} catch (e) { playersFailedAt = Date.now(); console.warn('Could not fetch players; falling back to the cached copy:', e); }
-try {
-const raw = localStorage.getItem(PLAYERS_CACHE_KEY);
-if (raw) {
-const { data } = JSON.parse(raw);
-if (data && Object.keys(data).length) {
-playersMap = data;
+} catch (e) { playersFailedAt = Date.now(); console.warn('Could not fetch players; falling back to the saved copy:', e); }
+if (Object.keys(playersMap).length) return;
+const kept = await savedPlayers();
+if (kept) {
+playersMap = kept.map;
 normalizePlayerAges(playersMap);
 playersLoadedAt = Date.now() - PLAYERS_CACHE_TTL + PLAYERS_RETRY_AFTER;
 }
-}
-} catch {}
+playersSaid = true;
+setStatus(kept ? `Sleeper’s player list did not load. Names and injury tags are from the last good read, ${new Date(kept.at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.`
+: 'Sleeper’s player list did not load. Trying again in a minute.', false, true);
 })();
 try { await playersPromise; } finally { playersPromise = null; }
 }
@@ -22302,10 +22645,18 @@ return `<p class="text-[10px] text-gray-600 mt-4 leading-relaxed">Sources — ${
 })();
 return `${note}<div class="grid items-start" style="grid-template-columns:repeat(auto-fit,minmax(min(760px,100%),1fr));column-gap:28px"><div>${powerRankings}</div><div>${projStandings}</div></div>${scheduleCards}${projStamp}`;
 }
+function thisSeasonRecords() {
+if (ss.portfolio) return ss.portfolio.records.filter(r => String(r.season) === String(CURRENT_SEASON) && r.rosterId != null);
+const ovs = ss.leagues.map(l => ss.overviewByLeague[l.league_id]);
+if (!ovs.length || ovs.some(ov => !ov || readFailed(ov))) return null;
+return ss.leagues.map((l, i) => ({ leagueId: l.league_id, name: l.name || `League ${l.league_id}`, season: l._season, rosterId: rosterOfUser(ovs[i].rosters, ss.myUserId)?.roster_id ?? null,
+settings: l.settings || {}, scoring: l.scoring_settings || {}, leagueStatus: l.status || '', rosterPositions: l.roster_positions || [] })).filter(r => r.rosterId != null);
+}
 function withPortfolio(viewKey, bodyFn, opts = {}) {
+if (!ss.portfolio && opts.thisSeason && thisSeasonRecords()) return bodyFn([], []);
 if (!ss.portfolio) {
 ensurePortfolio().then(() => { if (scope.level === 'all' && scope.view === viewKey) renderContent(); });
-return loadingHtml('Loading all your leagues across every season…');
+return loadingHtml('Loading your leagues…');
 }
 const all = ss.portfolio.records;
 if (opts.allTime) return bodyFn(all, all);
@@ -28443,9 +28794,15 @@ const _slateLegFailedAt = {};
 function slateLegCool(key) { const t = _slateLegFailedAt[key]; return !!t && (Date.now() - t) < SLATE_LIVE_TTL_MS; }
 function slateLegSettled(key, ok, guard) { if (ok) delete _slateLegFailedAt[key]; else { _slateLegFailedAt[key] = Date.now(); setTimeout(guard, SLATE_LIVE_TTL_MS); } guard(); }
 function slateStampedLeg(v, needed = true, now = Date.now()) { if (!needed || !readFailed(v)) return null; return now - (v[READ_FAIL_AT] || 0) >= READ_FAIL_COOLOFF_MS ? 'reread' : 'cool'; }
+function slateWeekBundle(lid, week) {
+const lv = ss.slateLiveByKey[`${lid}|${week}`], ov = ss.overviewByLeague[lid];
+if (!lv || !ov) return null;
+const { lastWeek } = matchupWeekSpan(ov.league?.settings), posted = week <= lastWeek && !!lv.rows && Object.keys(lv.rows).length > 0;
+return { weeks: [], lineups: posted ? { [week]: lv.rows } : {}, through: posted ? week : Math.min(week - 1, lastWeek) };
+}
 function slateGatherInput(week, guard) {
 guard = slateGdGuard;
-const cur = (ss.portfolio?.records || []).filter(r => String(r.season) === String(CURRENT_SEASON) && r.rosterId != null);
+const cur = thisSeasonRecords() || [];
 const pending = [];
 const liveWeek = !!nflState && week >= displayWeekNow();
 const S = window.SCHEDULES || {};
@@ -28474,8 +28831,13 @@ const ov = ss.overviewByLeague[lid];
 if (!ov) { pending.push(r.name); slateKickOnce('ov|' + lid, () => loadLeagueOverviewBase(lid).then(guard, guard)); }
 { const leg = slateStampedLeg(ov); if (leg === 'reread') slateKickOnce('ov|' + lid, () => loadLeagueOverviewBase(lid).then(guard, () => wait(READ_FAIL_COOLOFF_MS).then(guard))); else if (leg === 'cool') slateKickOnce('ovcool|' + lid, () => wait(READ_FAIL_COOLOFF_MS).then(guard)); }
 if (slateLoadFailed.has(lid) && !ss.matchupsByLeague[lid]) { leagues.push({ leagueId: lid, name: r.name, myRosterId: r.rosterId, rows: null, failed: true, pairs: [], held: {}, startSlots: [], bestBall: false, projPts: () => null, groupOf: posGroups }); continue; }
-const md = ss.matchupsByLeague[lid];
-if (!md) { pending.push(r.name); slateKickOnce('mu|' + lid, () => loadMatchupsForLeague(lid).then(guard, () => { slateLoadFailed.add(lid); guard(); })); continue; }
+const md = ss.matchupsByLeague[lid] || (liveWeek ? slateWeekBundle(lid, week) : null);
+if (!md) {
+pending.push(r.name);
+if (!liveWeek) slateKickOnce('mu|' + lid, () => loadMatchupsForLeague(lid).then(guard, () => { slateLoadFailed.add(lid); guard(); }));
+else if (!slateLiveFresh(ss.slateLiveByKey[`${lid}|${week}`])) slateKickOnce('live|' + lid + '|' + week, () => ensureSlateLiveMatchups(lid, week).then(guard));
+continue;
+}
 { const leg = slateStampedLeg(md, !md.lineups?.[week]); if (leg === 'reread') slateKickOnce('mu|' + lid, () => loadMatchupsForLeague(lid).then(guard, () => wait(READ_FAIL_COOLOFF_MS).then(guard))); else if (leg === 'cool') slateKickOnce('mucool|' + lid, () => wait(READ_FAIL_COOLOFF_MS).then(guard)); }
 let rows = md.lineups?.[week] || null;
 if (liveWeek) {
@@ -28483,7 +28845,7 @@ const lv = ss.slateLiveByKey[`${lid}|${week}`];
 if (!slateLiveFresh(lv)) slateKickOnce('live|' + lid + '|' + week, () => ensureSlateLiveMatchups(lid, week).then(guard));
 if (lv && lv.rows) rows = lv.rows;
 }
-const loadedThrough = Math.max(0, ...Object.keys(md.lineups || {}).map(Number));
+const loadedThrough = md.through ?? Math.max(0, ...Object.keys(md.lineups || {}).map(Number));
 let pairs = (md.weeks.find(w => w.week === week)?.pairs) || [];
 if (!pairs.length && rows) {
 const byM = {};
@@ -28561,7 +28923,7 @@ const possession=sb?.possession===p.team&&m.st==='live'?` <span class="gd-poss" 
 const stat=m.line?`<span class="gd-line">${esc(m.line)}</span>`:(m.st==='live'||m.st==='final')?'no stats':'';
 const line=spine?`${stat?`<span class="gdp-stats">${stat}</span>`:''}${context?`<span class="gdp-context">${esc(context)}${possession}</span>`:''}`:[stat,esc(context)].filter(Boolean).join(' · ')+possession;
 const playerPos=`<span class="gd-ps ${posTextClass(p.position||'')}">${esc(posLabelOf(p))}</span>`;
-const body = `<span class="gd-nm" title="${esc(playerName(m.pid))}">${playerPos}<span data-pid="${esc(m.pid)}">${esc(playerName(m.pid))}</span>${injuryTag(p)}<span class="gd-tm">${esc(p.team||'')}</span>${opts.tag||''}</span><span class="gd-ln" title="${esc([m.line,context].filter(Boolean).join(' · '))}">${opts.linePre||''}${line}</span>${opts.afterLine||''}`;
+const body = opts.rail === 'card' ? phoneCardBody({ m, p, right, playerPos, context, possession, opts }) : `<span class="gd-nm" title="${esc(playerName(m.pid))}">${playerPos}<span data-pid="${esc(m.pid)}">${esc(playerName(m.pid))}</span>${injuryTag(p)}<span class="gd-tm">${esc(p.team||'')}</span>${opts.tag||''}</span><span class="gd-ln" title="${esc([m.line,context].filter(Boolean).join(' · '))}">${opts.linePre||''}${line}</span>${opts.afterLine||''}`;
 const content = opts.rail === 'card' ? `<div class="gd-cp"><div class="gd-cid" data-pid="${esc(m.pid)}" title="${esc(playerName(m.pid))}">${teamRailHtml(m.pid, { w:26, logoPct:66, numCls:'gd-cj', solidFallback:true })}</div><div class="gd-cp-body">${body}</div></div>`
 : spine ? `<div class="gdp-player"><div class="gdp-identity" data-pid="${esc(m.pid)}" title="${esc(playerName(m.pid))}">${teamRailHtml(m.pid, { w:28, logoPct:78, numCls:'gdp-jersey', solidFallback:true })}</div><div class="gdp-player-body">${body}</div></div>` : body;
 return `<td class="${cls}" title="${esc([m.line,context].filter(Boolean).join(' · '))}">${content}</td>`;
@@ -28723,9 +29085,10 @@ function gameDayRaceGather(L, { wk, states, games, byes, guard, pending }) {
 const lid = String(L.lid ?? L.leagueId), odds = seasonOddsRow(lid);
 if (!odds || odds.posture !== 'tank') return null;
 const ov = ss.overviewByLeague[lid], md = ss.matchupsByLeague[lid];
-if (!ov?.league || !Array.isArray(ov.rosters) || !md) return null;
+if (!ov?.league || !Array.isArray(ov.rosters)) return null;
 const finalWeek = Math.min(18, matchupWeekSpan(ov.league.settings).playoffWeekStart - 1);
 if (wk > finalWeek) return null;
+if (!md) { pending.push(`${L.name} 1.01 race`); slateKickOnce('race-mu|' + lid, () => loadMatchupsForLeague(lid).then(guard, () => wait(READ_FAIL_COOLOFF_MS).then(guard))); return null; }
 if (readFailed(md)) { pending.push(`${L.name} 1.01 race`); slateKickOnce('race-mu|' + lid, () => readFailExpired(md) ? loadMatchupsForLeague(lid).then(guard, () => wait(READ_FAIL_COOLOFF_MS).then(guard)) : wait(READ_FAIL_COOLOFF_MS).then(guard)); return null; }
 if (!L.rows) { pending.push(`${L.name} 1.01 race`); return null; }
 const scoring = ov.league.scoring_settings || {}, slots = L.startSlots || [], groupOf = L.groupOf || posGroups;
@@ -28737,6 +29100,7 @@ const later = []; for (let w = wk + 1; w <= finalWeek; w++) later.push(w);
 const maps = later.map(w => { const key = `${CURRENT_SEASON}|${w}`, m = weeklyProjectionsData[key];
 if (!m) gameDayLegKick('race-proj|' + key, () => ensureWeeklyProjections(CURRENT_SEASON, w), () => weeklyProjFetchedAt[key] ?? 0, guard); return m; });
 const restReady = maps.every(Boolean);
+{ const key = `${CURRENT_SEASON}|${wk}`; if (!weeklyProjectionsData[key]) gameDayLegKick('race-proj|' + key, () => ensureWeeklyProjections(CURRENT_SEASON, wk), () => weeklyProjFetchedAt[key] ?? 0, guard); }
 const teams = ov.rosters.map(ro => {
 const rid = ro.roster_id;
 let before = 0;
@@ -28784,10 +29148,30 @@ return `<article class="gd-race" id="gd-race-${esc(m.lid)}"><div class="gdr-hd">
 + `<table><thead><tr><th>Team</th>${cols.map(([, h]) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${m.rows.map(tr).join('')}</tbody></table>`
 + `<div class="gdr-ft">${ch} · ${left}</div></article>`;
 }
+let gameDayFirstGen = null;
+function gameDayFirstReads() {
+if (!ss.loaded || gameDayFirstGen === loadGeneration) return;
+gameDayFirstGen = loadGeneration;
+if (!window.SCHEDULES) ensureSchedules();
+slateKickOnce('gd|first', () => ensureNflState().then(() => {
+if (!['regular', 'post'].includes(nflState?.seasonType)) return null;
+const wk = Math.max(1, Math.min(18, displayWeekNow()));
+if (!isStatWeekComplete(CURRENT_SEASON, wk)) ensureWeeklyProjections(CURRENT_SEASON, wk);
+return Promise.all([ensureScoreboard(CURRENT_SEASON, wk), ...ss.leagues.map(l => Promise.all([loadLeagueOverviewBase(l.league_id), ensureSlateLiveMatchups(l.league_id, wk)]))]).then(slateGdGuard);
+}));
+}
+function gameDayDrawn(ms = 12000) {
+const t0 = Date.now();
+return new Promise(done => { const look = setInterval(() => {
+if (gameDayOnPage() && !document.querySelector('#content .gd-card,#content .gd-empty,#content .gd-notes') && Date.now() - t0 < ms) return;
+clearInterval(look); done();
+}, 50); });
+}
 function renderPortfolioGameDay() {
 const generation=loadGeneration;
 const active=()=>generation===loadGeneration&&scope.level==='all'&&scope.view==='gameday'&&!detail;
 const guard=()=>gameDayGuardSoon(), esc=gameDayEscape;
+gameDayFirstReads();
 if(!Object.keys(playersMap).length) {ensurePlayers().then(guard);return loadingHtml('Loading players…');}
 if(!nflState) {ensureNflState().then(guard);return loadingHtml('Checking the NFL week…');}
 if(!window.SCHEDULES) {ensureSchedules(guard);return loadingHtml('Loading the NFL schedule…');}
@@ -28867,7 +29251,7 @@ const band=!fresh.allFailed?'':`<div class="gd-band">${upd
 ?`Sleeper hasn't answered since ${upd} (${Math.max(0,Math.round((now-fresh.updatedAt)/60000))} min). Every score here is from then — games stay as last seen; nothing is put back to projections.`
 :'Sleeper hasn\'t answered yet — game states are the schedule’s published ones.'} · tries again every ${pollMs/1000} s · <button type="button" data-gd-readnow>refresh now</button></div>`;
 const teamGame={}; for(const g of gathered.games) teamGame[g.away]=teamGame[g.home]=`${g.away}@${g.home}`;
-const anyPre=face!=='towin'&&out.windows.some(w=>w.state==='pre'), stOf=pid=>{const k=pid&&teamGame[playersMap[pid]?.team];return k?(gathered.states[k]||'pre'):anyPre?'pre':'final';};
+const anyPre=face!=='towin'&&!gathered.pending.includes('projections')&&out.windows.some(w=>w.state==='pre'), stOf=pid=>{const k=pid&&teamGame[playersMap[pid]?.team];return k?(gathered.states[k]||'pre'):anyPre?'pre':'final';};
 const cantIn=!anyPre?[]:lineupsGatherInput(wk,()=>{},{rosterOf:(lid,ro)=>gameDayLiveRoster(ro,ss.slateLiveByKey[`${lid}|${wk}`]?.rows?.[ro.roster_id])})
 .leagues.filter(l=>l.result).flatMap(l=>l.result.decisions.map(d=>({...d,lid:String(l.lid),league:slateTagName(l.name),st:stOf(d.pid)})));
 const cantRows=gameDayCantRows(cantIn);
@@ -28890,18 +29274,18 @@ const counts=`<span class="gd-status-tag"><b>${t.live}</b> live</span><span clas
 const plainUpd=/<span class="gd-upd">/.test(meta), ctxCls=!plainUpd?' gd-ctx-all':live.length?' gd-ctx-live':'';
 const outTip=[...outWhy].map(([lid,why])=>`${leagues.find(L=>String(L.lid)===lid)?.name||lid}: ${why}`).join('\n');
 const outCtl=outWhy.size?`<label class="gd-hidefinal gd-showout" title="${esc('Leagues you can no longer finish top 3 in — hidden unless this is on\n'+outTip)}"><input type="checkbox" data-gd-so ${showOut?'checked':''}> Show eliminated <span class="gd-hide-count">${outWhy.size}</span></label>`:'';
-const page=grid=>face==='towin'?`<div class="gd-root gtw-root"><div class="gd-head"><div class="gd-head-main"><div class="gd-kicker">Week ${wk} · Game Day</div>${score}</div><div class="gd-head-meta">${meta}</div></div>${band}<div class="gd-ctl gtw-ctl">${gameDayFacesHtml(face)}<label class="gd-hidefinal"><input type="checkbox" data-gd-hf ${selection.gameDayHideFinal?'checked':''}> Hide finals <span class="gd-hide-count">${t.final}</span></label>${outCtl}</div><div class="gd-grid">${grid}</div><div class="gd-foot"><span>Full-game totals · points already scored are included</span><span>League scoring · equality is a tie</span><span>Set-lineup leagues</span></div></div>`:`<div class="gd-root"><div class="gd-head"><div class="gd-head-main"><div class="gd-kicker">Week ${wk}<span class="gd-kicker-gd"> · Game Day</span></div>${score}</div><div class="gd-head-meta">${meta}</div></div><div class="gd-context${ctxCls}">${counts}${live.length?`<span class="gd-live-games">${esc(live.join(' · '))}</span>`:''}${next?`<span class="gd-next">Next ${esc(next.label)}</span>`:''}</div>${cant}${band}${notes.length?`<div class="gd-notes">${notes.join('<br>')}</div>`:''}<div class="gd-ctl"><div class="gd-wins"><button class="gd-wc${out.auto?' gd-on':''}" data-gd-win="auto" aria-pressed="${out.auto}" title="every game live right now (else the next window) — click a window to pin it">Auto</button><button class="gd-wc${out.win==='all'?' gd-on':''}" data-gd-win="all" aria-pressed="${out.win==='all'}">All</button>${out.windows.map(chip).join('')}</div>${gameDayFacesHtml(face)}<label class="gd-hidefinal${face==='pos'?' gdp-dim':''}"${face==='pos'?' title="not shown in this view"':''}><input type="checkbox" data-gd-hf${face==='pos'?' disabled':''} ${face!=='pos'&&selection.gameDayHideFinal?'checked':''}> Hide finals <span class="gd-hide-count">${t.final}</span></label>${outCtl}</div><div class="gd-grid">${grid}</div><div class="gd-foot"><span>Win% is a model: points so far + Sleeper projections · spread measured over ${GD_DOUBT.weeks} weeks (${GD_DOUBT.leagueRows.toLocaleString()} league-rows, ${GD_DOUBT.built})</span><span>On pace = score + open players’ remaining projection</span><span>* partial data</span><span>◇ best ball</span></div></div>`;
+const page=grid=>face==='towin'?`<div class="gd-root gtw-root"><div class="gd-head"><div class="gd-head-main"><div class="gd-kicker">Week ${wk} · Game Day</div>${score}</div><div class="gd-head-meta">${meta}</div></div>${band}<div class="gd-ctl gtw-ctl">${gameDayFacesHtml(face)}<label class="gd-hidefinal"><input type="checkbox" data-gd-hf ${selection.gameDayHideFinal?'checked':''}> Hide finals <span class="gd-hide-count">${t.final}</span></label>${outCtl}</div><div class="gd-grid">${grid}</div><div class="gd-foot"><span>Full-game totals · points already scored are included</span><span>League scoring · equality is a tie</span><span>Set-lineup leagues</span></div></div>`:`<div class="gd-root"><div class="gd-head"><div class="gd-head-main"><div class="gd-kicker">Week ${wk}<span class="gd-kicker-gd"> · Game Day</span></div>${score}</div><div class="gd-head-meta">${meta}</div></div><div class="gd-context${ctxCls}">${counts}${live.length?`<span class="gd-live-games">${live.map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')}</span>`:''}${next?`<span class="gd-next">Next ${esc(next.label)}</span>`:''}</div>${cant}${band}${notes.length?`<div class="gd-notes">${notes.join('<br>')}</div>`:''}<div class="gd-ctl"><div class="gd-wins"><button class="gd-wc${out.auto?' gd-on':''}" data-gd-win="auto" aria-pressed="${out.auto}" title="every game live right now (else the next window) — click a window to pin it">Auto</button><button class="gd-wc${out.win==='all'?' gd-on':''}" data-gd-win="all" aria-pressed="${out.win==='all'}">All</button>${out.windows.map(chip).join('')}</div>${gameDayFacesHtml(face)}<label class="gd-hidefinal${face==='pos'?' gdp-dim':''}"${face==='pos'?' title="not shown in this view"':''}><input type="checkbox" data-gd-hf${face==='pos'?' disabled':''} ${face!=='pos'&&selection.gameDayHideFinal?'checked':''}> Hide finals <span class="gd-hide-count">${t.final}</span></label>${outCtl}</div><div class="gd-grid">${grid}</div><div class="gd-foot"><span>Win% is a model: points so far + Sleeper projections · spread measured over ${GD_DOUBT.weeks} weeks (${GD_DOUBT.leagueRows.toLocaleString()} league-rows, ${GD_DOUBT.built})</span><span>On pace = score + open players’ remaining projection</span><span>* partial data</span><span>◇ best ball</span></div></div>`;
 _gdModel.cardHtml=cardHtml; _gdModel.shellHtml=page(face!=='leagues'?'':empty); _gdModel.tallyHtml=gameDayTallyHtml({score,meta,counts:face!=='towin'&&plainUpd?counts:''});
 const board=[...cardHtml.values()].join('');
 setTimeout(gameDayTallyNow,0);
 setTimeout(gameDayChipNow,0);
 return page(face!=='leagues'?_gdModel.faceHtml:cardHtml.size?board:empty);
-},{allTime:true});
+},{allTime:true,thisSeason:true});
 }
 let _slateModel = null;
 let _gdModel = null;
 const slateWake = slateWakeCtl({ set: (fn, ms) => setTimeout(fn, ms), clear: (h) => clearTimeout(h) });
-function slateCurLeagueIds() { return (ss.portfolio?.records || []).filter(r => String(r.season) === String(CURRENT_SEASON) && r.rosterId != null).map(r => r.leagueId); }
+function slateCurLeagueIds() { return (thisSeasonRecords() || []).map(r => r.leagueId); }
 function slateOnPage() { return !!ss.loaded && scope.level === 'all' && scope.view === 'slate' && !detail; }
 function slateGdGuard() { if (slateOnPage()) renderContent(); else gameDayGuardSoon(); }
 function slateWakeFire() {
@@ -29385,8 +29769,7 @@ return all.length > 0 && all.every(r => r.matchupId == null);
 function lineupsTargetVoices(input) { return input && input.panelVoices && input.panelVoices.length ? [...(input.voices || []), ...input.panelVoices] : null; }
 function lineupsProjLeg(haveMap, cooling) { return haveMap ? 'ready' : cooling ? 'failed' : 'kick'; }
 function lineupsGatherInput(week, guard, { rosterOf = null, panelVoices = null } = {}) {
-const cur = (ss.portfolio?.records || []).filter(r => String(r.season) === String(CURRENT_SEASON) && r.rosterId != null)
-.sort((a, b) => a.name.localeCompare(b.name));
+const cur = (thisSeasonRecords() || []).sort((a, b) => a.name.localeCompare(b.name));
 const pending = [];
 const projKey = `${CURRENT_SEASON}|${week}`;
 const projLeg = 'lineups|proj|' + projKey, projState = lineupsProjLeg(!!weeklyProjectionsData[projKey], slateLegCool(projLeg));
@@ -30772,13 +31155,14 @@ Promise.resolve().then(t)
 .then(() => { active--; done++; if (token === warmToken) setWarm(`⟳ loading data ${done}/${total}${failed ? ` · ${failed} failed` : ''}`); pump(); });
 }
 };
-if (total) { setWarm(`⟳ loading data 0/${total}`); pump(); }
+if (total) { setWarm(`⟳ loading data 0/${total}`); if (gameDayOnPage()) gameDayDrawn().then(pump); else pump(); }
 }
 async function loadUser(username) {
 if (ss.loading) return;
 ss.loading = true;
 setWarm('');
 setStatus('Resolving user…', true);
+
 let user;
 try {
 user = await getUser(username);
@@ -32716,6 +33100,7 @@ if (boot) loadUser(boot);
   <button data-phone="all/lineups"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10M18 5v13M15 15l3 3 3-3"/></svg>Lineups</button>
   <button data-phone="team/waivers"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 4 .9M18 14v6M15 17h6"/></svg>Waivers</button>
 </nav>
+<div id="phone-wait" role="status" hidden><span></span><button type="button" hidden>Try now</button></div>
 <script>
   (() => {
     const tabs = document.getElementById('phone-tabs');
@@ -32730,11 +33115,366 @@ if (boot) loadUser(boot);
     const remember = () => { if (ss.loaded && ss.leagues.length && ss.user?.username) { try { localStorage.setItem('ss_phone_user', ss.user.username); } catch (_) {} } };
     renderSubnav = function () { const r = subnav.apply(this, arguments); paint(); remember(); return r; };
 
+    // ---- Opening fast (2026-12-29). The first player waits only for what Game Day draws.
+    const onGameDay = () => !detail && scope.level === 'all' && scope.view === 'gameday';   // true while the user is still loading, too
+    const onPhonePage = () => !detail && !!tabs.querySelector(`[data-phone="${scope.level}/${scope.view}"]`);
+
+    // 1. This week's matchups, not the season: the desktop does that itself since 2026-12-30 (slateWeekBundle), and starts its
+    //    first reads together. The phone asks for the same reads in its own order (2, and warmCaches below): the big ones wait for the cards.
+    gameDayFirstReads = () => {};
+
+    // 2. This season's leagues, not every season. The desktop lists all nine seasons and reads every old roster first. These
+    //    pages use the current season only, and its rosters are read anyway. Any other page gets the full list, as before.
+    const everySeason = ensurePortfolio;
+    let reading = null, kept = null;
+    // The first draw also waits for this week's scoreboard and matchups (53 KB, asked for at once), 4 s at most. Without them it
+    // is an empty page that says "0 leading", drawn for nothing, and a game that has ended reads as not started.
+    const thisWeek = () => { const t = nflState?.seasonType; return t === 'regular' || t === 'post' ? Math.max(1, Math.min(18, displayWeekNow())) : null; };
+    const scores = leagues => ensureNflState().then(() => {
+      const wk = thisWeek();
+      return wk && onGameDay() ? Promise.all([ensureScoreboard(CURRENT_SEASON, wk), ...leagues.map(l => ensureSlateLiveMatchups(l.league_id, wk))]) : null;
+    }).catch(() => null);
+    const thisSeason = async leagues => {
+      const board = Promise.race([scores(leagues), wait(4000)]);
+      const unread = [], records = (await Promise.all(leagues.map(async l => {
+        const ov = await loadLeagueOverviewBase(l.league_id), mine = rosterOfUser(ov.rosters, ss.myUserId);
+        if (!mine && readFailed(ov)) unread.push(leagueName(l));
+        return { leagueId: l.league_id, name: l.name || `League ${l.league_id}`, season: l._season, rosterId: mine?.roster_id ?? null,
+          settings: l.settings || {}, scoring: l.scoring_settings || {}, rosterPositions: l.roster_positions || [] };
+      })));
+      await board;
+      const value = { records, unread, thisSeason: true };
+      if (ss.leagues !== leagues || ss.loading) return value;                 // another user is loading: not theirs
+      kept = { leagues, value }; ss.portfolio = value;
+      // A league whose read failed is named on the page (below) and read again after the app's own cool-off.
+      if (unread.length) setTimeout(() => { if (ss.portfolio === value) thisSeason(leagues).then(() => { if (gameDayOnPage()) gameDayGuardSoon(); else if (onPhonePage()) renderContent(); }); }, READ_FAIL_COOLOFF_MS + 500);
+      return value;
+    };
+    const rows = thisSeasonRecords;                                            // the desktop draws once every roster is in; the phone also waits for the scores
+    thisSeasonRecords = () => ss.portfolio ? rows() : null;
+    ensurePortfolio = function () {
+      if (!onPhonePage() || ss.loading || !ss.leagues.length) { if (ss.portfolio?.thisSeason) ss.portfolio = null; return everySeason(); }
+      if (ss.portfolio) return Promise.resolve(ss.portfolio);
+      const leagues = ss.leagues;
+      if (reading?.leagues !== leagues) { const mine = reading = { leagues, p: null }; mine.p = thisSeason(leagues).finally(() => { if (reading === mine) reading = null; }); }
+      return reading.p;
+    };
+    const content = renderContent;
+    renderContent = function () {
+      if (namesOnly() && !onGameDay()) playersMap = {};                   // names alone are Game Day's (see 3)
+      if (onPhonePage()) { if (!ss.portfolio && !ss.loading && kept?.leagues === ss.leagues) ss.portfolio = kept.value; }
+      else if (!detail && ss.portfolio?.thisSeason) ss.portfolio = null;      // these pages count every season
+      return content.apply(this, arguments);
+    };
+    const named = g => { for (const n of ss.portfolio?.unread || []) if (!g.pending.includes(n)) g.pending.push(n); return g; };
+    const gather = slateGatherInput, gatherLineups = lineupsGatherInput;
+    slateGatherInput = function () { return named(gather.apply(this, arguments)); };
+    lineupsGatherInput = function () { return named(gatherLineups.apply(this, arguments)); };
+
+    // 3. Sleeper's player list: 2.6 MB, and every page needs it. A slow phone used to sit on "Loading players…" for minutes: 20 s
+    //    in all, a silent minute, then from the start again (2026-12-29). Since 2026-12-30 the desktop cuts a read off only after
+    //    20 s of silence and keeps the last good list (fetchJSON's `big`, savedPlayers). The phone adds:
+    //    - every read, not only this one, gets the silence limit;
+    //    - a read that fails says so (#phone-wait) and is tried again in 10 s, or on a tap;
+    //    - the next open draws from the kept list at once. Its injury tags are old, so #phone-wait gives their time, and a new
+    //      list is read on every open;
+    //    - Game Day's first cards need only player_names.js: name, team, position and number on the day of the build, 46 KB. It
+    //      has no injury tags, so only Game Day draws from it. Lineups and Waivers judge who can play: they use the kept list or wait.
+    const RETRY_MS = 10000, FRESH_ENOUGH_MS = 24 * 3600e3;
+    const list = { live: 0, savedAt: 0, started: 0, got: 0, failedAt: 0, tryNow: null };
+    const read = fetchJSON, keepList = playersRead.bytes, savedList = savedPlayers;
+    fetchJSON = (url, o) => read(url, { big: {}, ...o });
+    playersRead.part = got => { list.got = got; list.failedAt = 0; };
+    playersRead.bytes = (bytes, map) => { if (playersWhole(map)) list.live = Date.now(); keepList(bytes, map); };
+    savedPlayers = async () => null;                                          // the desktop falls back in its own words; here #phone-wait has the say (useSaved below)
+
+    const allPlayers = ensurePlayers;
+    let names = null, reads = null, firstLook = null;
+    const namesOnly = () => !!names && playersMap === names;
+    const listIn = () => Object.keys(playersMap).length > 0 && !namesOnly();
+    const redraw = () => { if (gameDayOnPage()) gameDayGuardSoon(); else if (onPhonePage() && ss.loaded) renderContent(); };
+    const useSaved = async maxAge => {
+      const s = listIn() ? null : await savedList(maxAge);
+      if (!s || listIn()) return listIn();
+      normalizePlayerAges(s.map); playersMap = s.map; playersLoadedAt = list.savedAt = s.at;   // its real age: Lineups prints it and re-reads
+      return true;
+    };
+    // The big reads (that list, next week's projections) start once the page has something up: before that they slow the small ones down.
+    const drawn = () => new Promise(done => {
+      const t0 = Date.now(), look = setInterval(() => {
+        const up = onGameDay() ? document.querySelector('#content .gd-card') : !listIn() || (ss.loaded && !document.querySelector('#content .spinner'));   // no list: the page is waiting for it
+        if (!up && Date.now() - t0 < 12000) return;
+        clearInterval(look); done();
+      }, 100);
+    });
+    let afterCards = null;
+    const cardsUp = () => afterCards ||= drawn();
+    // One live read per open, however many tries it takes. Settles when the live list is in.
+    const untilLive = () => reads ||= (async () => {
+      if (listIn() || namesOnly()) await cardsUp();
+      if (list.live) { redraw(); return; }                                    // Lineups re-reads old injury tags itself, and may be done by now
+      for (list.started = Date.now(); ;) {
+        playersFailedAt = 0; await allPlayers(0);
+        if (playersSaid) { playersSaid = false; setStatus(''); }
+        if (list.live) break;
+        list.failedAt = Date.now();
+        if (!namesOnly() && await useSaved(Infinity)) redraw();               // no list and no line: an old one, with its date, beats none
+        await Promise.race([wait(RETRY_MS), new Promise(go => list.tryNow = go)]);
+        list.failedAt = 0; list.got = 0;
+      }
+      redraw();
+    })();
+    const haveNames = new Promise(done => { const el = document.getElementById('phone-names'); if (window.PLAYER_NAMES || window.phoneNamesFailed) done(); else { el.addEventListener('load', done); el.addEventListener('error', done); } });
+    ensurePlayers = async function () {
+      if (listIn()) return allPlayers.apply(this, arguments);
+      if (onGameDay()) {
+        await haveNames;
+        if (window.PLAYER_NAMES && onGameDay() && !listIn()) {
+          if (!names) {
+            names = {};
+            for (const [pid, [full, team, position, number, fantasy_positions, cut = full.indexOf(' ')]] of Object.entries(PLAYER_NAMES))
+              names[pid] = { player_id: pid, first_name: full.slice(0, cut), last_name: full.slice(cut + 1), full_name: full, team, position, number, fantasy_positions };
+          }
+          playersMap = names; untilLive(); return;
+        }
+      }
+      if (await (firstLook ||= useSaved(FRESH_ENOUGH_MS)) && listIn()) { untilLive(); return; }
+      return untilLive();
+    };
+
+    // What the wait is for, over the bottom bar, on every page.
+    const bar = document.getElementById('phone-wait'), say = bar.querySelector('span'), again = bar.querySelector('button');
+    again.addEventListener('click', () => list.tryNow?.());
+    const FULL = window.PHONE_META?.playersBytes || 0;
+    const barLoop = setInterval(() => {
+      const now = Date.now(), failed = !!list.failedAt, pct = FULL ? Math.min(95, Math.floor(list.got / FULL * 20) * 5) : 0, part = pct ? `, about ${pct}% in` : '';
+      const from = list.savedAt ? `Injury tags from ${new Date(list.savedAt).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. ` : '';
+      const slow = list.started && now - list.started > (from ? 0 : namesOnly() ? 10000 : 5000);
+      let text = '';
+      if (list.live || !(slow || failed)) text = '';
+      else if (failed) text = (from || (namesOnly() ? 'No injury tags yet. ' : '')) + (from ? 'Couldn’t get new ones from Sleeper. ' : 'Couldn’t get Sleeper’s player list. ') + 'Trying again in a few seconds.';
+      else if (from) text = `${from}Getting new ones${part}.`;
+      else text = `${namesOnly() ? 'No injury tags yet. ' : ''}Still getting Sleeper’s player list${part}.`;
+      if (say.textContent !== text) say.textContent = text;
+      bar.hidden = !text; again.hidden = !failed;
+      if (list.live) clearInterval(barLoop);
+    }, 500);
+
+    // 4. What needs no league starts while the username is still being looked up.
+    if (ss.loading) { ensurePlayers(); ensureNflState(); ensureSchedules(() => {}); }
+
+    // 5. A player on a league card, in the 94px a phone has: "J. Smith-Njigba", and his position; then what he did. Two men
+    //    with the same short name, team and position (Bijan and Brian Robinson) keep their full names.
+    let shortFor = null, shortSeen = null;
+    const shortKey = p => [p.team, p.position, (p.first_name || '')[0], p.last_name].join('|');
+    window.phoneName = pid => {
+      const p = playersMap[pid];
+      if (!p || !p.last_name) return playerName(pid);
+      if (p.position === 'DEF') return p.last_name;
+      if (shortFor !== playersMap) {
+        shortFor = playersMap; shortSeen = {};
+        for (const x of Object.values(playersMap)) if (x.team && x.last_name) { const k = shortKey(x); shortSeen[k] = (shortSeen[k] || 0) + 1; }
+      }
+      const first = p.first_name || '';
+      if (!first || (p.team && shortSeen[shortKey(p)] > 1)) return playerName(pid);
+      return (/^([A-Z]\.?){2,3}$/.test(first) ? first : first[0] + '.') + ' ' + p.last_name;   // AJ, D.J. and C.J. stay as they are
+    };
+    // Breaks fall between his numbers ("5 yds" stays together). A live man's line drops the game's score, which the top of
+    // the page lists for every live game, and keeps the clock and the opponent.
+    const glue = t => t.replace(/ ([·|]) /g, '\u0001$1\u0002').replace(/[ \u0001]/g, '\u00a0').replace(/\u0002/g, ' ');
+    window.phoneCardBody = ({ m, p, right, playerPos, context, possession, opts }) => {
+      const esc = gameDayEscape, full = esc(playerName(m.pid));
+      const did = m.line || (m.st === 'live' || m.st === 'final' ? 'no stats' : ''), when = m.st === 'live' ? context.replace(/ \S+–\S+$/, '') : context;
+      const line = [did && `<span class="gd-line">${glue(esc(did))}</span>`, glue(esc(when))].filter(Boolean).join('\u00a0· ') + possession.replace(/^ /, '\u00a0');
+      const name = phoneName(m.pid), long = name.length > 13;                   // no room beside it: the position goes on the next line
+      const who = [`<span data-pid="${esc(m.pid)}">${esc(name)}</span>`, long ? '' : playerPos], tags = injuryTag(p) + (opts.tag || '');
+      return `<span class="gd-nm" title="${full}">${(right ? who.reverse() : who).join(' ')}${tags}</span><span class="gd-ln">${long ? playerPos + ' ' : ''}${opts.linePre || ''} ${line}</span>${opts.afterLine || ''}`;
+    };
+
+    // 6. Lineups (2026-12-30). The desktop decides everything (who is listed, the outlines, every count and word); this draws its
+    //    rows for 359px. The desktop's own card, narrowed, printed the bench captions on top of the ranks and hid every lock time.
+    const LU = 'all/lineups', luDesk = VIEW_RENDERERS[LU], deskCard = duelCardHtml, deskVoice = lineupsVoiceHtml;
+    let luDrawing = false, aboutOpen = false;
+    // One line of ranks: each list named once, his rank at his position, then its FLEX rank. No links: a rank is too small to
+    // tap, and a miss would open YouTube. A list with him on neither is one dash.
+    const rankLine = lists => {
+      const num = (c, flex) => `${flex ? '<i style="font-style:normal">FLEX </i>' : ''}<b class="${c.rank == null ? 'off' : `${c.lead ? 'lead' : ''}${c.top ? ' top' : ''}`}">${c.rank == null ? '—' : gameDayEscape(c.rank)}</b>`;
+      return !lists.length ? '' : `<div class="lup-v${lists.length > 4 ? ' many' : ''}">${lists.map(l =>
+        `<span>${gameDayEscape(l.who)} ${[l.pos && num(l.pos), l.flex && (l.flex.rank != null || l.pos?.rank != null) && num(l.flex, true)].filter(Boolean).join(' · ')}</span>`).join('')}</div>`;
+    };
+    lineupsVoiceHtml = function (cells) {
+      if (!luDrawing) return deskVoice.apply(this, arguments);
+      const by = new Map();
+      for (const c of cells) { const l = by.get(c.a) || { who: c.short }; l[c.pos === 'FLEX' ? 'flex' : 'pos'] = { rank: c.cell ? c.cell.rank : null, lead: c.above, top: c.top }; by.set(c.a, l); }
+      return rankLine([...by.values()]);
+    };
+    // "LV · TE · Opp @ ARI (32nd)" without the "Opp": the @ or vs says it.
+    const shortMeta = meta => meta.replace(/<span class="text-\[9px\][^"]*">Opp<\/span> /, '').replace(/ <span class="mr-rk"/, '&nbsp;<span class="mr-rk"');
+    duelCardHtml = function (pid, o = {}) {
+      if (!luDrawing) return deskCard.apply(this, arguments);
+      const p = playersMap[pid] || {}, bench = !!o.mirror;
+      const held = /^<span class="lu-held"[^>]*>([^<]+)<\/span> <span[^>]*>·<\/span> /.exec(o.meta || ''), meta = shortMeta((o.meta || '').slice(held ? held[0].length : 0));
+      const lock = (o.line3 || '').split(' · ')[0];                            // "first bench lock" goes: every bench player below has his own
+      const num = typeof o.pts === 'number' && isFinite(o.pts) ? o.pts.toFixed(1) : '—';
+      // The caption, in the desktop's words: whose seat he takes and why, then one count per seat, a slide in brackets.
+      const said = [...(o.capCls === 'lu-agc' ? o.cap : '').matchAll(/<span class="lu-agl ([^"]*)">(.*?)<\/span>/g)].map(m => ({ tier: m[1].split(' '), t: m[2].replace(/ · (in at .*)$/, (_, s) => ` (${s.replace(/ · /g, ', ')})`) }));
+      const lead = said.filter((x, i) => x.tier.includes('why') || (i === 0 && /^takes /.test(x.t))), rest = said.filter(x => !lead.includes(x));
+      const cap = (lead.length ? `<div class="lup-cap${lead[0].tier.includes('st') ? ' st' : ''}"><b>${lead[0].t}</b>${lead.slice(1).map(x => ' · ' + x.t).join('')}</div>` : '')
+        + (rest.length ? `<div class="lup-cap">${rest.map(x => x.tier.includes('full') ? `<b>${x.t}</b>` : x.t).join(rest.some(x => / · experts /.test(x.t)) ? '<br>' : ' · ')}</div>` : '');   // Second opinions: two counts a seat, a line each
+      const card = `<div class="rrow mu-card lup-c${o.rootCls ? ' ' + o.rootCls : ''}">${teamRailHtml(pid, { solidFallback: true })}<div class="lup-x">`
+        + `<div class="lup-1"><span class="lup-nm" data-pid="${gameDayEscape(pid)}">${gameDayEscape(playerName(pid))}</span>${injuryTag(p)}<span class="lup-pj">${num}</span></div>`
+        + `<div class="lup-2 mu-line3">${meta}${meta && lock ? ' <span class="sep">·</span> ' : ''}${lock ? `<span>${lock}</span>` : ''}</div>`
+        + `${bench && o.line2 ? `<div class="lup-sl">${o.line2}</div>` : ''}${o.voice || ''}${cap}</div></div>`;
+      return bench ? `<div class="lup-b"><span class="lup-bt${held ? ' held' : ''}">${held ? (held[1] === 'taxi' ? 'Taxi' : held[1]) : 'Bench'}</span>${card}</div>` : card;
+    };
+    // Which lists have nothing this week: what every dash from that list means, in words instead of a hover.
+    const noListYet = face => {
+      const wk = projectionWeek(), A = analystsReady() ? window.ANALYSTS : null;
+      if (!A) return 'The analyst ranks didn’t load with this page. Reload to try again.';
+      const out = [];
+      for (const V of [lineupsVoices(A, wk), face === 'order' ? null : lineupsPanelVoices(A, wk, { byLeague: face !== 'opinions' })]) for (const a of V?.ok ? V.analysts : []) {
+        const none = [...LINEUP_VOICE_POS, 'FLEX'].filter(p => V.at[a][p] && ['stale', 'none_yet'].includes(V.at[a][p].status));
+        if (none.length) out.push(`${V.labels[a]?.label || analystLabel(a)} (${none.join(', ')})`);
+      }
+      return (out.length ? `No week ${wk} list yet: ${out.join(' · ')}. ` : '') + '— means he isn’t on that list.';
+    };
+    const arrange = html => {
+      const t = document.createElement('template'); t.innerHTML = html;
+      const root = t.content, head = root.querySelector('.lu-head'), all = s => [...root.querySelectorAll(s)];
+      if (!head) return html;                                                 // still loading, or a failed read in its own words
+      const face = selection.lineupsBy, about = [], after = [];
+      for (const n of all('.lu-notes > div')) {                               // stays on top: only what is loading or could not be checked
+        if (n.querySelector('.lu-fresh')) after.push(n.innerHTML); else if (!n.querySelector('.spinner') && !n.querySelector('span')) about.push(n.innerHTML); else continue;
+        n.remove();
+      }
+      all('.lu-notes').forEach(n => { if (!n.children.length) n.remove(); });
+      all('.lu-duh').forEach(d => { d.innerHTML = '<span>Slot</span><span>Player</span><span>Projected</span>'; });
+      all('.lu-evn2').forEach(n => { n.innerHTML = shortMeta(n.innerHTML); });
+      all('.lu-evbn').forEach(n => { if (n.textContent === 'BN') n.textContent = 'Bench'; });
+      all('.lu-evn3').forEach(n => {
+        const by = new Map();
+        for (const w of n.querySelectorAll('.lu-vw')) {
+          const flex = / FLEX$/.test(w.textContent), who = w.textContent.replace(/ FLEX$/, ''), r = w.nextElementSibling, l = by.get(who) || { who };
+          if (!r.classList.contains('na')) l[flex ? 'flex' : 'pos'] = { rank: r.classList.contains('off') ? null : r.textContent, lead: r.classList.contains('ink') || !!n.closest('.lu-evst') };
+          by.set(who, l);
+        }
+        n.innerHTML = rankLine([...by.values()].filter(l => l.pos || l.flex));
+      });
+      if (!analystsReady() || root.querySelector('.lup-v')) after.unshift(gameDayEscape(noListYet(face)));   // a page with no ranks needs no key to them
+      // The scorecard file is not on the phone, and a line about running a .bat means nothing here.
+      all('.lu-sc:not([data-sc-state="ready"])').forEach(n => n.remove());
+      for (const f of all('.lu-foot')) { if (!/\.bat|\.js\b/.test(f.textContent)) about.push(f.innerHTML.replace(/ \((?:the )?hover says (?:so|why)\)/g, '')); f.remove(); }
+      const foot = document.createElement('div');
+      foot.innerHTML = after.map(x => `<div class="lup-after">${x}</div>`).join('') + (about.length ? `<details class="lup-about"${aboutOpen ? ' open' : ''}><summary>About these calls and ranks</summary>${about.map(x => `<p>${x}</p>`).join('')}</details>` : '');
+      root.append(...foot.childNodes);
+      return t.innerHTML;
+    };
+    VIEW_RENDERERS[LU] = function () {
+      luDrawing = true;
+      try { return arrange(luDesk.apply(this, arguments)); } finally { luDrawing = false; }
+    };
+    document.addEventListener('toggle', e => { if (e.target.matches?.('.lup-about')) aboutOpen = e.target.open; }, true);   // a re-read redraws the page: stay open
+    // Back from Sleeper: read the lineups again now. The desktop trusts a read for 60 s, so a change made in less than that kept
+    // its call on the page. Caught on the window, so this runs before the desktop's own redraw on return.
+    window.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || scope.level !== 'all' || scope.view !== 'lineups') return;
+      for (const v of Object.values(ss.slateLiveByKey || {})) if (v && Date.now() - (v.fetched || 0) > 3000) v.fetched = 0;
+    }, true);
+
+    // 7. Waiver Targets (2026-12-30). The desktop decides who is free, every number and the order; this keeps the columns a phone
+    //    has room for, says on his own row which waiver list names him (those columns were hidden here), and folds the notes away.
+    const WV = 'team/waivers', wvDesk = VIEW_RENDERERS[WV], deskTable = faTableHtml, deskChip = playerChipHtml;
+    let wvPool = null, wvAbout = false, wvFind = false;
+    faTableHtml = function (pool, cfg) {
+      if (!wvPool) return deskTable.apply(this, arguments);
+      for (const e of pool) wvPool.set(String(e.pid), e);
+      const [proj, ...rest] = cfg.heads.proj;
+      return deskTable(pool, { ...cfg, cols: ['player', 'value', 'actual', 'proj'], widths: ['0%', '54%', '15%', '13%', '18%'], heads: { ...cfg.heads, proj: [proj.replace(' projected', '<br>projected'), ...rest] } });
+    };
+    // "J&H pickup #5 · K TE28": his place on a waiver list, then his rank at his position this week. No links: too small to tap.
+    const onLists = e => {
+      const words = c => c ? c.html.split('<br>').map(h => h.replace(/<[^>]+>/g, '').trim()) : [];
+      const said = [...words(e?.voice).map(w => `<b>${w.replace(' #', ' pickup #')}</b>`), ...words(e?.vrank)];
+      return said.length ? `<span class="wvp-ls">${said.map(w => `<span>${w}</span>`).join(' · ')}</span>` : '';
+    };
+    playerChipHtml = function (pid) {
+      const html = deskChip.apply(this, arguments), e = wvPool?.get(String(pid)), end = '</span></span>';
+      return e && html.endsWith(end) ? html.slice(0, -end.length) + onLists(e) + end : html;
+    };
+    // Three data files are not on the phone. Without them the Advisor's cards said "he didn't play 4+ games" of a man with 14, and
+    // "no comparable adds" of a league it had not looked at. Those two lines go; the past claims (up to 75 reads) are not fetched.
+    if (!window.KTC_SERIES) window.KTC_SERIES = { start: '', step: 7, s: {}, p: {}, l: {} };   // what the desktop makes of a missing file, without asking for it
+    const noHistory = () => !KTC_SERIES.start, noVorp = () => !window.VORP_SLEEPER?.index?.seasons?.length;
+    const claims = ensureAdvisorClaims;
+    ensureAdvisorClaims = function (lid) { if (!noHistory()) return claims.apply(this, arguments); cache.advClaims[lid] = null; return Promise.resolve(null); };
+    const arrangeWaivers = html => {
+      const t = document.createElement('template'); t.innerHTML = html;
+      const root = t.content, one = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)], tools = one('.wv-tools'), seg = one('.seg');
+      if (!tools || !seg) return html;                                        // still loading, or a failed read in its own words
+      const board = selection.teamWaiverSeg !== 'advisor', el = (tag, cls, inner = '') => { const n = document.createElement(tag); n.className = cls; n.innerHTML = inner; return n; };
+
+      // Behind "About": the lists' dates, the IR spots, which week's points, what the columns are.
+      const about = el('div', 'wvp-about'); about.hidden = !wvAbout; about.id = 'wvp-about';
+      const lists = one('.wv-voice-line')?.textContent || '', ir = [...tools.children].find(n => /^IR /.test(n.textContent)), full = ir?.querySelector('[title]'), week = one('[data-waiver-actwk]')?.closest('label');
+      about.append(el('p', '', /\.bat/.test(lists) ? 'The waiver lists didn’t load with this page. Reload to try again.' : gameDayEscape(lists) + '.'));
+      if (ir) about.append(el('p', full ? 'full' : '', gameDayEscape(ir.textContent.replace('IR ', 'IR spots: ')) + '.' + (full ? ` ${gameDayEscape(full.title)}` : '')));
+      if (week) about.append(week);
+      if (board) about.append(el('p', '', `<b>Value</b> is KTC’s price in this league’s format. The points are his Sleeper line in this league’s scoring. <b>Projected</b> is Sleeper’s own number. — means no value or no line that week; 0.0 is a real zero.`),
+        el('p', '', `<b>J&amp;H pickup #5</b> is his place on Josh &amp; Hayden’s waiver video. <b>K&nbsp;TE28</b> is Kiorkof’s rank for him at his position this week. The IR filter shows only players this league’s IR would take.`));
+
+      const top = el('div', 'wvp-top'), head = seg.parentElement;             // "Best available" and the count say what the Board button already says
+      top.append(seg, el('button', 'wvp-btn', 'About')); head.replaceWith(top); top.after(about);
+      Object.assign(top.lastChild, { type: 'button' }).dataset.wvpAbout = ''; top.lastChild.setAttribute('aria-expanded', wvAbout); top.lastChild.setAttribute('aria-controls', 'wvp-about');
+
+      // One row: position, the lists, rookies, IR, and a search that opens under it.
+      const pos = [...tools.querySelectorAll('[data-teamwaiver-pos]')].map(n => ({ v: n.dataset.teamwaiverPos, on: n.classList.contains('on') })), at = pos.find(p => p.on)?.v || 'all';
+      const find = wvFind || !!selection.teamWaiverFilter, row = el('div', 'wvp-f');
+      row.append(el('label', `wvp-btn wvp-pos${at === 'all' ? '' : ' on'}`, `<span>${at === 'all' ? 'Position' : gameDayEscape(at)}</span><select data-wvp-pos aria-label="Position">${pos.map(p => `<option value="${gameDayEscape(p.v)}"${p.on ? ' selected' : ''}>${p.v === 'all' ? 'All positions' : gameDayEscape(p.v)}</option>`).join('')}</select>`),
+        ...tools.querySelectorAll('[data-teamwaiver-listed],[data-teamwaiver-rookie],[data-teamwaiver-ir]'),
+        el('button', 'wvp-btn', `<svg viewBox="0 0 24 24">${find ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>'}</svg>`));
+      const glass = row.lastChild; glass.type = 'button'; glass.dataset.wvpFind = ''; glass.setAttribute('aria-expanded', find); glass.setAttribute('aria-label', find ? 'Close the search' : 'Search players and teams');
+      const input = tools.querySelector('[data-teamwaiver-filter]');
+      tools.className = 'wv-tools'; tools.replaceChildren(row);
+      if (find) { const box = el('div', 'wvp-find'); box.append(input); tools.append(box); }
+
+      all('th br').forEach(br => { const a = br.parentNode.querySelector('span'); if (a) br.before(' ', a); });   // the sort arrow stays on the first line
+      all('.wv-work .t-scroll tbody tr').forEach(tr => { const p = tr.querySelector('.wv-c-player [data-pid]'); if (p) { tr.dataset.pid = p.dataset.pid; p.removeAttribute('data-pid'); } });   // the whole row opens him
+      all('[data-teamwaiver-more],[data-teamadvisor-more]').forEach(b => { const n = b.previousElementSibling; if (n) n.textContent = n.textContent.replace(/ · $/, ''); });   // the button sits under it now
+      one('.wv-cut > details')?.remove();                                     // "How to read this" explained columns a phone doesn't have
+      if (noVorp()) all('.adv-row').forEach(n => { if (n.querySelector('.adv-k')?.textContent === 'VORP') n.remove(); });
+      if (noHistory()) {
+        all('.adv-bid > .adv-receipt.adv-quiet').forEach(n => n.remove());
+        all('[data-waiver-bid-content] .ml-auto').forEach(n => { n.textContent = n.textContent.replace(/ · 0 past claims priced$/, ''); });
+      }
+      return t.innerHTML;
+    };
+    VIEW_RENDERERS[WV] = function () {
+      wvPool = new Map();
+      try { return arrangeWaivers(wvDesk.apply(this, arguments)); } finally { wvPool = null; }
+    };
+    document.getElementById('content').addEventListener('click', e => {
+      const b = e.target.closest('[data-wvp-about],[data-wvp-find]'); if (!b) return;
+      if ('wvpAbout' in b.dataset) { wvAbout = !wvAbout; renderContent(); return; }
+      wvFind = !(wvFind || selection.teamWaiverFilter);
+      if (!wvFind && selection.teamWaiverFilter) { selection.teamWaiverFilter = ''; selection.teamWaiverShow = 30; }
+      renderContent();
+      if (wvFind) document.querySelector('#content [data-teamwaiver-filter]')?.focus();
+    });
+    document.getElementById('content').addEventListener('change', e => {
+      if (!e.target.matches('[data-wvp-pos]')) return;
+      selection.teamWaiverPos = e.target.value; selection.teamWaiverShow = 30; renderContent();
+    });
+
     // The desktop warms every view after a load, a crawl of the whole network included. A phone needs three pages.
     warmCaches = function () {
       const token = ++warmToken, ids = ss.leagues.map(l => l.league_id);
-      const jobs = [() => ensureNflState().then(() => ensureWeeklyProjections(CURRENT_SEASON, projectionWeek())),
-        ...ids.map(id => () => loadLeagueOverviewBase(id)), ...ids.map(id => () => ensureLeagueUsers(id)),
+      if (gameDayOnPage()) ensureNflState().then(() => {                      // together with the rosters, not after them
+        const wk = thisWeek();
+        if (token !== warmToken || !gameDayOnPage() || !wk) return;
+        ensureScoreboard(CURRENT_SEASON, wk); ids.forEach(id => ensureSlateLiveMatchups(id, wk));
+      });
+      const jobs = [...ids.map(id => () => loadLeagueOverviewBase(id).then(() => ensureLeagueUsers(id))),
+        () => (onGameDay() ? cardsUp() : ensureNflState()).then(ensureNflState).then(() => ensureWeeklyProjections(CURRENT_SEASON, projectionWeek())),
         () => ensureTrending()];   // never loadMatchupsForLeague here: that is 18 reads per league, 198 calls
       const next = () => { const j = token === warmToken && jobs.shift(); if (j) Promise.resolve().then(j).catch(() => {}).then(next); };
       next(); next(); next();
