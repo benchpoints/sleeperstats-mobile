@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
-<script>window.PHONE_META = {"built": "2027-01-01T12:57", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2027-01-01", "playersBytes": 14765434};
+<script>window.PHONE_META = {"built": "2027-01-01T16:32", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2027-01-01", "playersBytes": 14765434, "values": "2026-12-31"};
 window.WAIVERS = {"decode": {"schemes": {"A": ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"], "B": ["Mon", "Sun", "Sat", "Fri", "Thu", "Wed", "Tue"]}, "oddMask": 10922, "evenMask": 5461, "inSeasonSkip": ["Mon", "Tue"]}};</script>
 <script>(() => {
 const own = /^#u=([^&]+)$/.exec(location.hash), any = own || /[?&]u=([^&]+)/.exec(location.hash);
@@ -14,7 +14,7 @@ if (icon && /^#((all\/gameday|home\/home)\?)?u=[^&]+$/.test(location.hash)) hist
 else if (own) history.replaceState(null, '', '#home/home?u=' + own[1]);
 if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
 })();</script>
-<script id="phone-names" src="player_names.js?v=20270101125659" async onerror="window.phoneNamesFailed = true"></script>
+<script id="phone-names" src="player_names.js?v=20270101163209" async onerror="window.phoneNamesFailed = true"></script>
 <script>(() => {
 const named = /[?&]u=([^&]+)/.exec(location.hash); let who = named ? decodeURIComponent(named[1]) : ''; try { who ||= localStorage.getItem('ss_phone_user') || ''; } catch (_) {}
 const API = 'https://api.sleeper.app', net = window.fetch.bind(window), early = new Map(), asked = new Set(), t0 = Date.now();
@@ -541,6 +541,101 @@ background:none;border:1px solid var(--hair-strong);border-radius:var(--r2);curs
 .wvp-go{font-size:15px;color:var(--tx3)}
 #content .wvp-d{margin:0;padding:7px 10px 8px;font-size:12.5px;line-height:17px;color:var(--tx2);border-top:1px solid var(--hair)}
 #content .wvp-d b{font-weight:600;color:var(--tx1)}
+#content:has(.ptr){padding:12px 0 calc(84px + env(safe-area-inset-bottom))!important}
+.ptr,.ptr *,.ptr-sheet,.ptr-sheet *{box-sizing:border-box}
+.ptr .num,.ptr-sheet .num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.ph-pos{font-style:normal;font-size:12px;font-weight:700}
+.ptr-with{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding-left:4px;font-size:14px;color:var(--tx2)}
+.ptr-with button{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:48px;padding:6px 12px;border:1px solid var(--hair);border-radius:12px;font-size:15px;line-height:19px;font-weight:600;text-align:left;overflow-wrap:anywhere;color:var(--tx1);background:var(--s1)}
+.ptr-with i{flex:none;font-style:normal;color:var(--tx3)}
+.ptr-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ptr-cols section{display:flex;flex-direction:column}
+.ptr-cols section + section{border-left:1px solid var(--hair)}
+.ptr-cols h3{margin:0;padding:10px 10px 4px;font-size:13px;line-height:18px;font-weight:600}
+.ptr-it{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-top:1px solid var(--hair)}
+.ptr-cols h3 + .ptr-it{border-top:0}
+.ptr-it > :first-child{position:relative;display:block;min-height:54px;padding:7px 0 7px 10px;text-align:left;color:var(--tx1)}
+.ptr-it b,.ptr-row b{display:block;font-size:15px;line-height:19px;font-weight:600;overflow-wrap:anywhere}
+.ptr-it small,.ptr-row small{display:block;font-size:12.5px;line-height:17px;color:var(--tx2)}
+.ptr-it small .num{font-size:14px;font-weight:600;color:var(--gold)}
+.ptr-it select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.ptr-it .x{font-size:15px;color:var(--tx3)}
+.ptr-none{margin:0;padding:10px 10px 16px;font-size:13px;line-height:18px;color:var(--tx2)}
+.ptr-add{min-height:48px;margin-top:auto;border-top:1px solid var(--hair);font-size:15px;font-weight:600;color:var(--tx1)}
+.ptr-add:active,.ptr-row:active{background:var(--s2)}
+.ptr-sum{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:7px 12px;border-top:1px solid var(--hair);font-size:15px;line-height:20px;color:var(--tx1)}
+.ptr-sum span:nth-child(2){font-size:12.5px;color:var(--tx2)}
+.ptr-sum span:last-child{text-align:right}
+.ptr-sum.t{padding:8px 12px 9px;font-size:18px;line-height:24px;font-weight:600}
+.ptr-sum.t span:nth-child(2){font-weight:400}
+.ptr-v{padding:11px 12px 12px;border-top:1px solid var(--hair-strong)}
+.ptr-v b{display:flex;justify-content:space-between;gap:10px;font-size:18px;line-height:23px;font-weight:600;overflow-wrap:anywhere}
+.ptr-v p{margin:3px 0 0;font-size:13.5px;line-height:19px;color:var(--tx2)}
+.ptr-v p strong{font-weight:600;color:var(--tx1)}
+.ptr h2{margin:16px 4px 8px;font-size:15px;line-height:20px;font-weight:600;color:var(--tx1)}
+.ptr-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:10px;align-items:center;width:100%;min-height:54px;padding:6px 12px;text-align:left;color:var(--tx1)}
+.ptr-row + .ptr-row{border-top:1px solid var(--hair)}
+.ptr-row > .num{font-size:15px;font-weight:600;color:var(--gold)}
+.ptr-row > .num.no{color:var(--tx3)}
+.ptr .ptr-row{grid-template-columns:32px minmax(0,1fr) auto 18px}
+.ptr-row > i:last-child{font-style:normal;font-size:18px;text-align:right;color:var(--tx1)}
+.ptr-clear{display:block;width:100%;min-height:44px;margin-top:12px;font-size:14px;color:var(--tx2)}
+.ptr-sheet{position:fixed;left:0;right:0;bottom:0;top:calc(76px + env(safe-area-inset-top));z-index:61;display:flex;flex-direction:column;border:1px solid var(--hair-strong);border-bottom:0;border-radius:16px 16px 0 0;background:var(--s0);box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.ptr-sheet h2{display:flex;flex:none;justify-content:space-between;align-items:center;margin:0;padding:6px 6px 6px 16px;font-size:16px;line-height:21px;font-weight:600;color:var(--tx1)}
+.ptr-sheet h2 button{flex:none;width:44px;height:44px;font-size:18px;font-weight:400;color:var(--tx2)}
+.ptr-sheet form{display:flex;flex:none;align-items:center;gap:10px;height:48px;margin:0 8px 8px;padding:0 14px;border:1px solid var(--hair-strong);border-radius:12px;background:var(--s1)}
+.ptr-sheet svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--tx2);stroke-width:2;stroke-linecap:round}
+.ptr-sheet input{flex:1;min-width:0;height:44px;padding:0;border:0!important;outline:0!important;box-shadow:none!important;font-size:16px;color:var(--tx1);background:none}
+.ptr-in{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 12px}
+.ptr-in > p{margin:8px 6px;font-size:13px;line-height:18px;color:var(--tx2)}
+.ptr-in .ptr-row{grid-template-columns:22px 32px minmax(0,1fr) auto}
+.ptr-in .ptr-row.tm{grid-template-columns:minmax(0,1fr) auto}
+.ptr-in .ptr-row.on{background:var(--acc-soft)}
+.ptr-ck{width:20px;height:20px;border:1.5px solid var(--tx3);border-radius:5px;font-style:normal;font-size:14px;line-height:17px;text-align:center;color:var(--s0)}
+.on .ptr-ck{background:var(--tx1);border-color:var(--tx1)}
+.ptr-ft{display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px calc(10px + env(safe-area-inset-bottom)) 16px;border-top:1px solid var(--hair);font-size:15px;line-height:20px;color:var(--tx1);background:var(--s1)}
+.ptr-ft b{font-weight:600;overflow-wrap:anywhere}
+.ptr-ft button{flex:none;min-height:46px;padding:0 24px;border:1px solid var(--hair-strong);border-radius:12px;font-size:15px;font-weight:600;color:var(--tx1)}
+.ptr-sheet [hidden]{display:none}
+.al *,.vt *{box-sizing:border-box}
+.al-top{margin:0 4px 10px}
+.al-top b{font-size:20px;line-height:26px;font-weight:600;color:var(--tx1)}
+.vt .al-top b{font-family:var(--font-num)}
+.al-top p{margin:0;font-size:13.5px;line-height:19px;color:var(--tx2)}
+.al .num,.vt .num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.al-r{display:grid;grid-template-columns:minmax(0,1fr) 48px 44px 44px 50px;align-items:center;width:100%;min-height:48px;padding:5px 10px 5px 12px;border-top:1px solid var(--hair);font-size:14.5px;text-align:left;color:var(--tx1)}
+.al-r > :not(:first-child){text-align:right}
+.al-r b{font-size:14px;line-height:18px;font-weight:600;overflow-wrap:anywhere}
+.al-r .gold{color:var(--gold)}
+.al-r.hd{min-height:44px;border-top:0;font-size:12px;line-height:15px;color:var(--tx2)}
+.al-r.on,.al-r:active:not(.hd),.al-more{background:var(--s2)}
+.al-more{padding:2px 12px 12px;scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+.al-bar{display:flex;gap:2px;height:10px;margin:2px 0 7px;border-radius:5px;overflow:hidden}
+.al-kv{display:grid;font-size:13px;line-height:17px;color:var(--tx2)}
+.al-kv b{display:block;font-size:14px;line-height:19px;font-weight:600;color:var(--tx1)}
+.al-kv i{font-style:normal;font-size:12px;font-weight:700}
+.al-kv.w{grid-template-columns:repeat(3,1fr);margin-top:9px;padding-top:9px;border-top:1px solid var(--hair-strong)}
+.al-go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.al-go button,.vt-seg button{min-height:44px;border:1px solid var(--hair-strong);border-radius:10px;font-size:14px;font-weight:600;color:var(--tx1);background:var(--s1)}
+.vt-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.vt-seg button{border-color:var(--hair);font-weight:400;color:var(--tx2)}
+.vt-seg button.on{border-color:var(--acc);color:var(--tx1);background:var(--s2)}
+.vt svg{display:block}
+.vt svg polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.vt-big{padding:10px 12px 9px}
+.vt-big text{font-size:11.5px;fill:var(--tx2)}
+.vt-big p{margin:6px 0 0;font-size:12.5px;line-height:17px;color:var(--tx2)}
+.vt-big p b{font-weight:600;color:var(--acc)}
+.vt-list{margin-top:10px}
+.vt-r{display:grid;grid-template-columns:minmax(0,1fr) 84px 68px;gap:8px;align-items:center;width:100%;min-height:56px;padding:6px 12px;text-align:left;color:var(--tx1)}
+.vt-r + .vt-r{border-top:1px solid var(--hair)}
+.vt-r:active:is(button){background:var(--s2)}
+.vt-r.me{background:var(--acc-soft)}
+.vt-r b{display:block;font-size:14.5px;line-height:18px;font-weight:600;overflow-wrap:anywhere}
+.vt-r b:has(i){display:grid;grid-template-columns:22px minmax(0,1fr)}
+.vt-r i{font-style:normal;font-weight:400;color:var(--tx2)}
+.vt-r small{display:block;font-size:12.5px;line-height:17px;font-weight:400;color:var(--tx2)}
+.vt-r > .num{font-size:15px;line-height:19px;font-weight:600;text-align:right}
 html.wvp-held{overflow:hidden}
 .wvp-shade{position:fixed;inset:0;z-index:60;background:rgba(4,8,16,.62);touch-action:none}
 .wvp-panel{position:fixed;left:0;right:0;bottom:0;z-index:61;box-sizing:border-box;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px calc(12px + env(safe-area-inset-bottom));
@@ -5032,9 +5127,9 @@ if (!location.hash) history.replaceState(null, '', '#home/home');
   </footer>
 
 
-<script src="ktc_data.js?v=20270101125659"></script>
+<script src="ktc_data.js?v=20270101163209"></script>
 
-<script src="analyst_data.js?v=20270101125659"></script>
+<script src="analyst_data.js?v=20270101163209"></script>
 
 <script>const BASE = 'https://api.sleeper.app/v1';
 const CURRENT_SEASON = '2026';
@@ -5308,7 +5403,7 @@ views: [
 ['drafts', 'Drafts', 'Adds'],
 ['history', 'History', 'Look up'],
 ['managers', 'Managers', 'Look up'],
-['leagues', 'Compare', 'Look up'],
+['leagues', 'Compare', 'Look up'], ['trends', 'Value trends', 'Look up'],
 ],
 },
 network: {
@@ -7362,7 +7457,7 @@ if (cb && !waiting.includes(cb)) waiting.push(cb);
 if (ensure.state === 'loading') return;
 ensure.state = 'loading';
 const s = document.createElement('script');
-s.src = src + '?v=' + '20270101125659';
+s.src = src + '?v=' + '20270101163209';
 const settle = () => {
 ensure.state = 'ready';
 if (meta) { try { registerSource(src, meta()); } catch (e) { console.warn('source meta failed', src, e); } }
@@ -29576,7 +29671,7 @@ const counts=`<span class="gd-status-tag"><b>${t.live}</b> live</span><span clas
 const plainUpd=/<span class="gd-upd">/.test(meta), ctxCls=!plainUpd?' gd-ctx-all':live.length?' gd-ctx-live':'';
 const outTip=[...outWhy].map(([lid,why])=>`${leagues.find(L=>String(L.lid)===lid)?.name||lid}: ${why}`).join('\n');
 const outCtl=outWhy.size?`<label class="gd-hidefinal gd-showout" title="${esc('Leagues you can no longer finish top 3 in — hidden unless this is on\n'+outTip)}"><input type="checkbox" data-gd-so ${showOut?'checked':''}> Show eliminated <span class="gd-hide-count">${outWhy.size}</span></label>`:'';
-const page=grid=>face==='towin'?`<div class="gd-root gtw-root"><div class="gd-head"><div class="gd-head-main"><div class="gd-kicker">Week ${wk} · Game Day</div>${score}</div><div class="gd-head-meta">${meta}</div></div>${band}<div class="gd-ctl gtw-ctl">${gameDayFacesHtml(face)}<label class="gd-hidefinal${t.final?'':' nil'}"><input type="checkbox" data-gd-hf ${selection.gameDayHideFinal?'checked':''}> Hide finals <span class="gd-hide-count">${t.final}</span></label>${outCtl}</div><div class="gd-grid">${grid}</div><div class="gd-foot"><span>Full-game totals · points already scored are included</span><span>League scoring · equality is a tie</span><span>Set-lineup leagues</span></div></div>`:`<div class="gd-root"><div class="gd-head"><div class="gd-head-main"><div class="gd-kicker">Week ${wk}<span class="gd-kicker-gd"> · Game Day</span></div>${score}</div><div class="gd-head-meta">${meta}</div></div><div class="gd-context${ctxCls}">${counts}${live.length?`<span class="gd-live-games">${live.map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')}</span>`:''}${next?`<span class="gd-next">Next ${esc(next.label)}</span>`:''}</div>${cant}${band}${notes.length?`<div class="gd-notes">${notes.join('<br>')}</div>`:''}<div class="gd-ctl"><div class="gd-wins"><button class="gd-wc${out.auto?' gd-on':''}" data-gd-win="auto" aria-pressed="${out.auto}" title="every game live right now (else the next window) — click a window to pin it">Auto</button><button class="gd-wc${out.win==='all'?' gd-on':''}" data-gd-win="all" aria-pressed="${out.win==='all'}">All</button>${out.windows.map(chip).join('')}</div>${gameDayFacesHtml(face)}<label class="gd-hidefinal${t.final&&face!=='pos'?'':' nil'}"${face==='pos'?' title="not shown in this view"':''}><input type="checkbox" data-gd-hf${face==='pos'?' disabled':''} ${face!=='pos'&&selection.gameDayHideFinal?'checked':''}> Hide finals <span class="gd-hide-count">${t.final}</span></label>${outCtl}</div><div class="gd-grid">${grid}</div><div class="gd-foot"><span>Win% is a model: points so far + Sleeper projections · spread measured over ${GD_DOUBT.weeks} weeks (${GD_DOUBT.leagueRows.toLocaleString()} league-rows, ${GD_DOUBT.built})</span><span>On pace = score + open players’ remaining projection</span><span>* partial data</span><span>◇ best ball</span></div></div>`;
+const page=grid=>face==='towin'?`<div class="gd-root gtw-root"><div class="gd-head"><div class="gd-head-main"><div class="gd-kicker">Week ${wk} · Game Day</div>${score}</div><div class="gd-head-meta">${meta}</div></div>${band}<div class="gd-ctl gtw-ctl">${gameDayFacesHtml(face)}<label class="gd-hidefinal${t.final?'':' nil'}"><input type="checkbox" data-gd-hf ${selection.gameDayHideFinal?'checked':''}> Hide finals <span class="gd-hide-count">${t.final}</span></label>${outCtl}</div><div class="gd-grid">${grid}</div><div class="gd-foot"><span>Full-game totals · points already scored are included</span><span>League scoring · equality is a tie</span><span>Set-lineup leagues</span></div></div>`:`<div class="gd-root"><div class="gd-head"><div class="gd-head-main"><div class="gd-kicker">Week ${wk}<span class="gd-kicker-gd"> · Game Day</span></div>${score}</div><div class="gd-head-meta">${meta}</div></div><div class="gd-context${ctxCls}">${counts}${live.length?`<span class="gd-live-games">${live.map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')}</span>`:''}${next?`<span class="gd-next">Next ${esc(next.label)}</span>`:''}</div>${cant}${band}${notes.length?`<div class="gd-notes">${notes.join('<br>')}</div>`:''}<div class="gd-ctl"><div class="gd-wins"><button class="gd-wc${out.auto?' gd-on':''}" data-gd-win="auto" aria-pressed="${out.auto}" title="every game live right now (else the next window) — click a window to pin it">Auto</button><button class="gd-wc${out.win==='all'?' gd-on':''}" data-gd-win="all" aria-pressed="${out.win==='all'}">All</button>${out.windows.map(chip).join('')}</div>${gameDayFacesHtml(face)}<label class="gd-hidefinal${t.final&&face!=='pos'?'':' nil'}"${face==='pos'?' title="not shown in this view"':''}><input type="checkbox" data-gd-hf${face==='pos'?' disabled':''} ${face!=='pos'&&selection.gameDayHideFinal?'checked':''}> Hide finals <span class="gd-hide-count">${t.final}</span></label>${outCtl}</div><div class="gd-grid">${grid}</div><div class="gd-foot"><span>Win% is a model: points so far + Sleeper projections · spread measured over ${GD_DOUBT.weeks} weeks (${GD_DOUBT.leagueRows.toLocaleString()} league-rows, ${GD_DOUBT.built})</span><span>On pace = score + open players’ remaining projection</span><span>* Someone in this matchup has no projection or score yet. That counts as 0 in the win chance.</span><span>◇ best ball</span></div></div>`;
 _gdModel.cardHtml=cardHtml; _gdModel.shellHtml=page(face!=='leagues'?'':empty); _gdModel.tallyHtml=gameDayTallyHtml({score,meta,counts:face!=='towin'&&plainUpd?counts:''});
 const board=[...cardHtml.values()].join('');
 setTimeout(gameDayTallyNow,0);
@@ -33444,7 +33539,7 @@ if (boot) loadUser(boot);
 <script>window.addEventListener('mouseover', e => e.stopImmediatePropagation(), true);
 (() => {
 const tabs = document.getElementById('phone-tabs');
-const RP = 'all/drafts', OFF_HOME = ['team/roster', 'league/standings', RP], here = () => `${scope.level}/${scope.view}`;
+const RP = 'all/drafts', TC = 'league/tradecalc', AL = 'all/overview', TR = 'all/trends', TL = 'league/trends', OFF_HOME = ['team/roster', 'league/standings', RP, TC, AL, TR, TL], here = () => `${scope.level}/${scope.view}`;
 const paint = () => { const at = here() === 'team/waivers' ? 'all/waivers' : OFF_HOME.includes(here()) ? 'home/home' : here(); tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.phone === at)); };
 const goTo = page => { leaveFind(); go(...page.split('/')); paint(); window.scrollTo(0, 0); };
 tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTo(b.dataset.phone); });
@@ -33889,7 +33984,7 @@ for (const f of ['waiverFit', 'availCount']) { const desk = window[f]; window[f]
 const queue = new Set(); let working = false;
 const work = () => {
 const lid = queue.values().next().value;
-if (lid === undefined || scope.view !== 'waivers' || detail) { queue.clear(); working = false; return; }
+if (lid === undefined || (scope.view !== 'waivers' && !onHome()) || detail) { queue.clear(); working = false; return; }
 queue.delete(lid);
 let m = null, broke = false; try { m = modelOf(lid); } catch (e) { console.error(e); broke = true; }
 const pop = document.querySelector(`#chip-pop [data-chip-pick="${lid}"] .sub`), card = document.querySelector(`#content [data-wvp-card="${lid}"]`);
@@ -33921,6 +34016,20 @@ const askAll = () => wvAsked ||= Promise.race([wait(12000), Promise.allSettled([
 new Promise(done => window.PRODTAGS ? done() : ensureProdTags(done)), new Promise(done => window.SCHEDULES ? done() : ensureSchedules(done)),
 ensureNflState().then(() => { const w = wvWeek(); return Promise.all([w.projMap || ensureWeeklyProjections(CURRENT_SEASON, w.projWeek), !w.pick || w.actMap || ensureWeeklyStats(CURRENT_SEASON, w.pick.week)]); })])])
 .then(() => { wvIn = true; redrawAll(); });
+let wvEarly = false;
+const waiversEarly = async () => {
+const w = wvWeek(); if (wvEarly || !listIn()) return;
+if (!list.live && w.pick && !w.actMap && !localStorage.getItem(statsCacheKey(CURRENT_SEASON, w.pick.week))) return;
+wvEarly = true;
+try {
+const blob = (have, read) => () => have() || new Promise(done => read(done));
+for (const read of wvIn ? [] : [ensureTrending, blob(() => window.PRODTAGS, ensureProdTags), blob(() => window.SCHEDULES, ensureSchedules),
+() => w.projMap || ensureWeeklyProjections(CURRENT_SEASON, w.projWeek), () => !w.pick || w.actMap || ensureWeeklyStats(CURRENT_SEASON, w.pick.week)]) { if (!onHome()) return; await read(); }
+wvAsked ||= Promise.resolve(); wvIn = true;
+if (onHome()) await ensureWaiverDrops();
+if (onHome()) ss.leagues.forEach(l => onHand(l.league_id));
+} catch (e) { console.error(e); } finally { wvEarly = false; }
+};
 const posMark = p => `<span class="wvp-p" style="color:var(--pos-${esc(String(p || 'other').toLowerCase())},var(--tx2))">${esc(p || '')}</span>`;
 const readDrops = () => ensureWaiverDrops(redrawAll), leagueOf = lid => ss.overviewByLeague[lid]?.league;
 const wireOf = (lid, pid) => waiverWireFor(leagueOf(lid), pid), wireAt = waiverWireAt;
@@ -34134,7 +34243,7 @@ return `<article class="gd-card gdl" id="gd-${esc(c.lid)}"><button type="button"
 gameDayCardHtml = function (c, gathered, notes, win, stale) {
 const lid = String(c.lid); gd.args.set(lid, arguments);
 if (!gd.open.has(lid)) return lineHtml(c, stale);
-return deskBoard.apply(this, arguments).replace(/<\/article>$/, `<button type="button" class="gdl-end" data-gdl-shut="${esc(lid)}">Close ▴</button></article>`);
+return deskBoard.apply(this, arguments).replace(/<\/article>$/, `<button type="button" class="gdl-end${c.odds?.partial ? ' gdl-pt' : ''}" data-gdl-shut="${esc(lid)}">Close ▴</button></article>`);
 };
 window.phoneBoard = entries => {
 const id = k => k.replace(/^race-/, ''), top = entries.filter(([k]) => k === id(k) && !isAside(k)), away = entries.filter(e => !top.includes(e));
@@ -34410,11 +34519,11 @@ if (view && !wait && ss.loaded) { real.add(view); clearTimeout(saveDue); saveDue
 return out;
 };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keepLast(); });
-const HOME_ICON = { roster: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5M14.500 14.200c3.500-.6 7 1.500 7 4.800"/>', standings: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5"/>', drafts: '<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>' };
+const HOME_ICON = { roster: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5M14.500 14.200c3.500-.6 7 1.500 7 4.800"/>', standings: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5"/>', drafts: '<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>', tradecalc: '<path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4"/>', overview: '<path d="M4 5h16v14H4zM4 10h16M4 14.500h16M14 10v9"/>', trends: '<path d="M4 5v14h16M7 15l4-5 4 3 5-7"/>' };
 const MAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>';
 const HOME_LAST = 'ss_phone_last:home', inSeason = w => nflState?.seasonType === 'regular' && !over(w), ofWeek = t => t.replace(/ CT$/, '');
-let homeDue = 0, homeSaid = {}, homeSavedAt = 0;
-const homeSoon = () => { homeDue ||= setTimeout(() => { homeDue = 0; if (onHome()) homeDraw(); else if (!detail && here() === RP) renderContent(); }, 80); };
+let homeDue = 0, homeSaid = {}, homeSavedAt = 0, pastSoon = 0;
+const homeSoon = () => { homeDue ||= setTimeout(() => { homeDue = 0; if (onHome()) homeDraw(); else if (!detail && [RP, TC, AL, TR, TL].includes(here())) renderContent(); }, 80); };
 const homeAsked = new Set(), homeAsk = (key, read) => { if (homeAsked.has(key)) return; homeAsked.add(key); Promise.resolve().then(read).catch(() => {}).then(() => { homeAsked.delete(key); homeSoon(); }); };
 const homeLeagues = () => {
 const all = ss.leagues.map(l => ss.overviewByLeague[l.league_id]); if (!ss.loaded || all.some(ov => !ov)) return null;
@@ -34464,7 +34573,11 @@ if (!ktcReady()) return n;
 if (!tradesIn(L)) return null;
 if (L.read.some(x => readFailed(ss.tradedPicksByLeague[x.lid]))) return n;
 const sum = L.read.reduce((s, x) => s + (rosterValue(x.mine.players || [], leagueKtcFmt(x.ov.league), teamPicks(x.mine.roster_id, x.lid))?.total || 0), 0);
-return sum ? `${n} · ${sum.toLocaleString()} KTC` : n;
+const room = !canJudge() ? [] : L.read.filter(x => x.ov.league.roster_positions?.length && !['pre_draft', 'drafting'].includes(x.ov.league.status)).map(x => ({ name: esc(x.name), open: rosterSpace(x.ov.league, x.mine).main.open }));
+const out = room.filter(x => x.open < 0), free = room.filter(x => x.open > 0);
+return [out.length === 1 ? `<em>${out[0].name} ${-out[0].open} over ${free.length ? '' : 'the '}limit</em>` : out.length && `<em>${out.length} teams over the limit</em>`,
+free.length === 1 ? `${free[0].name} ${free[0].open} open spot${free[0].open === 1 ? '' : 's'}` : free.length && `${free.length} teams with an open spot`,
+!out.length && !free.length && n, !(out.length && free.length) && sum && `${sum.toLocaleString()} KTC`].filter(Boolean).join(' · ');
 },
 'league/standings': () => {
 const L = homeLeagues(); if (!L || !nflState) return null; if (L.missed) return missedTxt(L.missed);
@@ -34478,13 +34591,28 @@ const all = L.read.map(myPicks); if (all.some(l => l.unread)) return 'Couldn’t
 const n = all.reduce((s, l) => s + l.picks.length, 0), one = all.reduce((s, l) => s + l.picks.filter(p => p.round === 1).length, 0);
 return n ? `${n} picks · ${one} first${one === 1 ? '' : 's'}` : 'No picks in your leagues';
 },
+[TR]: () => {
+const L = homeLeagues(); if (!L) return null; if (L.missed) return missedTxt(L.missed); if (!past) return pastMissed ? 'Couldn’t load KTC’s past values' : null; if (!allReady() || !linesIn(L, rangeNow())) return null;
+const T = trendsNow(L, rangeNow()); return T.rows.length ? `${green(change(T.own) >= .05 ? 1 : 0, bare(moved(T.own)))} ${rangeNow() === 'season' ? 'this season' : 'in a year'} · the other teams ${bare(moved(T.rest))}` : 'No past values for these leagues';
+},
+[AL]: () => {
+const L = homeLeagues(); if (!L) return null; if (L.missed) return missedTxt(L.missed); if (!ktcReady()) return 'KTC’s values didn’t load';
+if (!canJudge()) homeAsk('players', ensurePlayers); return allReady() ? allSays(allNow(L)).join(' · ') || 'Value and record in every league' : null;
+},
+[TC]: () => {
+const lid = lastTrade(), L = homeLeagues(); if (!ss.loaded || (lid && !L)) return null; if (!lid) return 'No trade started';
+const at = esc(leagueName(ss.leagues.find(l => l.league_id === lid))), n = tradesIn(L) ? tradeNow(lid) : null; if (!n) return canJudge() ? null : (homeAsk('players', ensurePlayers), null);
+if (n.failed) return `Couldn’t read ${at} from Sleeper`;
+const v = n.m.verdict.now; return v ? `${v.who === 'you' ? `<em>Favors you ${signed(v.gap)}</em>` : v.who === 'fair' ? 'Fair' : `Favors them ${signed(v.gap)}`} · ${at}` : `Started in ${at}`;
+},
 };
-const HOME_NAMES = { 'all/gameday': 'Game Day', 'all/lineups': 'Lineups', 'all/waivers': 'Waivers', 'team/roster': 'Rosters', 'league/standings': 'Standings', [RP]: 'Rookie picks' }, TEAMS = ['team/roster', 'league/standings', RP];
+const HOME_NAMES = { 'all/gameday': 'Game Day', 'all/lineups': 'Lineups', 'all/waivers': 'Waivers', 'team/roster': 'Rosters', 'league/standings': 'Standings', [RP]: 'Rookie picks', [TC]: 'Trade calculator', [AL]: 'All leagues', [TR]: 'Value trends' }, TEAMS = [AL, 'team/roster', 'league/standings', TC, TR, RP];
 const homeOff = () => { if (ss.loaded && nflState) return !inSeason(projectionWeek()); try { return !!JSON.parse(localStorage.getItem(HOME_LAST))?.off; } catch (_) { return false; } };
 const homeLast = () => { let v = null; try { v = JSON.parse(localStorage.getItem(HOME_LAST)); } catch (_) {} const week = waiverHourMarks(Date.now()).findLast(r => r.d === 'Tue' && r.h === 3 && r.t <= Date.now())?.t; return v && v.who === document.getElementById('username').value.trim().toLowerCase() && v.at >= week && v.at <= Date.now() ? v : null; };
-function homeDraw() {
+let homeNow = {};
+function homeDraw(only) {
 const off = homeOff(), groups = off ? [['Your teams', TEAMS], ['Free agents', ['all/waivers']]] : [['This week', ['all/gameday', 'all/lineups', 'all/waivers']], ['Your teams', TEAMS]];
-const now = {}; for (const k of groups.flatMap(g => g[1])) { let s = null; try { s = ss.loaded ? HOME_LINES[k]() : null; } catch (e) { console.error(e); s = 'Something went wrong here. Open the page to see it.'; } if (s != null) homeSaid[k] = s; now[k] = s; }
+const now = {}; for (const k of groups.flatMap(g => g[1])) { let s = null; if (only && k !== only && k in homeNow) { now[k] = homeNow[k]; continue; } try { s = ss.loaded ? HOME_LINES[k]() : null; } catch (e) { console.error(e); s = 'Something went wrong here. Open the page to see it.'; } if (s != null) homeSaid[k] = s; now[k] = s; } homeNow = now;
 const old = Object.values(now).some(s => s == null) ? homeLast() : null, text = k => now[k] ?? homeSaid[k] ?? old?.lines[k] ?? '…', grey = k => now[k] == null && homeSaid[k] == null;
 const at = old && Object.keys(now).some(grey) ? `From ${new Date(old.at).toLocaleString('en-US', { timeZone: SLATE_TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' })}. Updating…` : '';
 const box = document.querySelector('#content .hm[data-off]');
@@ -34495,10 +34623,11 @@ setContentHtml(`<div class="hm" data-off="${off}"><button type="button" class="p
 for (const b of box.querySelectorAll('[data-hm]')) { const s = b.querySelector('small'), k = b.dataset.hm; if (s.innerHTML !== text(k)) s.innerHTML = text(k); s.classList.toggle('was', grey(k)); }
 const p = box.querySelector('.hm-at[role]'); if (p.textContent !== at) p.textContent = at;
 }
-if (ss.loaded && Object.values(now).every(s => s != null) && Date.now() - homeSavedAt > 2000) { homeSavedAt = Date.now(); try { localStorage.setItem(HOME_LAST, JSON.stringify({ who: document.getElementById('username').value.trim().toLowerCase(), at: Date.now(), off, lines: now })); } catch (_) {} }
+const first = ss.loaded && Object.entries(now).every(([k, s]) => s != null || k === TR), whole = first && now[TR] != null; if (first) { waiversEarly(); if (!past && !pastMissed) pastSoon ||= setTimeout(() => { pastSoon = 0; if (onHome()) pastRead(); }, 1500); }
+if (whole && Date.now() - homeSavedAt > 2000) { homeSavedAt = Date.now(); try { localStorage.setItem(HOME_LAST, JSON.stringify({ who: document.getElementById('username').value.trim().toLowerCase(), at: Date.now(), off, lines: now })); } catch (_) {} }
 }
 VIEW_RENDERERS['home/home'] = () => { queueMicrotask(() => { if (!onHome()) return; homeDraw(); if (fBack) { fBack = false; showFind(false); } }); return document.querySelector('#content .hm')?.outerHTML || ''; };
-document.getElementById('content').addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (b) { scope.userId = ss.myUserId; scope.season = CURRENT_SEASON; goTo(b.dataset.hm); } });
+document.getElementById('content').addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (b) { scope.userId = ss.myUserId; scope.season = CURRENT_SEASON; alOpen = null; if (b.dataset.hm === TC) scope.leagueId = lastTrade() || scope.leagueId; goTo(b.dataset.hm); } });
 setInterval(() => { if (onHome() && ss.loaded && document.visibilityState === 'visible') homeDraw(); }, 30000);
 const pickSlots = ov => {
 const n = ov.rosters.length, st = ov.league.settings || {}, P = Math.min(st.playoff_teams || 0, n), out = {}, pf = r => (r.settings?.ppts || 0) + (r.settings?.ppts_decimal || 0) / 100, win = ov.winnersBracket || [];
@@ -34559,6 +34688,199 @@ fBack = true; hideFind(); openDetail('player', b.dataset.phPid);
 document.addEventListener('keydown', e => { if (!finder.hidden && e.key === 'Escape') { e.stopPropagation(); closeFind(); } }, true);
 window.addEventListener('popstate', e => { if (Date.now() - fStep < 1000) { fStep = 0; return; } if (e.state?.find && onHome()) showFind(false); else if (!detail) { fBack = false; hideFind(); } else hideFind(); });
 setInterval(() => { if (!finder.hidden && fState() !== fSeen) drawFind(); }, 700);
+const TRADES = 'ss_phone_trades', whole = v => v == null ? '—' : Math.round(v).toLocaleString(), signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + whole(Math.abs(v));
+const posTag = p => `<i class="ph-pos" style="color:var(--pos-${String(p || 'other').toLowerCase()},var(--tx2))">${esc(p || '')}</i>`;
+let tKept = null, tAt = null, tThen = null, tStep = 0;
+const trades = () => { if (tKept?.who !== who()) { let v = null; try { v = JSON.parse(localStorage.getItem(TRADES)); } catch (_) {} tKept = v?.who === who() ? v : { who: who(), by: {} }; } return tKept; };
+const tradeOf = lid => trades().by[lid] || { rid: null, a: [], b: [], tiers: {} };
+const setTrade = (lid, change) => { const all = trades(); all.by[lid] = { ...tradeOf(lid), ...change, at: Date.now() }; try { localStorage.setItem(TRADES, JSON.stringify(all)); } catch (_) {} };
+const lastTrade = () => ss.leagues.map(l => l.league_id).filter(lid => tradeOf(lid).a.length + tradeOf(lid).b.length).sort((x, y) => tradeOf(y).at - tradeOf(x).at)[0] || null;
+const tradeNow = lid => {
+const ov = ss.overviewByLeague[lid], held = ss.tradedPicksByLeague[lid]; if (!ov || held === undefined || !Object.keys(playersMap).length) return null;
+if (readFailed(ov)) return { failed: true };
+const t = tradeOf(lid), mine = rosterOfUser(ov.rosters, ss.myUserId), theirs = ov.rosters.find(r => r.roster_id === t.rid && r !== mine), parts = teamNamePartsFor(lid), fmt = leagueKtcFmt(ov.league), top = ktcTopValue(fmt);
+const all = { a: mine ? tcRosterAssets(mine, lid, fmt, t.tiers) : [], b: theirs ? tcRosterAssets(theirs, lid, fmt, t.tiers) : [] }, a = all.a.filter(x => t.a.includes(x.key)), b = all.b.filter(x => t.b.includes(x.key));
+const judge = (gave, got) => tradeCalcModel({ got, gave }, { topNow: top, meta: tcDeskMeta, pinned: () => false, payReady: ktcVftReady(), topPay: ktcTopVft(fmt), pay: x => tcAssetVft(x, fmt) }, { mode: 'builder' });
+const them = theirs && parts[t.rid];
+return { lid, t, ov, mine, theirs, parts, all, a, b, judge, m: judge(a, b), team: them?.team || '', words: tcDeskWords(true, '', them?.handle || them?.team || ''), noPicks: readFailed(held) };
+};
+const pieceName = x => x.pos === 'Pick' ? x.label.replace(/ Round (\d+).*$/, (_, r) => ' ' + ordinal(+r)) : x.label;
+const pickFrom = (n, x) => { const o = +x.key.split('|')[2]; return o === (n.all.a.includes(x) ? n.mine : n.theirs).roster_id ? '' : n.parts[o]?.team || `Team ${o}`; };
+const pieceSays = (n, x) => { if (x.pos === 'Pick') return pickFrom(n, x) ? `from ${pickFrom(n, x)}` : n.all.a.includes(x) ? 'your own' : 'their own'; const p = playersMap[x.pid] || {}; return [p.team || 'no team', p.age && `age ${p.age}`, p.injury_status].filter(Boolean).join(' · '); };
+const evenOut = n => {
+const v = n.m.verdict.now; if (!v || v.who === 'fair') return [];
+const s = v.who === 'you' ? 'a' : 'b', read = x => s === 'a' ? n.judge([...n.a, x], n.b) : n.judge(n.a, [...n.b, x]);
+return n.all[s].filter(x => x.value && !n[s].includes(x)).map(x => ({ x, s, v: read(x).verdict.now })).filter(f => f.v?.who === 'fair').sort((f, g) => Math.abs(f.v.gap) - Math.abs(g.v.gap)).slice(0, 4);
+};
+const tFailed = what => { againDue ||= setTimeout(() => { againDue = 0; if (onPhonePage()) renderContent(); }, READ_FAIL_COOLOFF_MS + 1000); return `<p class="wvp-miss">Couldn’t read ${what} from Sleeper. Trying again in half a minute.</p>`; };
+VIEW_RENDERERS[TC] = () => {
+const lid = scope.leagueId, ov = ss.overviewByLeague[lid], held = ss.tradedPicksByLeague[lid]; scope.season = CURRENT_SEASON;
+if (!ktcReady()) return '<p class="wvp-miss">KTC’s values didn’t load. Close the app and open it again.</p>';
+if (!ov || readFailExpired(ov)) homeAsk('rosters' + lid, () => loadLeagueOverviewBase(lid));
+if (held === undefined || readFailExpired(held)) homeAsk('picks' + lid, () => ensureTradedPicks(lid));
+if (!Object.keys(playersMap).length) homeAsk('players', ensurePlayers);
+const n = tradeNow(lid); if (!n) return loadingHtml('Loading this league…'); if (n.failed) return tFailed('this league');
+const v = n.m.verdict.now, any = n.a.length + n.b.length, { gave, got } = n.m.sides, pay = n.m.pay, more = evenOut(n);
+const piece = (x, s) => {
+const pick = x.pos === 'Pick', from = pick && pickFrom(n, x), body = `<b>${esc(pieceName(x))}</b><small>${posTag(x.pos)} <span class="num">${whole(x.value)}</span>${pick ? ` · ${x.tier}&nbsp;▾` : ''}</small>${from ? `<small>from ${esc(from)}</small>` : ''}`;
+return `<div class="ptr-it">${pick ? `<label>${body}<select data-ptr-tier="${esc(x.key)}" aria-label="Early, middle or late in the round">${['Early', 'Mid', 'Late'].map(o => `<option${o === x.tier ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` : `<button type="button" data-pid="${esc(x.pid)}">${body}</button>`}<button type="button" class="x" data-ptr-side="${s}" data-ptr-key="${esc(x.key)}" aria-label="Take ${esc(pieceName(x))} out">✕</button></div>`;
+};
+const side = (s, title, color, list) => `<section><h3 style="color:var(--${color})">${title}</h3>${list.map(x => piece(x, s)).join('') || '<p class="ptr-none">Nothing yet</p>'}<button type="button" class="ptr-add" data-ptr-open="${s}">+ Add</button></section>`;
+const says = !v ? `<p style="margin:0">Add what you ${n.a.length ? 'get' : 'send'} to see who wins.</p>`
+: `<b style="color:${n.words.color(v.who)}"><span>${esc(n.words.word(v.who))}</span><span class="num">${signed(v.gap)}</span></b><p>${v.who === 'fair' ? 'Within KTC’s 5%.' : `To even it out, ${v.who === 'you' ? 'send' : 'ask for'} about <strong>${whole(v.toEven)}</strong> more.`}</p>${pay?.state === 'ok' ? `<p>At what people pay: ${esc(n.words.word(pay.who))} <span class="num">${signed(pay.gap)}</span></p>` : ''}`;
+const none = [...n.a, ...n.b].filter(x => x.value == null).length;
+return `<div class="ptr"><div class="ptr-with">With<button type="button" data-ptr-open="team"><span>${esc(n.team) || 'Choose a team'}</span><i>▾</i></button></div>`
++ `<div class="hm-box"><div class="ptr-cols">${side('a', 'You send', 'dn', n.a)}${side('b', 'You get', 'up', n.b)}</div>`
++ (gave.showAdj || got.showAdj ? `<div class="ptr-sum num"><span>${gave.showAdj ? signed(gave.adj.now) : ''}</span><span>Value adjustment</span><span>${got.showAdj ? signed(got.adj.now) : ''}</span></div>` : '')
++ (any ? `<div class="ptr-sum t num"><span>${n.a.length ? whole(gave.total.now) : '—'}</span><span>Total</span><span>${n.b.length ? whole(got.total.now) : '—'}</span></div><div class="ptr-v">${says}${none ? `<p>${none} piece${none === 1 ? ' has' : 's have'} no KTC value and ${none === 1 ? 'isn’t' : 'aren’t'} in the total.</p>` : ''}</div>` : '') + '</div>'
++ (n.noPicks ? tFailed('this league’s picks') : '')
++ (more.length ? `<h2>Of ${v.who === 'you' ? 'yours' : 'theirs'}, ${more.length === 1 ? 'this one makes' : 'any one of these makes'} it fair</h2><div class="hm-box">${more.map(f => `<button type="button" class="ptr-row" data-ptr-side="${f.s}" data-ptr-key="${esc(f.x.key)}">${posTag(f.x.pos)}<span><b>${esc(pieceName(f.x))}</b><small>${esc(pieceSays(n, f.x))}</small></span><span class="num">${whole(f.x.value)}</span><i>+</i></button>`).join('')}</div>` : '')
++ (any ? '<button type="button" class="ptr-clear" data-ptr-clear>Clear this trade</button>' : '') + '</div>';
+};
+const tBox = document.createElement('div'); tBox.hidden = true;
+tBox.innerHTML = `<div class="wvp-shade" data-ptr-done></div><div class="ptr-sheet" role="dialog" aria-modal="true"><h2><span></span><button type="button" data-ptr-done aria-label="Close">✕</button></h2><form>${MAG}<input type="text" placeholder="Find a name" aria-label="Find a name" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"></form><div class="ptr-in"></div><div class="ptr-ft"><span></span><button type="button" data-ptr-done>Done</button></div></div>`;
+document.body.append(tBox);
+const tFind = tBox.querySelector('input'), tList = tBox.querySelector('.ptr-in');
+const drawList = () => {
+const n = tradeNow(scope.leagueId); if (!n || n.failed) return;
+const teams = tAt === 'team', v = n.m.verdict.now, q = plain(tFind.value), count = n.t[tAt]?.length;
+tBox.querySelector('h2 span').textContent = teams ? 'Trade with' : tAt === 'a' ? 'You send' : `You get from ${n.team}`;
+tBox.querySelector('form').hidden = tBox.querySelector('.ptr-ft').hidden = teams;
+tBox.querySelector('.ptr-ft span').innerHTML = v ? `<b style="color:${n.words.color(v.who)}">${esc(n.words.word(v.who))}</b> <span class="num">${signed(v.gap)}</span>` : count ? `${count} picked` : 'Nothing picked yet';
+if (teams) { tList.innerHTML = `<div class="hm-box">${n.ov.rosters.filter(r => r !== n.mine).map(r => ({ r, p: n.parts[r.roster_id] || {} })).sort((x, y) => String(x.p.team).localeCompare(String(y.p.team))).map(({ r, p }) => `<button type="button" class="ptr-row tm${r.roster_id === n.t.rid ? ' on' : ''}" data-ptr-team="${r.roster_id}"><span><b>${esc(p.team)}</b>${p.handle && p.handle !== p.team ? `<small>${esc(p.handle)}</small>` : ''}</span><i>${r.roster_id === n.t.rid ? '✓' : ''}</i></button>`).join('')}</div>`; return; }
+const hits = n.all[tAt].filter(x => { const words = plain(`${pieceName(x)} ${x.pos}`); return q.every(w => words.some(y => y.startsWith(w))); });
+tList.innerHTML = (hits.length ? `<div class="hm-box">${hits.map(x => { const on = n[tAt].includes(x); return `<button type="button" class="ptr-row${on ? ' on' : ''}" aria-pressed="${on}" data-ptr-side="${tAt}" data-ptr-key="${esc(x.key)}"${x.value == null && !on ? ' disabled' : ''}><i class="ptr-ck">${on ? '✓' : ''}</i>${posTag(x.pos)}<span><b>${esc(pieceName(x))}</b><small>${esc(pieceSays(n, x))}${x.value == null ? ' · no KTC value' : ''}</small></span><span class="num${x.value == null ? ' no' : ''}">${whole(x.value)}</span></button>`; }).join('')}</div>` : `<p>Nobody here by that name.</p>`) + (n.noPicks ? tFailed('this league’s picks') : '');
+};
+const showList = s => { tAt = s; tFind.value = ''; tBox.hidden = false; document.documentElement.classList.add('wvp-held'); drawList(); tList.scrollTop = 0; };
+const hideList = () => { if (tBox.hidden) return; tBox.hidden = true; tAt = tThen = null; tFind.blur(); document.documentElement.classList.remove('wvp-held'); if (!detail && here() === TC) renderContent(); };
+const closeList = () => { const mine = history.state?.ptr; hideList(); if (mine) { tStep = Date.now(); history.back(); } };
+window.addEventListener('popstate', e => { if (Date.now() - tStep < 1000) { tStep = 0; return; } if (e.state?.ptr && !detail && here() === TC) showList(e.state.ptr); else hideList(); });
+tBox.querySelector('form').addEventListener('submit', e => { e.preventDefault(); tFind.blur(); });
+tFind.addEventListener('input', () => { drawList(); tList.scrollTop = 0; });
+tList.addEventListener('touchmove', () => tFind.blur(), { passive: true });
+const tradeTap = e => {
+const b = e.target.closest('[data-ptr-open],[data-ptr-side],[data-ptr-team],[data-ptr-clear],[data-ptr-done]'); if (!b) return; e.stopPropagation();
+const d = b.dataset, lid = scope.leagueId, t = tradeOf(lid);
+if ('ptrDone' in d) { closeList(); return; }
+if (d.ptrOpen) { const first = d.ptrOpen === 'b' && !tradeNow(lid)?.theirs; tThen = first ? 'b' : null; history.pushState({ ptr: first ? 'team' : d.ptrOpen }, '', location.href); showList(first ? 'team' : d.ptrOpen); return; }
+if (d.ptrTeam) { const rid = +d.ptrTeam; if (rid !== t.rid) setTrade(lid, { rid, b: [] }); if (tThen) { const s = tThen; tThen = null; history.replaceState({ ptr: s }, '', location.href); showList(s); } else closeList(); return; }
+if ('ptrClear' in d) setTrade(lid, { a: [], b: [], tiers: {} });
+else { const s = d.ptrSide, key = d.ptrKey, off = t[s].includes(key), tiers = { ...t.tiers }; if (off) delete tiers[key]; setTrade(lid, { [s]: off ? t[s].filter(k => k !== key) : [...t[s], key], tiers }); }
+if (tBox.hidden) renderContent(); else drawList();
+};
+tBox.addEventListener('click', tradeTap); document.getElementById('content').addEventListener('click', tradeTap);
+document.getElementById('content').addEventListener('change', e => { const key = e.target.dataset?.ptrTier; if (!key) return; const lid = scope.leagueId; setTrade(lid, { tiers: { ...tradeOf(lid).tiers, [key]: e.target.value } }); renderContent(); });
+const share1 = v => v == null ? '—' : Math.abs(v) <= momFlatGate(30) ? 'flat' : `<span style="color:var(--${v > 0 ? 'up' : 'dn'})">${v > 0 ? '▲' : '▼'}${Math.abs(v).toFixed(1)}%</span>`;
+const recordOf = r => `${r.w}–${r.l}${r.t ? `–${r.t}` : ''}`, green = (v, text) => v > 0 ? `<em>${text}</em>` : text;
+let anyone = false, anKey = [], anGot = null; const playersIn = () => anyone ||= Object.keys(playersMap).length > 0;
+const allNow = L => {
+const picks = L.read.every(x => !readFailed(ss.tradedPicksByLeague[x.lid])), week = Math.max(1, Math.min(18, displayWeekNow()));
+const key = [week, playersMap, ...L.read.flatMap(x => [x.ov, ss.tradedPicksByLeague[x.lid]])]; if (anGot && key.length === anKey.length && key.every((k, i) => k === anKey[i])) return anGot;
+const rows = L.read.map(x => {
+const fmt = leagueKtcFmt(x.ov.league), n = x.ov.league.total_rosters, rid = x.mine.roster_id, held = r => picks ? teamPicks(r, x.lid) : [], worth = p => ktcValue(p, fmt, playerPos(p));
+const T = leagueShareTable(x.ov.rosters.map(r => ({ rid: r.roster_id, players: r.players || [], picks: held(r.roster_id) })), { valueOf: p => worth(p)?.value ?? null, ageOf: p => playersMap[p]?.age ?? null, posOf: playerPos, pickValueOf: p => ktcPick(p.year, p.round, fmt, p.tier || 'Mid') }, { totalRosters: n, includePicks: picks });
+let wv = 0, wm = 0; for (const p of x.mine.players || []) { const k = worth(p); if (k && k.mom30 != null) { wv += k.value; wm += k.value * k.mom30; } }
+return { ...x, n, bd: rosterValueBreakdown(x.mine.players || [], fmt, held(rid)) || { total: 0, byPos: {}, picksVal: 0 }, rank: T.ok ? T.byRid[rid].rank : null, wv, wm, st: ovStandingModel(x.ov.rosters, x.ov.league.settings, rid, { totalRosters: n, form: null }),
+out: !!gameDayOutOfTop3({ rosters: x.ov.rosters, league: x.ov.league, winners: x.ov.winnersBracket, myRid: rid, week }) };
+}).sort((a, b) => b.bd.total - a.bd.total);
+const sum = f => rows.reduce((s, x) => s + f(x), 0), wv = sum(x => x.wv), rec = k => sum(x => x.st.record?.[k] || 0);
+anKey = key; return anGot = { rows, picks, total: sum(x => x.bd.total), move: wv ? sum(x => x.wm) / wv : null, record: { w: rec('w'), l: rec('l'), t: rec('t') }, alive: rows.filter(x => !x.out).length };
+};
+const allReady = () => { const L = homeLeagues(); if (!L) homeAsk('leagues', ensurePortfolio); if (!playersIn()) homeAsk('players', ensurePlayers); return L && nflState && tradesIn(L) && playersIn() ? L : null; };
+const allSays = A => { const played = A.record.w + A.record.l + A.record.t; return [A.move != null && green(A.move > momFlatGate(30) ? 1 : 0, Math.abs(A.move) <= momFlatGate(30) ? 'flat in 30 days' : `${A.move > 0 ? '▲' : '▼'}${Math.abs(A.move).toFixed(1)}% in 30 days`), played && recordOf(A.record)].filter(Boolean); };
+let alOpen = null, alStep = 0;
+VIEW_RENDERERS[AL] = () => {
+if (!ktcReady()) return '<p class="wvp-miss">KTC’s values didn’t load. Close the app and open it again.</p>';
+const L = allReady(); if (!L) return loadingHtml('Loading your leagues…');
+const A = allNow(L), kk = v => `${(v / 1000).toFixed(1)}k`, at = r => r ? ordinal(r.rank) : '', live = inSeason(projectionWeek()), shut = L.read.filter(x => readFailed(ss.tradedPicksByLeague[x.lid]));
+const more = x => {
+const parts = [['QB', x.bd.byPos.QB], ['RB', x.bd.byPos.RB], ['WR', x.bd.byPos.WR], ['TE', x.bd.byPos.TE], ...(A.picks ? [['Picks', x.bd.picksVal]] : [])].map(([p, v]) => [p, v || 0, p === 'Picks' ? 'tx3' : `pos-${p.toLowerCase()}`]), R = x.st.ranks || {}, stat = (n, v, r) => `<span>${n}<b class="num">${v == null ? '—' : whole(v)}</b>${at(r)}</span>`;
+return `<div class="al-more"><div class="al-bar">${parts.map(([, v, c]) => `<i style="flex:${v} 0 0;background:var(--${c})"></i>`).join('')}</div><div class="al-kv" style="grid-template-columns:repeat(${parts.length},1fr)">${parts.map(([p, v, c]) => `<span><i style="color:var(--${p === 'Picks' ? 'tx2' : c})">${p}</i><b class="num">${kk(v)}</b></span>`).join('')}</div>`
++ `<div class="al-kv w">${stat('PF', x.st.pf, R.pf)}${stat('PA', x.st.pa, R.pa)}${stat('Max PF', x.st.maxPf, R.maxPf)}</div><div class="al-go"><button type="button" data-al-go="team/roster">Roster</button><button type="button" data-al-go="league/standings">Standings</button></div></div>`;
+};
+return `<div class="hm al">${missLine(unread())}<div class="al-top"><b class="num">${whole(A.total)} KTC</b><p>${[A.move != null && (Math.abs(A.move) <= momFlatGate(30) ? 'flat in 30 days' : `${share1(A.move)} in 30 days`), A.record.w + A.record.l + A.record.t && recordOf(A.record), live && `still alive in ${A.alive} of ${A.rows.length}`].filter(Boolean).join(' · ')}</p></div>`
++ `<div class="hm-box"><div class="al-r hd"><span>League</span><span>KTC</span><span>Value rank</span><span>Place</span><span>Record</span></div>${A.rows.map(x => { const on = alOpen === x.lid; return `<button type="button" class="al-r${on ? ' on' : ''}" data-al="${x.lid}" aria-expanded="${on}"><b>${esc(x.name)}</b><span class="num gold">${Math.round(x.bd.total / 1000)}k</span><span class="num">${x.rank ? ordinal(x.rank) : '—'}</span><span class="num">${x.st.place ? ordinal(x.st.place) : '—'}</span><span class="num">${x.st.record ? recordOf(x.st.record) : '—'}</span></button>${on ? more(x) : ''}`; }).join('')}</div>`
++ (shut.length ? tFailed(`the picks in ${esc(shut.map(x => x.name).join(', '))}`).replace('</p>', ' Until then no team’s picks are counted.</p>') : '')
++ `<p class="hm-at">Value rank is where your roster${A.picks ? ' and picks stand' : ' stands'} in that league. Place is from the regular season. Tap a league for more.</p></div>`;
+};
+document.getElementById('content').addEventListener('click', e => {
+const b = e.target.closest('[data-al],[data-al-go]'); if (!b) return; e.stopPropagation();
+if (b.dataset.alGo) { scope.leagueId = alOpen; scope.userId = ss.myUserId; scope.season = CURRENT_SEASON; goTo(b.dataset.alGo); return; }
+const lid = b.dataset.al, was = alOpen;
+if (was === lid) { alOpen = null; if (history.state?.al) { alStep = Date.now(); history.back(); } }
+else { alOpen = lid; history[was && history.state?.al ? 'replaceState' : 'pushState']({ al: lid }, '', location.href); }
+renderContent(); if (alOpen) document.querySelector('.al-more').scrollIntoView({ block: 'nearest' });
+});
+window.addEventListener('popstate', e => { if (Date.now() - alStep < 1000) { alStep = 0; return; } const lid = e.state?.al || null; if (lid === alOpen) return; if (!detail && here() === AL) { alOpen = lid; renderContent(); } });
+const RANGES = { season: 'This season', '1y': 'One year' }, RANGE_KEPT = 'ss_phone_range';
+let past = null, pastAsked = false, pastMissed = false, vtRange = (() => { try { return localStorage.getItem(RANGE_KEPT); } catch (_) { return null; } })();
+if (!RANGES[vtRange]) vtRange = 'season';
+const trendSoon = () => { if (onHome()) homeDraw(TR); else if (!detail && [TR, TL].includes(here())) renderContent(); };
+const pastRead = () => { if (past || pastAsked || pastMissed) return; pastAsked = true; const s = document.createElement('script');
+const done = ok => { pastAsked = false; pastMissed = !ok; if (!ok) setTimeout(() => { pastMissed = false; pastRead(); }, READ_FAIL_COOLOFF_MS); trendSoon(); };
+s.onerror = () => { s.remove(); done(false); }; s.onload = () => {
+const V = window.PHONE_VALUES, full = ([at, ...d]) => { let v = 0; return [V.from + at, ...d.map(x => v += x)]; }, all = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, Array.isArray(x) ? full(x) : all(x)]));
+if (V) past = { start: V.start, step: V.step, built: V.built, s: all(V.s), p: all(V.p), te: all(V.te) }; done(!!V); };
+s.src = `phone_values.js?v=${window.PHONE_META?.built || ''}`; document.head.append(s); };
+const rangesNow = () => Date.now() - Date.parse(`${CURRENT_SEASON}-09-01`) > 14 * 864e5 ? ['season', '1y'] : ['1y'], rangeNow = () => rangesNow().includes(vtRange) ? vtRange : '1y';
+const trendOf = (x, range) => {
+const fmt = leagueKtcFmt(x.ov.league), shut = readFailed(ss.tradedPicksByLeague[x.lid]); if (ktcAtOneQb(fmt) || fmt.sfKey !== 'sf' || fmt.tep > 2) return { ...x, none: true };
+const web = window.KTC_SERIES; let t; window.KTC_SERIES = past; try { t = computeLeagueTrends(x.lid, range, !shut, 'current'); } finally { window.KTC_SERIES = web; }
+const mine = t?.teams.find(r => r.rosterId === x.mine.roster_id)?.total, others = t?.teams.filter(r => r.rosterId !== x.mine.roster_id) || []; if (!(mine?.length > 1) || !mine[0] || !others.length) return { ...x, none: true };
+return { ...x, grid: t.grid, teams: t.teams, own: mine, rest: t.grid.map((_, i) => others.reduce((s, r) => s + r.total[i], 0) / others.length), shut };
+};
+const lined = new Map(), linesKey = (x, range) => `${x.lid}|${range}|${playersIn()}`, linesDone = (x, range) => { const d = lined.get(linesKey(x, range)); return !!d && d[0] === x.ov && d[1] === ss.tradedPicksByLeague[x.lid]; }; let linesDue = 0;
+const linesIn = (L, range) => { const left = L.read.filter(x => !linesDone(x, range)); if (!left.length) return true;
+linesDue ||= setTimeout(() => { linesDue = 0; const x = left[0]; trendOf(x, range); lined.set(linesKey(x, range), [x.ov, ss.tradedPicksByLeague[x.lid]]); if (linesIn(L, range)) trendSoon(); }, 0); return false; };
+const change = v => v[0] ? (v.at(-1) / v[0] - 1) * 100 : null, moved = v => { const c = change(v); return c == null ? '—' : Math.abs(c) < .05 ? '0.0%' : `<span style="color:var(--${c > 0 ? 'up' : 'dn'})">${c > 0 ? '▲' : '▼'}${Math.abs(c).toFixed(1)}%</span>`; }, bare = html => html.replace(/<[^>]*>/g, '');
+const trendsNow = (L, range) => { const all = L.read.map(x => trendOf(x, range)), rows = all.filter(x => !x.none).sort((a, b) => b.own.at(-1) - a.own.at(-1)), add = k => rows[0].grid.map((_, i) => rows.reduce((s, x) => s + x[k][i], 0)); return { rows, none: all.filter(x => x.none), own: rows.length ? add('own') : null, rest: rows.length ? add('rest') : null }; };
+const dayOf = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), wideOf = () => Math.min(window.innerWidth, 620) - 42;
+const smallLines = sets => { const N = sets.map(s => s.map(v => v.map(n => n / (v[0] || 1) - 1))), lo = Math.min(...N.flat(2)), hi = Math.max(...N.flat(2)), w = 84, h = 34, pts = v => v.map((n, i) => `${(2 + i / (v.length - 1) * (w - 4)).toFixed(1)},${(hi === lo ? h / 2 : h - 3 - (n - lo) / (hi - lo) * (h - 6)).toFixed(1)}`).join(' ');
+return N.map(([own, rest]) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${rest ? `<polyline points="${pts(rest)}" stroke="var(--tx3)" stroke-width="1.3" stroke-dasharray="3 3"/>` : ''}<polyline points="${pts(own)}" stroke="var(--${own.at(-1) >= 0 ? 'up' : 'dn'})" stroke-width="2"/></svg>`); };
+const bigChart = (grid, own, rest, h, band = null) => {
+const W = wideOf(), all = [...own, ...rest, ...(band ? [...band.lo, ...band.hi] : [])], lo0 = Math.min(...all), hi0 = Math.max(...all), step = [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1e6].find(s => (hi0 - lo0) / s <= 3.2) || 2e6, lo = Math.floor(lo0 / step) * step, hi = Math.max(Math.ceil(hi0 / step) * step, lo + step);
+const label = v => v >= 1e6 ? `${(v / 1e6).toFixed(2).replace(/0$/, '')}M` : `${v / 1000}k`, left = hi >= 1e6 ? 46 : 40, x = i => left + i / (grid.length - 1) * (W - left - 6), y = v => 9 + (hi - v) / (hi - lo) * (h - 31), pts = v => v.map((n, i) => `${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(' ');
+const ticks = []; for (let v = lo; v <= hi + 1; v += step) ticks.push(v);
+const mon = ms => 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[new Date(ms).getUTCMonth()], marks = grid.map((g, i) => [i, mon(g)]).filter(([i, m], n, a) => !i || a[n - 1][1] !== m).filter(([i]) => x(i) < W - 30), shown = []; for (const m of marks.reverse()) if (!shown.length || x(shown[0][0]) - x(m[0]) > 44) shown.unshift(m);
+return `<svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="KTC value by week, yours and the other teams’ average">${ticks.map(v => `<line x1="${left}" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--hair)"/><text x="${left - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${label(v)}</text>`).join('')}${shown.map(([i, m]) => `<text x="${x(i).toFixed(1)}" y="${h - 4}">${m}</text>`).join('')}`
++ (band ? `<polygon points="${pts(band.hi)} ${band.lo.map((n, i) => `${x(i).toFixed(1)},${y(n).toFixed(1)}`).reverse().join(' ')}" fill="var(--tx3)" opacity=".16"/>` : '') + `<polyline points="${pts(rest)}" stroke="var(--tx2)" stroke-width="1.6" stroke-dasharray="4 4"/><polyline points="${pts(own)}" stroke="var(--acc)" stroke-width="2.5"/><circle cx="${x(grid.length - 1).toFixed(1)}" cy="${y(own.at(-1)).toFixed(1)}" r="3.5" fill="var(--acc)"/></svg>`;
+};
+const rangeBar = () => rangesNow().length > 1 ? `<div class="vt-seg" role="group" aria-label="How far back">${rangesNow().map(r => `<button type="button" data-vt-range="${r}" aria-pressed="${r === rangeNow()}"${r === rangeNow() ? ' class="on"' : ''}>${RANGES[r]}</button>`).join('')}</div>` : '';
+const vtWait = () => { pastRead(); return past ? '' : pastMissed ? '<p class="wvp-miss">Couldn’t load KTC’s past values. Trying again in half a minute.</p>' : loadingHtml('Loading past values…'); };
+const vtTop = (own, rest, grid) => `<div class="al-top"><b>${moved(own)} since ${dayOf(grid[0])}</b><p>The other teams ${moved(rest)} · you had ${whole(own.at(-1))} KTC on ${dayOf(grid.at(-1))}</p></div>`;
+const vtFoot = (t, picks = true) => `<p class="hm-at">Today’s rosters${picks ? ' and picks' : ''} at each week’s KTC value. A player you picked up or traded for counts as if he was always yours.</p>`;
+VIEW_RENDERERS[TR] = () => {
+const L = allReady(), wait = vtWait(); if (wait) return wait; if (!L) return loadingHtml('Loading your leagues…');
+const range = rangeNow(); if (!linesIn(L, range)) return loadingHtml('Working out the lines…');
+const T = trendsNow(L, range), lines = T.rows.length ? smallLines(T.rows.map(x => [x.own, x.rest])) : []; if (!T.rows.length) return `<div class="hm vt">${missLine(unread())}<p class="wvp-miss">No league here has past values on the phone.</p></div>`;
+const shut = T.rows.filter(x => x.shut).map(x => x.name);
+return `<div class="hm vt">${missLine(unread())}${rangeBar()}${vtTop(T.own, T.rest, T.rows[0].grid)}`
++ `<div class="hm-box vt-big">${bigChart(T.rows[0].grid, T.own, T.rest, 160)}<p><b>You</b>, all ${T.rows.length} teams added up. Dashed: the average of the other teams in each league, added up the same way.</p></div>`
++ `<div class="hm-box vt-list">${T.rows.map((x, i) => `<button type="button" class="vt-r" data-vt="${x.lid}"><span><b>${esc(x.name)}</b><small>Others ${moved(x.rest)}</small></span>${lines[i]}<span class="num">${whole(x.own.at(-1))}<small>${moved(x.own)}</small></span></button>`).join('')}</div>`
++ (shut.length ? tFailed(`the picks in ${esc(shut.join(', '))}`).replace('</p>', ' Until then only the players count there.</p>') : '') + (T.none.length ? `<p class="hm-at">${esc(T.none.map(x => x.name).join(', '))}: no past values on the phone.</p>` : '') + vtFoot(T.rows[0]) + '</div>';
+};
+VIEW_RENDERERS[TL] = () => {
+const lid = scope.leagueId, ov = ss.overviewByLeague[lid], held = ss.tradedPicksByLeague[lid]; scope.season = CURRENT_SEASON;
+if (!ov || readFailExpired(ov)) homeAsk('rosters' + lid, () => loadLeagueOverviewBase(lid));
+if (held === undefined || readFailExpired(held)) homeAsk('picks' + lid, () => ensureTradedPicks(lid));
+if (!Object.keys(playersMap).length) homeAsk('players', ensurePlayers);
+const wait = vtWait(); if (ov && readFailed(ov)) return tFailed('this league'); if (wait) return wait;
+if (!ov || held === undefined || !Object.keys(playersMap).length) return loadingHtml('Loading this league…');
+const mine = rosterOfUser(ov.rosters, ss.myUserId), t = mine ? trendOf({ lid, ov, mine }, rangeNow()) : { none: true }, all = '<button type="button" class="ptr-clear" data-vt-all>All your teams</button>';
+if (t.none) return `<div class="hm vt"><p class="wvp-miss">No past values on the phone for this league.</p>${all}</div>`;
+const P = teamNamePartsFor(lid), R = [...t.teams].sort((a, b) => b.total.at(-1) - a.total.at(-1)), lines = smallLines(R.map(r => [r.total])), low = t.grid.map((_, i) => Math.min(...t.teams.map(r => r.total[i]))), high = t.grid.map((_, i) => Math.max(...t.teams.map(r => r.total[i])));
+return `<div class="hm vt">${rangeBar()}${vtTop(t.own, t.rest, t.grid)}`
++ `<div class="hm-box vt-big">${bigChart(t.grid, t.own, t.rest, 210, { lo: low, hi: high })}<p><b>You</b>, between the league’s highest and lowest team. Dashed: the average of the other ${t.teams.length - 1} teams.</p></div>`
++ `<div class="hm-box vt-list">${R.map((r, i) => `<div class="vt-r${r.rosterId === mine.roster_id ? ' me' : ''}"><span><b><i>${i + 1}</i><span>${esc(P[r.rosterId]?.team || `Team ${r.rosterId}`)}</span></b></span>${lines[i]}<span class="num">${whole(r.total.at(-1))}<small>${moved(r.total)}</small></span></div>`).join('')}</div>`
++ (t.shut ? tFailed('this league’s picks').replace('</p>', ' Until then only the players count.</p>') : '') + vtFoot(t, !t.shut) + all + '</div>';
+};
+document.getElementById('content').addEventListener('click', e => {
+const b = e.target.closest('[data-vt],[data-vt-range],[data-vt-all]'); if (!b) return; e.stopPropagation();
+if (b.dataset.vtRange) { vtRange = b.dataset.vtRange; try { localStorage.setItem(RANGE_KEPT, vtRange); } catch (_) {} renderContent(); return; }
+if ('vtAll' in b.dataset) { goTo(TR); return; }
+scope.leagueId = b.dataset.vt; scope.userId = ss.myUserId; goTo(TL);
+});
+let vtWide = window.innerWidth; window.addEventListener('resize', () => { if (window.innerWidth === vtWide) return; vtWide = window.innerWidth; if (!detail && [TR, TL].includes(here())) renderContent(); });
 const TAG = { role_onset: 'new role', riding: 'usage and price up', fading: 'usage and price down', usage_up: 'usage up', usage_down: 'usage down', outproducing_peers: 'scoring above his price',
 underproducing_peers: 'scoring below his price', over_expected: 'scoring above his usage', under_expected: 'scoring below his usage', above_price: 'usage above his price', below_price: 'usage below his price' };
 const tagSays = (pid, chip) => { const k = chip.dataset.prodchip, r = window.PRODTAGS?.players?.[pid]; return /_week$/.test(k) && r?.event ? `${k.slice(0, 3)} week ${r.event.week}` : TAG[k] || chip.textContent; };
@@ -34583,6 +34905,8 @@ return redo(plainFail(stDesk()), 'stp', root => {
 root.querySelector('.stg-cap .seg')?.remove(); const table = root.querySelector('table.stg'); if (!table) return;
 const note = root.querySelector('.border-dashed'); if (note) note.textContent = note.textContent.replace(/ — the Projected mode.*$/, '.');
 for (const th of table.tHead.rows[0].cells) if (th.textContent === 'Division') th.className = 'stp-div';
+const cap = root.querySelector('.stg-cap .m'), reg = /(\d+)-week/.exec(cap.textContent)?.[1];
+const over = displayWeekNow() > Number(reg), say = cap.textContent.split(' · ').filter(s => ![CURRENT_SEASON, 'live', `through week ${reg}`].includes(s) && !/-week regular season/.test(s) && !(over && /^through week/.test(s))).join(' · '); cap.textContent = say.charAt(0).toUpperCase() + say.slice(1);
 for (const tr of table.tBodies[0].rows) {
 const cell = c => tr.querySelector(c)?.textContent.trim(), more = [['.stg-c-max', 'Max PF'], ['.stg-c-pa', 'Against'], ['.stg-c-faab', 'FAAB'], ['.stg-div', '']].map(([c, l]) => cell(c) && `${l} <b>${esc(cell(c))}</b>`.trim()).filter(Boolean);
 tr.querySelectorAll('.stg-h [data-userid]').forEach(n => n.replaceWith(n.textContent));
@@ -34612,8 +34936,8 @@ const next = () => { const j = token === warmToken && jobs.shift(); if (j) Promi
 next(); next(); next();
 };
 managerLink = (id, label) => label;
-const deskChipRow = renderContextChip, PAGE = { home: 'Home', gameday: 'Game Day', lineups: 'Lineups', waivers: 'Waivers', drafts: 'Rookie picks' };
-const pageWeek = () => { if (here() === RP) return String(+CURRENT_SEASON + 1); if (!nflState) return ''; const w = scope.view === 'gameday' || scope.view === 'home' ? slateShownWeek() : scope.view === 'lineups' ? projectionWeek() : wvWeek().projWeek; return inSeason(w) ? `Week ${w}` : ''; };
+const deskChipRow = renderContextChip, PAGE = { home: 'Home', gameday: 'Game Day', lineups: 'Lineups', waivers: 'Waivers', drafts: 'Rookie picks', overview: 'All leagues', trends: 'Value trends' };
+const pageWeek = () => { if (here() === RP) return String(+CURRENT_SEASON + 1); if (!nflState || [AL, TR].includes(here())) return ''; const w = scope.view === 'gameday' || scope.view === 'home' ? slateShownWeek() : scope.view === 'lineups' ? projectionWeek() : wvWeek().projWeek; return inSeason(w) ? `Week ${w}` : ''; };
 let weekDue = 0;
 renderContextChip = function () {
 const out = deskChipRow.apply(this, arguments); if (!ss.loaded && !ss.loading) chipRow.textContent = '';
@@ -34623,7 +34947,8 @@ else if (['all', 'home'].includes(scope.level) && PAGE[scope.view]) {
 chipRow.classList.remove('hidden'); chipRow.innerHTML = `<h1 class="ph-t">${PAGE[scope.view]}<small>${pageWeek()}</small></h1>`;
 weekDue ||= setInterval(() => { const at = chipRow.querySelector('.ph-t small'), w = pageWeek(); if (at && w) at.textContent = w; if (!at || nflState) { clearInterval(weekDue); weekDue = 0; } }, 400);
 }
-else if (['team/roster', 'league/standings'].includes(here()) && ss.leagues.length > 1) {
+else if (['team/roster', 'league/standings', TC, TL].includes(here()) && ss.leagues.length > 1) {
+if ([TC, TL].includes(here())) chipRow.querySelector('[data-chip="season"]')?.remove();
 const ar = (by, mark, name) => `<button type="button" class="ph-ar" data-ph-step="${by}" aria-label="${name} league">${mark}</button>`;
 chipRow.insertAdjacentHTML('afterbegin', ar(-1, '‹', 'Previous')); chipRow.insertAdjacentHTML('beforeend', ar(1, '›', 'Next'));
 }
