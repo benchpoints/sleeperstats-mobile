@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
-<script>window.PHONE_META = {"built": "2027-01-01T01:57", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2027-01-01", "playersBytes": 14765434};
+<script>window.PHONE_META = {"built": "2027-01-01T02:24", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2027-01-01", "playersBytes": 14765434};
 window.WAIVERS = {"decode": {"schemes": {"A": ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"], "B": ["Mon", "Sun", "Sat", "Fri", "Thu", "Wed", "Tue"]}, "oddMask": 10922, "evenMask": 5461, "inSeasonSkip": ["Mon", "Tue"]}};</script>
 <script>
   // His own link, .../#u=NAME (2026-12-30): the name goes into this phone's storage, so it is never typed and never in the
@@ -19,7 +19,7 @@ window.WAIVERS = {"decode": {"schemes": {"A": ["Sun", "Sat", "Fri", "Thu", "Wed"
     if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
   })();
 </script>
-<script id="phone-names" src="player_names.js?v=20270101015710" async onerror="window.phoneNamesFailed = true"></script>
+<script id="phone-names" src="player_names.js?v=20270101022411" async onerror="window.phoneNamesFailed = true"></script>
 <script>
   // Ask Sleeper while the page is still loading (2026-12-30). The app is one 2.4 MB file and asks for nothing until it has run,
   // then asks in a chain: who you are, your leagues, each league. On a Game Day open this asks the same questions, word for
@@ -27,7 +27,7 @@ window.WAIVERS = {"decode": {"schemes": {"A": ["Sun", "Sat", "Fri", "Thu", "Wed"
   // that failed, went stale or was never asked for goes to Sleeper as usual. No extra calls: an address asked here isn't asked again.
   (() => {
     let who = ''; try { who = localStorage.getItem('ss_phone_user') || ''; } catch (_) {}
-    if (!who || (location.hash && location.hash !== '#all/gameday')) return;
+    if (!who || (location.hash && !/^#(all\/gameday|home(\/home)?)$/.test(location.hash))) return;
     const API = 'https://api.sleeper.app', real = window.fetch.bind(window), early = new Map(), asked = new Set(), t0 = Date.now();
     const ask = (url, live) => {
       if (asked.has(url)) throw new Error('the app is ahead');                // it already asked for itself: stop here
@@ -349,6 +349,61 @@ window.WAIVERS = {"decode": {"schemes": {"A": ["Sun", "Sat", "Fri", "Thu", "Wed"
   #content .lup-about > summary::after,#content .lup-keeps > summary::after{content:'+';font-size:16px;color:var(--tx3)}
   #content .lup-about[open] > summary::after,#content .lup-keeps[open] > summary::after{content:'–'}
   #content .lup-about p{margin:0 12px 12px;font-size:12.5px;line-height:18px;color:var(--tx2)}
+
+  /* ---- Home (2027-01-01): every page in a list, each with one live line. ---- */
+  #content:has(.hm){padding:10px 0 calc(84px + env(safe-area-inset-bottom))!important}
+  .hm h2{margin:18px 4px 6px;font-size:13px;line-height:17px;font-weight:600;color:var(--tx2)}
+  .hm h2:first-child{margin-top:0}
+  .hm-box{overflow:hidden;background:var(--s1);border:1px solid var(--hair);border-radius:12px}
+  .hm-r{display:grid;grid-template-columns:30px minmax(0,1fr) 12px;align-items:center;column-gap:12px;width:100%;min-height:62px;padding:9px 12px;text-align:left;color:var(--tx1)}
+  .hm-r + .hm-r{border-top:1px solid var(--hair)}
+  .hm-r:active{background:var(--s2)}
+  .hm-r svg{width:22px;height:22px;justify-self:center;fill:none;stroke:var(--tx2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .hm-r b{display:block;font-size:16px;line-height:21px;font-weight:600}
+  .hm-r small{display:block;min-height:18px;font-size:13px;line-height:18px;color:var(--tx2)}
+  .hm-r small em{font-style:normal;color:var(--up)}
+  .hm-r small.was,.hm-r small.was em{color:var(--tx3)}
+  .hm-r i{font-style:normal;font-size:18px;color:var(--tx3)}
+  .hm-at{min-height:18px;margin:8px 4px 0;font-size:12.5px;line-height:18px;color:var(--tx2)}
+
+  /* ---- Rosters and Standings (2027-01-01): the desktop's rows at the full width of the phone. ---- */
+  #content:has(.rop),#content:has(.stp){padding:12px 0 calc(84px + env(safe-area-inset-bottom))!important}
+  .rop :is([class*="text-[9px]"],[class*="text-[10px]"],[class*="text-[11px]"]),.rop-top span{font-size:12px!important}
+  .rop [data-roster-card]{padding:8px}
+  .rop-top{display:block!important;margin:0 4px 14px!important}
+  .rop-top > span{display:block!important;padding:0!important;background:none!important;border:0!important;line-height:20px}
+  .rop-top > span > span{margin-right:5px}
+  .rop-top > span:first-child{display:flex!important;align-items:center;gap:8px;margin-bottom:4px}
+  .rop-top > span:first-child img{width:28px;height:28px;border-radius:8px}
+  .rop-top > span:first-child .font-semibold{font-size:17px!important}
+  .rop-m{margin-top:2px;font-size:12.5px;line-height:17px;color:var(--tx2)}
+  .rop-m span[title="NFL depth chart standing"] > :first-child{display:none}
+  .rop-m b{font-weight:600;color:var(--tx1)}
+  .rop > p:last-child,.stp > p:last-child{margin:10px 4px 0;font-size:12.5px!important;line-height:18px;color:var(--tx2)}
+  .stp .stg-cap{display:block;margin:0 4px 10px}
+  .stp .stg-cap .t{display:block;font-size:17px}
+  .stp .stg-cap .m{font-size:12.5px;line-height:18px;color:var(--tx2)}
+  .stp :is(.stg,.stg thead,.stg tbody){display:block}
+  .stp .stg tr{display:grid;grid-template-columns:28px minmax(0,1fr) 44px 52px 58px;align-items:start;padding:10px 6px 9px 2px;border-bottom:1px solid var(--hair)}
+  .stp .stg tbody tr{cursor:pointer}
+  .stp .stg tbody tr:last-child{border-bottom:0}
+  .stp .stg tbody tr.stg-you{background:var(--acc-soft)}
+  .stp .stg tbody tr.stg-cut{border-bottom:2px solid var(--hair-strong)}
+  .stp .stg thead tr{padding-top:0;padding-bottom:0}
+  .stp .stg :is(td,th){height:auto!important;max-width:none!important;padding:0 4px!important;border:0!important;background:none!important}
+  .stp .stg thead th{display:flex;align-items:center;min-height:44px;font-size:11.5px;letter-spacing:.02em}
+  .stp .stg thead th.r{justify-content:flex-end}
+  .stp .stg :is(.stp-div,.stg-c-form,.stg-c-pa,.stg-c-max,.stg-c-eff,.stg-c-faab){display:none}
+  .stp .stg td.stp-more{grid-column:2/-1;margin-top:3px;padding-left:46px!important;font-size:12.5px;line-height:17px;color:var(--tx2);white-space:normal}
+  .stp .stg-fin{font-size:12.5px;line-height:21px;display:block}
+  .stp .stg-rank{font-size:16px;line-height:20px;width:auto}
+  .stp .stg-team{max-width:none;align-items:flex-start;gap:8px}
+  .stp .stg-av{width:34px;height:34px;border-radius:9px}
+  .stp .stg-n{font-size:15px;line-height:19px;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+  .stp .stg-h{font-size:12px;line-height:16px;color:var(--tx2);white-space:normal;overflow:visible;overflow-wrap:anywhere}
+  .stp-more b{font-weight:600;color:var(--tx1);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stp span.stg-you{font-size:11px}
+  .stp td.r [class*="text-["]{font-size:11.5px!important}
 
   /* ---- Waiver Targets (2026-12-30). One row of filters, then name · value · points · projection, each name whole.
      Section 7 below picks the columns and moves the notes; every word and number is the desktop's. ---- */
@@ -4932,7 +4987,7 @@ document.documentElement.classList.toggle('dark', _t === 'dark');
     let who = '';
     try { who = localStorage.getItem('ss_phone_user') || ''; } catch (_) {}
     document.getElementById('username').value = who;
-    if (!location.hash) history.replaceState(null, '', '#all/gameday');
+    if (!location.hash) history.replaceState(null, '', '#home/home');
   })();
 </script>
 <main id="content" class="max-w-[1800px] mx-auto px-4 py-6"></main>
@@ -4986,9 +5041,9 @@ document.documentElement.classList.toggle('dark', _t === 'dark');
   </footer>
 
 
-<script src="ktc_data.js?v=20270101015710"></script>
+<script src="ktc_data.js?v=20270101022411"></script>
 
-<script src="analyst_data.js?v=20270101015710"></script>
+<script src="analyst_data.js?v=20270101022411"></script>
 
 <script>const BASE = 'https://api.sleeper.app/v1';
 const CURRENT_SEASON = '2026';
@@ -7316,7 +7371,7 @@ if (cb && !waiting.includes(cb)) waiting.push(cb);
 if (ensure.state === 'loading') return;
 ensure.state = 'loading';
 const s = document.createElement('script');
-s.src = src + '?v=' + '20270101015710';
+s.src = src + '?v=' + '20270101022411';
 const settle = () => {
 ensure.state = 'ready';
 if (meta) { try { registerSource(src, meta()); } catch (e) { console.warn('source meta failed', src, e); } }
@@ -33363,6 +33418,7 @@ const boot = document.getElementById('username').value.trim();
 if (boot) loadUser(boot);
 }</script>
 <nav id="phone-tabs" aria-label="Pages">
+  <button data-phone="home/home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
   <button data-phone="all/gameday"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M3 12h3M18 12h3"/></svg>Game Day</button>
   <button data-phone="all/lineups"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10M18 5v13M15 15l3 3 3-3"/></svg>Lineups</button>
   <button data-phone="all/waivers"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 4 .9M18 14v6M15 17h6"/></svg>Waivers</button>
@@ -33371,12 +33427,11 @@ if (boot) loadUser(boot);
 <script>
   (() => {
     const tabs = document.getElementById('phone-tabs');
-    const paint = () => tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.phone === (scope.view === 'waivers' ? 'all' : scope.level) + '/' + scope.view));
-    tabs.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      const [level, view] = b.dataset.phone.split('/');
-      go(level, view); paint(); window.scrollTo(0, 0);
-    });
+    // Four buttons for good: a page that isn't one of the other three lives on Home, and lights its button.
+    const OFF_HOME = ['team/roster', 'league/standings'], here = () => `${scope.level}/${scope.view}`;
+    const paint = () => { const at = here() === 'team/waivers' ? 'all/waivers' : OFF_HOME.includes(here()) ? 'home/home' : here(); tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.phone === at)); };
+    const goTo = page => { go(...page.split('/')); paint(); window.scrollTo(0, 0); };
+    tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTo(b.dataset.phone); });
     const subnav = renderSubnav;
     // Remember whoever loaded, however they got here: a typed name, or a link that carried one (that load starts before this script runs).
     const remember = () => { if (ss.loaded && ss.leagues.length && ss.user?.username) { try { localStorage.setItem('ss_phone_user', ss.user.username); } catch (_) {} } };
@@ -33384,7 +33439,8 @@ if (boot) loadUser(boot);
 
     // ---- Opening fast (2026-12-29). The first player waits only for what Game Day draws.
     const onGameDay = () => !detail && scope.level === 'all' && scope.view === 'gameday';   // true while the user is still loading, too
-    const onPhonePage = () => !detail && (scope.level + '/' + scope.view === 'team/waivers' || !!tabs.querySelector(`[data-phone="${scope.level}/${scope.view}"]`));   // one league's waiver list opens from the page by league
+    const onHome = () => !detail && here() === 'home/home';
+    const onPhonePage = () => !detail && (here() === 'team/waivers' || OFF_HOME.includes(here()) || !!tabs.querySelector(`[data-phone="${scope.level}/${scope.view}"]`));   // one league's waiver list opens from the page by league
 
     // 1. This week's matchups, not the season: the desktop does that itself since 2026-12-30 (slateWeekBundle), and starts its
     //    first reads together. The phone asks for the same reads in its own order (2, and warmCaches below): the big ones wait for the cards.
@@ -33429,7 +33485,7 @@ if (boot) loadUser(boot);
     const content = renderContent;
     renderContent = function () {
       // Nobody loaded: the desktop says to type a name "above", and the phone has no box there.
-      if (!ss.loaded) { if (ss.loading) setContentHtml(loadingHtml('Loading your leagues…')); else if (!document.getElementById('phone-first')) firstForm(); return; }
+      if (!ss.loaded) { if (ss.loading) { if (onHome()) homeDraw(); else setContentHtml(loadingHtml('Loading your leagues…')); } else if (!document.getElementById('phone-first')) firstForm(); return; }
       if ((namesOnly() && !onGameDay()) || (feedOnly() && !onPhonePage())) playersMap = {};   // names alone are Game Day's, and no other page draws from the projections (see 3)
       if (onPhonePage() && !Object.keys(playersMap).length) { if (feed) useFeed(); else if (names && onGameDay()) playersMap = names; }
       if (onPhonePage()) { if (!ss.portfolio && !ss.loading && kept?.leagues === ss.leagues) ss.portfolio = kept.value; }
@@ -33484,7 +33540,7 @@ if (boot) loadUser(boot);
     };
     // The projections both pages open with. Out of season there are none to read, so the page waits for the list.
     const feedRead = () => Promise.race([wait(20000), ensureNflState().then(() => nflState?.seasonType === 'regular' ? ensureWeeklyProjections(CURRENT_SEASON, projectionWeek()) : null).catch(() => null)]);
-    const redraw = () => { if (gameDayOnPage()) gameDayGuardSoon(); else if (onPhonePage() && ss.loaded) renderContent(); };
+    const redraw = () => { if (gameDayOnPage()) gameDayGuardSoon(); else if (onHome()) homeSoon(); else if (onPhonePage() && ss.loaded) renderContent(); };
     const useSaved = async maxAge => {
       const s = listIn() ? null : await savedList(maxAge);
       if (!s || listIn()) return listIn();
@@ -33714,6 +33770,8 @@ if (boot) loadUser(boot);
       headOf(root, all.length, 'slot move', 0, Math.min(...all.map(r => r.lock)));
       return boxes.length;
     };
+    // A starter the desktop looked at and would keep, and who isn't on the injury report, asks nothing of him: folded at the end.
+    const settled = x => x.how === 'keep' && x.d.kind !== 'risk' && !injuryTag(playersMap[x.b] || {});
     const drawLines = root => {
       const cards = [...root.querySelectorAll('.lu-card')], boxes = []; luCards = new Map();
       if (!cards.length || !luGather) return 0;
@@ -33725,8 +33783,6 @@ if (boot) loadUser(boot);
       }
       // Leagues in the desktop's order. In a league: the changes, then what to check, each in the desktop's row order.
       const rank = { change: 0, call: 1, none: 2, keep: 3 }, n = xs => xs.filter(x => x.how === 'change').length;
-      // A starter the desktop looked at and would keep, and who isn't on the injury report, asks nothing of him: folded at the end.
-      const settled = x => x.how === 'keep' && x.d.kind !== 'risk' && !injuryTag(playersMap[x.b] || {});
       for (const b of boxes) {
         b.xs.sort((x, y) => rank[x.how] - rank[y.how]); const s = b.gap?.querySelector('small'); if (s) s.textContent = 'left on the bench';
         if (b.gap?.classList.contains('z')) b.gap = null;                     // "best projected lineup": nothing to gain, so nothing to say
@@ -34380,6 +34436,125 @@ if (boot) loadUser(boot);
     };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keepLast(); });
 
+    // 10. Home (his pick, 2027-01-01, mockups/PHONE-HOME-DECISIONS.html): the pages in a list, each with one live line. Each line is counted
+    //     by its own page's code, so the two can't disagree. Nothing waits for anything else: a line not read yet shows the last one, grey,
+    //     and the time it is from stands under the list until every line is new. Only the words of a line are ever replaced, never its button.
+    const HOME_ICON = { roster: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5M14.500 14.200c3.500-.6 7 1.500 7 4.800"/>', standings: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5"/>' };
+    const HOME_LAST = 'ss_phone_last:home', inSeason = () => ['regular', 'post'].includes(nflState?.seasonType), ofWeek = t => t.replace(/ CT$/, '');
+    let homeDue = 0, homeSaid = {}, homeSavedAt = 0;
+    const homeSoon = () => { homeDue ||= setTimeout(() => { homeDue = 0; if (onHome()) homeDraw(); }, 80); };
+    const homeAsked = new Set(), homeAsk = (key, read) => { if (homeAsked.has(key)) return; homeAsked.add(key); Promise.resolve().then(read).catch(() => {}).then(() => { homeAsked.delete(key); homeSoon(); }); };
+    // Every league's rosters, or null while one is still being read. A league that couldn't be read is counted, never guessed at.
+    const homeLeagues = () => {
+      const all = ss.leagues.map(l => ss.overviewByLeague[l.league_id]); if (!ss.loaded || all.some(ov => !ov)) return null;
+      const read = ss.leagues.map((l, i) => ({ lid: l.league_id, name: leagueName(l), ov: all[i], mine: rosterOfUser(all[i].rosters, ss.myUserId) })).filter(x => x.mine && x.ov.league && !readFailed(x.ov));
+      return { read, missed: all.filter(readFailed).length };
+    };
+    const missedTxt = n => `Couldn’t read ${n} league${n === 1 ? '' : 's'} from Sleeper`;
+    const HOME_LINES = {
+      'all/gameday': () => {
+        if (!nflState) return homeAsk('nfl', ensureNflState), null;
+        if (!inSeason()) return 'No games until the season starts';
+        const wk = slateShownWeek(), by = weekScoreboardByKey(wk, homeSoon);
+        if (!window.SCHEDULES) return ensureSchedules(homeSoon), null;
+        if (!by && !(`${CURRENT_SEASON}|${wk}` in ss.scoreboardByWeek)) return null;
+        const games = (window.SCHEDULES.games || []).filter(g => g.wk === wk).map(g => { const sb = by?.[`${g.away}@${g.home}`] || null; return { st: slateGameState(sb, g), kick: gameKickoff(g, sb) }; });
+        const live = games.filter(g => g.st === 'live').length, next = Math.min(...games.filter(g => g.st === 'pre' && g.kick != null).map(g => g.kick));
+        return live ? `<em>${live} game${live === 1 ? '' : 's'} live now</em>` : isFinite(next) ? `Next kickoff ${esc(ofWeek(lineupsLockLabel(next)))}` : games.length ? `Every week ${wk} game is over` : 'Kickoff times didn’t load';
+      },
+      'all/lineups': () => {
+        if (!nflState) return null;
+        if (!inSeason()) return 'Back in week 1';
+        if (!canJudge()) return homeAsk('players', ensurePlayers), null;
+        if (!ss.portfolio) return homeAsk('leagues', ensurePortfolio), null;
+        const wk = projectionWeek(), g = lineupsGatherInput(wk, homeSoon, { rosterOf: liveLineupRosterOf(wk, homeSoon) });
+        if (g.projFailed) return `Couldn’t read week ${wk}’s projections`;
+        if (!g.projReady || g.pending.length) return null;
+        const xs = g.leagues.filter(l => l.result && !isOut(l.lid, wk)).flatMap(l => l.result.decisions.filter(d => !d.locked).flatMap(d => luLines(l, d))).filter(x => !settled(x));
+        const n = xs.filter(x => x.how === 'change').length, rest = xs.length - n, next = Math.min(...xs.map(x => x.lock)), missed = g.leagues.filter(l => l.failed).length;
+        return [n ? `<em>${n} change${n === 1 ? '' : 's'} to make</em>` : rest ? `${rest} to check` : 'Nothing to change', isFinite(next) && `next lock ${esc(ofWeek(lineupsLockLabel(next)))}`, missed && `${missed} not read`].filter(Boolean).join(' · ');
+      },
+      'all/waivers': () => {
+        const L = homeLeagues(); if (!nflState || !L) return null;
+        const ws = L.read.map(x => ({ name: x.name, w: waiverWireFor(x.ov.league) })).filter(x => x.w), open = ws.filter(x => x.w.open), runs = ws.filter(x => x.w.run).map(x => x.w.run);
+        if (open.length === 1) return `<em>${esc(open[0].name)} open</em> until ${wireAt(open[0].w.until)}`;
+        if (open.length) return `<em>${open.length} leagues open now</em> · first closes ${wireAt(Math.min(...open.map(x => x.w.until)))}`;
+        return runs.length ? `Next claims run ${wireAt(Math.min(...runs))}` : L.missed ? missedTxt(L.missed) : 'Best pickups in each league';
+      },
+      'team/roster': () => {
+        const L = homeLeagues(); if (!L) return null;
+        const n = `${ss.leagues.length} team${ss.leagues.length === 1 ? '' : 's'}`; if (L.missed) return missedTxt(L.missed);
+        if (!ktcReady()) return n;
+        const unread = L.read.filter(x => ss.tradedPicksByLeague[x.lid] === undefined);
+        if (unread.length) return homeAsk('picks', () => Promise.all(unread.map(x => ensureTradedPicks(x.lid)))), null;
+        if (L.read.some(x => readFailed(ss.tradedPicksByLeague[x.lid]))) return n;                       // a total without his picks would read as a loss
+        const sum = L.read.reduce((s, x) => s + (rosterValue(x.mine.players || [], leagueKtcFmt(x.ov.league), teamPicks(x.mine.roster_id, x.lid))?.total || 0), 0);
+        return sum ? `${n} · ${sum.toLocaleString()} KTC` : n;
+      },
+      'league/standings': () => {
+        const L = homeLeagues(); if (!L || !nflState) return null; if (L.missed) return missedTxt(L.missed);
+        if (!inSeason()) return `${L.read.length} leagues`;
+        const week = Math.max(1, Math.min(18, displayWeekNow())), alive = L.read.filter(x => !gameDayOutOfTop3({ rosters: x.ov.rosters, league: x.ov.league, winners: x.ov.winnersBracket, myRid: x.mine.roster_id, week })).length;
+        return `Still alive in ${alive} of ${L.read.length} leagues`;
+      },
+    };
+    const homeLast = () => { let v = null; try { v = JSON.parse(localStorage.getItem(HOME_LAST)); } catch (_) {} const week = waiverHourMarks(Date.now()).findLast(r => r.d === 'Tue' && r.h === 3 && r.t <= Date.now())?.t; return v && v.who === document.getElementById('username').value.trim().toLowerCase() && v.at >= week && v.at <= Date.now() ? v : null; };
+    function homeDraw() {
+      const now = {}; for (const k in HOME_LINES) { let s = null; try { s = ss.loaded ? HOME_LINES[k]() : null; } catch (e) { console.error(e); s = 'Something went wrong here. Open the page to see it.'; } if (s != null) homeSaid[k] = s; now[k] = s; }
+      const old = Object.values(now).some(s => s == null) ? homeLast() : null, text = k => now[k] ?? homeSaid[k] ?? old?.lines[k] ?? '…', grey = k => now[k] == null && homeSaid[k] == null;
+      const at = old && Object.keys(now).some(grey) ? `From ${new Date(old.at).toLocaleString('en-US', { timeZone: SLATE_TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' })}. Updating…` : '';
+      const box = document.querySelector('#content .hm');
+      if (!box) {
+        const row = (k, name) => `<button type="button" class="hm-r" data-hm="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${HOME_ICON[k.split('/')[1]] || tabs.querySelector(`[data-phone="${k}"] svg`).innerHTML}</svg><span><b>${name}</b><small${grey(k) ? ' class="was"' : ''}>${text(k)}</small></span><i>›</i></button>`;
+        setContentHtml(`<div class="hm"><h2>This week</h2><div class="hm-box">${row('all/gameday', 'Game Day')}${row('all/lineups', 'Lineups')}${row('all/waivers', 'Waivers')}</div><h2>Your teams</h2><div class="hm-box">${row('team/roster', 'Rosters')}${row('league/standings', 'Standings')}</div><p class="hm-at" role="status">${at}</p></div>`);
+      } else {
+        for (const b of box.querySelectorAll('[data-hm]')) { const s = b.querySelector('small'), k = b.dataset.hm; if (s.innerHTML !== text(k)) s.innerHTML = text(k); s.classList.toggle('was', grey(k)); }
+        const p = box.querySelector('.hm-at'); if (p.textContent !== at) p.textContent = at;
+      }
+      if (ss.loaded && Object.values(now).every(s => s != null) && Date.now() - homeSavedAt > 2000) { homeSavedAt = Date.now(); try { localStorage.setItem(HOME_LAST, JSON.stringify({ who: document.getElementById('username').value.trim().toLowerCase(), at: Date.now(), lines: now })); } catch (_) {} }
+    }
+    VIEW_RENDERERS['home/home'] = () => { queueMicrotask(() => { if (onHome()) homeDraw(); }); return document.querySelector('#content .hm')?.outerHTML || ''; };
+    document.getElementById('content').addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (b) goTo(b.dataset.hm); });
+    setInterval(() => { if (onHome() && ss.loaded && document.visibilityState === 'visible') homeDraw(); }, 30000);      // a kickoff or a claim time passes while he looks at it
+
+    // 11. Rosters and Standings, opened from Home (2027-01-01). The desktop makes both pages; here each row gets the width of the phone, what
+    //     a mouse would have to rest on is said in words or left out, and the columns a phone has no room for go on a line under the team.
+    const RO = 'team/roster', ST = 'league/standings', roDesk = VIEW_RENDERERS[RO], stDesk = VIEW_RENDERERS[ST];
+    const redo = (html, cls, fix) => { const t = document.createElement('template'); t.innerHTML = `<div class="${cls}">${html}</div>`; fix(t.content.firstChild); return t.innerHTML; };
+    VIEW_RENDERERS[RO] = () => redo(roDesk(), 'rop', root => {
+      if (!root.querySelector('[data-roster-card]')) return;                  // still loading, or the desktop's own words for why there is nothing
+      root.querySelector('[data-roster-card]').parentElement.previousElementSibling?.classList.add('rop-top');
+      for (const row of root.querySelectorAll('.rrow[data-pid]')) {
+        const meta = row.querySelector('.truncate.min-w-0')?.parentElement, link = [...row.querySelectorAll('span[title]')].filter(n => n.textContent === '🔗'), backs = link.map(n => / backs up (.*), also on/.exec(n.title)?.[1]).find(Boolean);
+        link.forEach(n => n.remove()); if (!meta) continue;
+        const [who, proj] = meta.children, tag = meta.querySelector('.sig-tag'), word = tag && (tag.querySelector('.lbl')?.firstChild?.textContent || tag.textContent);
+        const pts = proj && !proj.matches('.pl-prod') ? proj.textContent.replace(/^[ ·]+/, '') : '';
+        meta.className = 'rop-m'; meta.innerHTML = `<div>${who.innerHTML}</div>` + (pts || word || backs ? `<div>${[pts && `<b>${esc(pts)}</b>`, word && esc(word.trim()), backs && `backs up ${esc(backs)}`].filter(Boolean).join(' · ')}</div>` : '');
+      }
+      for (const s of root.querySelectorAll('.rop-top span')) if (s.textContent === 'starters') s.textContent = 'NFL starters';
+      root.lastElementChild.textContent = 'QB1, RB2 and so on are his place on his NFL team’s depth chart. ▲ and ▼ are his KTC value over the last 30 days. Tap a player for his page.';
+    });
+    VIEW_RENDERERS[ST] = () => {
+      selection.standingsMode = 'past';                                       // the other tab simulates from files that aren't on the phone
+      return redo(stDesk(), 'stp', root => {
+        root.querySelector('.stg-cap .seg')?.remove(); const table = root.querySelector('table.stg'); if (!table) return;
+        const note = root.querySelector('.border-dashed'); if (note) note.textContent = note.textContent.replace(/ — the Projected mode.*$/, '.');
+        for (const th of table.tHead.rows[0].cells) if (th.textContent === 'Division') th.className = 'stp-div';
+        for (const tr of table.tBodies[0].rows) {
+          const cell = c => tr.querySelector(c)?.textContent.trim(), more = [['.stg-c-max', 'Max PF'], ['.stg-c-pa', 'Against'], ['.stg-c-faab', 'FAAB'], ['.stg-div', '']].map(([c, l]) => cell(c) && `${l} <b>${esc(cell(c))}</b>`.trim()).filter(Boolean);
+          tr.querySelectorAll('.stg-h [data-userid]').forEach(n => n.replaceWith(n.textContent));     // a manager's profile isn't on the phone
+          tr.querySelector('.stg-div')?.parentElement.classList.add('stp-div');
+          tr.insertAdjacentHTML('beforeend', `<td class="stp-more">${more.join(' · ')}</td>`);
+        }
+        const foot = root.lastElementChild, mid = / vs median ([\d.]+)/.exec(foot.textContent)?.[1];
+        foot.textContent = `${mid ? `▲ and ▼ are points for against the league’s middle team (${Number(mid).toLocaleString()}). ` : ''}Max PF is what the best lineup every week would have scored. The thick line is the playoff cut. Tap a team for its roster.`;
+      });
+    };
+    document.getElementById('content').addEventListener('click', e => {        // the whole row opens the team, not only its name
+      const tr = e.target.closest('.stp .stg tbody tr'); if (!tr || e.target.closest('[data-team-roster]')) return;
+      tr.querySelector('[data-team-roster]')?.click();
+    });
+
     // The desktop warms every view after a load, a crawl of the whole network included. A phone needs three pages.
     warmCaches = function () {
       const token = ++warmToken, ids = ss.leagues.map(l => l.league_id);
@@ -34400,14 +34575,14 @@ if (boot) loadUser(boot);
     managerLink = (id, label) => label;
     // The header says where he is: the page and its week, or the way back from a page that opened on top. One league's waiver list
     // keeps the desktop's two menus, the league's and the manager's.
-    const deskChipRow = renderContextChip, PAGE = { gameday: 'Game Day', lineups: 'Lineups', waivers: 'Waivers' };
-    const pageWeek = () => { if (!nflState) return ''; const w = scope.view === 'gameday' ? slateShownWeek() : scope.view === 'lineups' ? projectionWeek() : wvWeek().projWeek; return w ? `Week ${w}` : ''; };
+    const deskChipRow = renderContextChip, PAGE = { home: 'Home', gameday: 'Game Day', lineups: 'Lineups', waivers: 'Waivers' };
+    const pageWeek = () => { if (!nflState) return ''; const w = scope.view === 'gameday' || scope.view === 'home' ? slateShownWeek() : scope.view === 'lineups' ? projectionWeek() : wvWeek().projWeek; return w ? `Week ${w}` : ''; };
     let weekDue = 0;
     renderContextChip = function () {
-      const out = deskChipRow.apply(this, arguments); if (!ss.loaded) return out;
+      const out = deskChipRow.apply(this, arguments); if (!ss.loaded && !(ss.loading && onHome())) return out;
       if (detail) chipRow.innerHTML = `<button type="button" class="ph-back" data-ph-back><i>‹</i>${esc(scope.level === 'all' ? PAGE[scope.view] || 'Back' : leagueName(ss.leagues.find(l => l.league_id === scope.leagueId)) || 'Back')}</button>`;
-      else if (scope.level === 'all' && PAGE[scope.view]) {
-        chipRow.innerHTML = `<h1 class="ph-t">${PAGE[scope.view]}<small>${pageWeek()}</small></h1>`;
+      else if (['all', 'home'].includes(scope.level) && PAGE[scope.view]) {
+        chipRow.classList.remove('hidden'); chipRow.innerHTML = `<h1 class="ph-t">${PAGE[scope.view]}<small>${pageWeek()}</small></h1>`;
         weekDue ||= setInterval(() => { const at = chipRow.querySelector('.ph-t small'), w = pageWeek(); if (at && w) at.textContent = w; if (!at || w) { clearInterval(weekDue); weekDue = 0; } }, 400);
       }
       return out;
@@ -34427,7 +34602,7 @@ if (boot) loadUser(boot);
     }
     showLoadError = (name, err) => firstForm(name, loadUserErrorFace(err));
     // Without a signal the first load can fail before this line runs: it is tried again, so the box says why instead of asking his name as if new.
-    if (!ss.loaded) { const known = document.getElementById('username').value.trim(); if (ss.loading) setContentHtml(loadingHtml('Loading your leagues…')); else if (known) loadUser(known); else firstForm(); }
+    if (!ss.loaded) { const known = document.getElementById('username').value.trim(); if (ss.loading) { renderContent(); renderContextChip(); } else if (known) loadUser(known); else firstForm(); }
     const day = s => new Date(s.length > 10 ? s : s + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     const note = document.createElement('div');
     note.style.cssText = 'padding:8px 10px;font-size:12px;color:var(--tx3);line-height:1.5';
