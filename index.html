@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
-<script>window.PHONE_META = {"built": "2026-12-30T20:54", "builder": "build_phone.py", "data_through": "2026-12-30", "ktc": "2026-12-30", "analysts": "2026-12-30T19:05:23", "names": "2026-12-30", "playersBytes": 14763443};</script>
+<script>window.PHONE_META = {"built": "2026-12-31T18:00", "builder": "build_phone.py", "data_through": "2026-12-30", "ktc": "2026-12-30", "analysts": "2026-12-30T19:05:23", "names": "2026-12-31", "playersBytes": 14765259};</script>
 <script>
   // His own link, .../#u=NAME (2026-12-30): the name goes into this phone's storage, so it is never typed and never in the
   // public files. A home-screen app starts with empty storage, so in Safari the name stays in the address (the app keeps it
@@ -18,7 +18,7 @@
     if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
   })();
 </script>
-<script id="phone-names" src="player_names.js?v=20261230205425" async onerror="window.phoneNamesFailed = true"></script>
+<script id="phone-names" src="player_names.js?v=20261231180033" async onerror="window.phoneNamesFailed = true"></script>
 <script>
   // Ask Sleeper while the page is still loading (2026-12-30). The app is one 2.4 MB file and asks for nothing until it has run,
   // then asks in a chain: who you are, your leagues, each league. On a Game Day open this asks the same questions, word for
@@ -223,11 +223,15 @@
   #content .lu-duh span:first-child{width:50px;text-align:center}
   #content .lu-duh span:last-child:not(:nth-child(2)){margin-left:auto}
 
-  /* Calls: one line per change under the time it locks. */
-  #content .lup-g{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 4px 5px;font-size:14px;line-height:18px;font-weight:600;color:var(--tx1)}
-  #content .lup-g:first-child{margin-top:0}
-  #content .lup-g small{font-size:12px;font-weight:400;color:var(--tx2)}
-  #content .lup-box{border:1px solid var(--hair);border-radius:var(--r2);overflow:hidden}
+  /* By league: a box per league, its name and points left on the bench, then one line per change with the time it locks. */
+  #content .lup-box{margin:0 0 10px;border:1px solid var(--hair);border-radius:var(--r2);overflow:hidden}
+  #content .lup-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:5px 10px;border-bottom:1px solid var(--hair);background:var(--s2)}
+  #content .lup-h b{display:block;font-size:15px;line-height:19px;font-weight:600;color:var(--tx1)}
+  #content .lup-h small{display:block;font-size:12px;line-height:15px;color:var(--tx2)}
+  #content .lup-h .lu-gap{flex:none;margin:0;font-size:16px;line-height:18px;text-align:right}
+  #content .lup-h .lu-gap.g{font-weight:600}
+  #content .lup-h .lu-gap.z{font-family:inherit;font-size:12px;color:var(--tx2)}
+  #content .lup-h .lu-gap small{margin:0;font-family:var(--font-body);font-size:11px;line-height:13px;font-weight:400}
   #content .lup-d + .lup-d{border-top:1px solid var(--hair)}
   #content .lup-d > summary{display:block;list-style:none;cursor:pointer}
   #content .lup-d > summary::-webkit-details-marker{display:none}
@@ -4895,9 +4899,9 @@ document.documentElement.classList.toggle('dark', _t === 'dark');
   </footer>
 
 
-<script src="ktc_data.js?v=20261230205425"></script>
+<script src="ktc_data.js?v=20261231180033"></script>
 
-<script src="analyst_data.js?v=20261230205425"></script>
+<script src="analyst_data.js?v=20261231180033"></script>
 
 <script>const BASE = 'https://api.sleeper.app/v1';
 const CURRENT_SEASON = '2026';
@@ -7225,7 +7229,7 @@ if (cb && !waiting.includes(cb)) waiting.push(cb);
 if (ensure.state === 'loading') return;
 ensure.state = 'loading';
 const s = document.createElement('script');
-s.src = src + '?v=' + '20261230205425';
+s.src = src + '?v=' + '20261231180033';
 const settle = () => {
 ensure.state = 'ready';
 if (meta) { try { registerSource(src, meta()); } catch (e) { console.warn('source meta failed', src, e); } }
@@ -33366,10 +33370,11 @@ if (boot) loadUser(boot);
       return `<span class="gd-nm" title="${full}">${(right ? who.reverse() : who).join(' ')}${tags}</span><span class="gd-ln">${long ? playerPos + ' ' : ''}${opts.linePre || ''} ${line}</span>${opts.afterLine || ''}`;
     };
 
-    // 6. Lineups (2026-12-30; picked from mockups/LINEUPS-PHONE-DECISIONS.html). Two tabs, Calls and Slot order, and no links
-    //    out. Calls is one line per change, next kickoff first; a tap opens that change's cards. The desktop decides everything
-    //    (who is listed, whose seat he takes, why, the slides, every lock and count): the lines read its own decision rows, and a
-    //    change is gone once the lineup read has it.
+    // 6. Lineups (2026-12-30; picked from mockups/LINEUPS-PHONE-DECISIONS.html). Two tabs, By league and Slot order, and no
+    //    links out. By league is a box per league in the desktop's order (his call, 2026-12-31; for a day it
+    //    was by next kickoff), and one line per change; a tap opens that change's cards. The desktop decides
+    //    everything (who is listed, whose seat he takes, why, the slides, every lock and count): the lines read its own decision
+    //    rows, and a change is gone once the lineup read has it.
     const LU = 'all/lineups', luDesk = VIEW_RENDERERS[LU], deskCard = duelCardHtml, deskVoice = lineupsVoiceHtml, luGatherDesk = lineupsGatherInput;
     let luDrawing = false, aboutOpen = false, luGather = null, luCards = new Map();
     const luOpen = new Set();                                                 // the lines he has open: a re-read redraws the page
@@ -33450,31 +33455,32 @@ if (boot) loadUser(boot);
         : x.how === 'call' ? `<b>${nm(x.a)}</b>${tag(x.a)} or <b>${nm(x.b)}</b>`
         : x.how === 'keep' ? `Keep <b>${nm(x.b)}</b>${x.d.kind === 'risk' ? '' : tag(x.b)} over ${nm(x.a)}`
         : x.b ? `<b>${nm(x.a)}</b>${tag(x.a)} over ${nm(x.b)}` : `<b>${nm(x.a)}</b>${tag(x.a)} into your empty ${esc(DUEL_SLOT_SHORT[x.slot] || x.slot)}`;
-      const sub = [`<i>${esc(x.l.name)}</i>`, x.why, held && x.how !== 'keep' && `${lastName(x.a)} is on your ${held}`, x.slide].filter(Boolean).map((t, i) => i ? esc(t) : t).join(' · ');
+      const sub = [`<i>${isFinite(x.lock) ? esc(lineupsLockLabel(x.lock).replace(/ CT$/, '')) : 'Lock time unknown'}</i>`, x.why, held && x.how !== 'keep' && `${lastName(x.a)} is on your ${held}`, x.slide].filter(Boolean).map((t, i) => i ? esc(t) : t).join(' · ');
       const open = luOpen.has(x.key);
       return `<details class="lup-d" data-lk="${esc(x.key)}"${open ? ' open' : ''}><summary><span class="lup-ln ${x.how}">${duelTileHtml(x.slot, null)}<span><span class="lup-w">${what}</span><span class="lup-s">${sub}</span></span>`
         + `<span class="lup-n${x.how === 'change' && x.num > 0 ? ' up' : ''}">${x.num == null ? '—' : `${x.num < 0 ? '−' : '+'}${Math.abs(x.num).toFixed(1)}`}</span></span></summary><div class="lup-in">${open ? luCards.get(x.key)() : ''}</div></details>`;
     };
     // The desktop's league cards out, the lines in. Anything that doesn't line up with the desktop's rows leaves its cards standing.
     const drawLines = root => {
-      const cards = [...root.querySelectorAll('.lu-card')], list = []; luCards = new Map();
+      const cards = [...root.querySelectorAll('.lu-card')], boxes = []; luCards = new Map();
       if (!cards.length || !luGather) return 0;
       for (const c of cards) {
         const l = luGather.leagues.find(x => String(x.lid) === c.querySelector('[data-team-roster]')?.dataset.teamRoster.split('~')[0]), ds = l?.result?.decisions.filter(d => !d.locked) || [], dus = [...c.querySelectorAll(':scope > .lu-du')];
         if (!ds.length || ds.length !== dus.length) return 0;
-        ds.forEach((d, i) => { for (const x of luLines(l, d)) { x.key = [l.lid, x.slot, x.b, x.a].join('|'); list.push(x); luCards.set(x.key, () => luCardsOf(dus[i], x)); } });
+        const xs = ds.flatMap((d, i) => luLines(l, d).map(x => { x.key = [l.lid, x.slot, x.b, x.a].join('|'); luCards.set(x.key, () => luCardsOf(dus[i], x)); return x; }));
+        boxes.push({ name: l.name, gap: c.querySelector('.lu-gap'), xs });
       }
-      const rank = { change: 0, call: 1, none: 2, keep: 3 }, leagues = cards.map(c => c.querySelector('[data-team-roster]').dataset.teamRoster.split('~')[0]), at = x => leagues.indexOf(String(x.l.lid));
-      list.sort((x, y) => (x.lock === y.lock ? 0 : x.lock - y.lock) || at(x) - at(y) || rank[x.how] - rank[y.how]);
-      const groups = [], n = xs => xs.filter(x => x.how === 'change').length, N = n(list), rest = list.length - N;
-      for (const x of list) { if (groups.at(-1)?.[0].lock === x.lock) groups.at(-1).push(x); else groups.push([x]); }
+      // Leagues in the desktop's order. In a league: the changes, then what to check, each in the desktop's row order.
+      const rank = { change: 0, call: 1, none: 2, keep: 3 }, n = xs => xs.filter(x => x.how === 'change').length;
+      for (const b of boxes) { b.xs.sort((x, y) => rank[x.how] - rank[y.how]); const s = b.gap?.querySelector('small'); if (s) s.textContent = 'left on the bench'; }
+      const list = boxes.flatMap(b => b.xs), N = n(list), rest = list.length - N, next = Math.min(...list.map(x => x.lock));
       const box = document.createElement('div'); box.className = 'lup-list';
-      box.innerHTML = groups.map(xs => `<div class="lup-g"><span>${isFinite(xs[0].lock) ? `Locks ${gameDayEscape(lineupsLockLabel(xs[0].lock))}` : 'Lock time unknown'}</span><small>${n(xs) ? `${n(xs)} to change` : 'no changes'}</small></div><div class="lup-box">${xs.map(luLineHtml).join('')}</div>`).join('');
+      box.innerHTML = boxes.map(b => `<div class="lup-box"><div class="lup-h"><span><b>${gameDayEscape(b.name)}</b><small>${n(b.xs) ? `${n(b.xs)} to change` : 'no changes'}</small></span>${b.gap?.outerHTML || ''}</div>${b.xs.map(luLineHtml).join('')}</div>`).join('');
       cards[0].parentElement.replaceWith(box);
       const k = root.querySelector('.lu-k');                                  // absent while the projections are out: the desktop's own words stay
       if (k) {
         k.textContent = N; k.nextElementSibling.textContent = `change${N === 1 ? '' : 's'} to make`;
-        root.querySelector('.lu-ctx').innerHTML = `Week ${projectionWeek()}${rest ? ` · ${rest} ${N ? 'more ' : ''}to check` : ''}${isFinite(list[0].lock) ? ` · next lock <b>${gameDayEscape(lineupsLockLabel(list[0].lock)).replace(/ /g, '&nbsp;')}</b>` : ''}`;
+        root.querySelector('.lu-ctx').innerHTML = `Week ${projectionWeek()}${rest ? ` · ${rest} ${N ? 'more ' : ''}to check` : ''}${isFinite(next) ? ` · next lock <b>${gameDayEscape(lineupsLockLabel(next)).replace(/ /g, '&nbsp;')}</b>` : ''}`;
       }
       return list.length;
     };
@@ -33495,9 +33501,8 @@ if (boot) loadUser(boot);
       if (!head) return html;                                                 // still loading, or a failed read in its own words
       const face = selection.lineupsBy, about = [], after = [];
       all('[data-lineups-by=opinions],[data-lineups-by=every]').forEach(b => b.remove());
-      all('[data-lineups-by=league]').forEach(b => { b.textContent = 'Calls'; });
       const lines = face === 'order' ? 0 : drawLines(root);
-      if (lines) about.push(`A line is one change: who goes in over who comes out. The number is his projection minus the projection of the player he replaces, in that league’s scoring. It can be negative, because Kiorkof’s and Josh &amp; Hayden’s lists decide before the projection does. Keep means no change is suggested. A line locks at the first kickoff among the players it moves. Tap it for the cards.`);
+      if (lines) about.push(`A line is one change: who goes in over who comes out. The number is his projection minus the projection of the player he replaces, in that league’s scoring. It can be negative, because Kiorkof’s and Josh &amp; Hayden’s lists decide before the projection does. Keep means no change is suggested. The time on a line is the first kickoff among the players it moves, Central time. Tap it for the cards. Left on the bench is the league’s best projected lineup minus the one you have set.`);
       for (const n of all('.lu-notes > div')) {                               // stays on top: only what is loading or could not be checked
         if (n.querySelector('.lu-fresh')) after.push(n.innerHTML); else if (!n.querySelector('.spinner') && !n.querySelector('span')) about.push(n.innerHTML); else continue;
         n.remove();
@@ -33509,7 +33514,7 @@ if (boot) loadUser(boot);
       if (lines || !analystsReady() || root.querySelector('.lup-v')) { after.unshift(...noListYet(face).map(gameDayEscape)); about.push('Beside a list’s name, — means he isn’t on that list.'); }   // a page with no ranks needs no key to them
       // A line about running a .bat means nothing here; the two tabs that stayed on the desktop are not named.
       for (const f of all('.lu-foot')) {
-        if (!/\.bat|\.js\b/.test(f.textContent)) about.push(f.innerHTML.replace(/ \((?:the )?hover says (?:so|why)\)/g, '').replace('(and the panel’s, on Second opinions; each', '(each').replace(/ · left on the bench = [^·]*(?= ·)/, '').replace('(By league names', '(Calls names'));
+        if (!/\.bat|\.js\b/.test(f.textContent)) about.push(f.innerHTML.replace(/ \((?:the )?hover says (?:so|why)\)/g, '').replace('(and the panel’s, on Second opinions; each', '(each').replace(/ · left on the bench = [^·]*(?= ·)/, ''));
         f.remove();
       }
       const foot = document.createElement('div');
