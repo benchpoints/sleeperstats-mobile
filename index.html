@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
-<script>window.PHONE_META = {"built": "2027-01-01T12:17", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2027-01-01", "playersBytes": 14765434};
+<script>window.PHONE_META = {"built": "2027-01-01T12:57", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2027-01-01", "playersBytes": 14765434};
 window.WAIVERS = {"decode": {"schemes": {"A": ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"], "B": ["Mon", "Sun", "Sat", "Fri", "Thu", "Wed", "Tue"]}, "oddMask": 10922, "evenMask": 5461, "inSeasonSkip": ["Mon", "Tue"]}};</script>
 <script>(() => {
 const own = /^#u=([^&]+)$/.exec(location.hash), any = own || /[?&]u=([^&]+)/.exec(location.hash);
@@ -14,7 +14,7 @@ if (icon && /^#((all\/gameday|home\/home)\?)?u=[^&]+$/.test(location.hash)) hist
 else if (own) history.replaceState(null, '', '#home/home?u=' + own[1]);
 if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
 })();</script>
-<script id="phone-names" src="player_names.js?v=20270101121703" async onerror="window.phoneNamesFailed = true"></script>
+<script id="phone-names" src="player_names.js?v=20270101125659" async onerror="window.phoneNamesFailed = true"></script>
 <script>(() => {
 const named = /[?&]u=([^&]+)/.exec(location.hash); let who = named ? decodeURIComponent(named[1]) : ''; try { who ||= localStorage.getItem('ss_phone_user') || ''; } catch (_) {}
 const API = 'https://api.sleeper.app', net = window.fetch.bind(window), early = new Map(), asked = new Set(), t0 = Date.now();
@@ -321,6 +321,7 @@ html.pull-own,html.pull-own body{overscroll-behavior-y:contain}
 .hm-r small.was,.hm-r small.was em{color:var(--tx3)}
 .hm-r i{font-style:normal;font-size:18px;color:var(--tx3)}
 .hm-at{min-height:18px;margin:8px 4px 0;font-size:12.5px;line-height:18px;color:var(--tx2)}
+#player-card,#trade-card,#msf-tip{display:none!important}
 .ph-box{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 16px;padding:0 14px;border:1px solid var(--hair-strong);border-radius:12px;font-size:16px;text-align:left;color:var(--tx2);background:var(--s1)}
 .ph-box svg,.ph-find svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--tx2);stroke-width:2;stroke-linecap:round}
 .ph-find{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;box-sizing:border-box;padding:calc(10px + env(safe-area-inset-top)) 8px 0;background:var(--s0)}
@@ -5031,9 +5032,9 @@ if (!location.hash) history.replaceState(null, '', '#home/home');
   </footer>
 
 
-<script src="ktc_data.js?v=20270101121703"></script>
+<script src="ktc_data.js?v=20270101125659"></script>
 
-<script src="analyst_data.js?v=20270101121703"></script>
+<script src="analyst_data.js?v=20270101125659"></script>
 
 <script>const BASE = 'https://api.sleeper.app/v1';
 const CURRENT_SEASON = '2026';
@@ -7361,7 +7362,7 @@ if (cb && !waiting.includes(cb)) waiting.push(cb);
 if (ensure.state === 'loading') return;
 ensure.state = 'loading';
 const s = document.createElement('script');
-s.src = src + '?v=' + '20270101121703';
+s.src = src + '?v=' + '20270101125659';
 const settle = () => {
 ensure.state = 'ready';
 if (meta) { try { registerSource(src, meta()); } catch (e) { console.warn('source meta failed', src, e); } }
@@ -33440,7 +33441,8 @@ if (boot) loadUser(boot);
   <button data-phone="all/waivers"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 4 .9M18 14v6M15 17h6"/></svg>Waivers</button>
 </nav>
 <div id="phone-wait" role="status" hidden><span></span><button type="button" hidden>Try now</button></div>
-<script>(() => {
+<script>window.addEventListener('mouseover', e => e.stopImmediatePropagation(), true);
+(() => {
 const tabs = document.getElementById('phone-tabs');
 const RP = 'all/drafts', OFF_HOME = ['team/roster', 'league/standings', RP], here = () => `${scope.level}/${scope.view}`;
 const paint = () => { const at = here() === 'team/waivers' ? 'all/waivers' : OFF_HOME.includes(here()) ? 'home/home' : here(); tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.phone === at)); };
