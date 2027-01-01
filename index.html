@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
-<script>window.PHONE_META = {"built": "2026-12-31T20:17", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2026-12-31", "playersBytes": 14765259};</script>
+<script>window.PHONE_META = {"built": "2027-01-01T01:57", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2027-01-01", "playersBytes": 14765434};
+window.WAIVERS = {"decode": {"schemes": {"A": ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"], "B": ["Mon", "Sun", "Sat", "Fri", "Thu", "Wed", "Tue"]}, "oddMask": 10922, "evenMask": 5461, "inSeasonSkip": ["Mon", "Tue"]}};</script>
 <script>
   // His own link, .../#u=NAME (2026-12-30): the name goes into this phone's storage, so it is never typed and never in the
   // public files. A home-screen app starts with empty storage, so in Safari the name stays in the address (the app keeps it
@@ -18,7 +19,7 @@
     if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
   })();
 </script>
-<script id="phone-names" src="player_names.js?v=20261231201702" async onerror="window.phoneNamesFailed = true"></script>
+<script id="phone-names" src="player_names.js?v=20270101015710" async onerror="window.phoneNamesFailed = true"></script>
 <script>
   // Ask Sleeper while the page is still loading (2026-12-30). The app is one 2.4 MB file and asks for nothing until it has run,
   // then asks in a chain: who you are, your leagues, each league. On a Game Day open this asks the same questions, word for
@@ -113,11 +114,11 @@
   #content:has(.gd-root){padding-top:14px!important;padding-left:0!important;padding-right:0!important}
   #content .gd-head{position:relative;gap:5px;padding:0 4px 8px}
   #content .gd-kicker{font-size:11px;margin-bottom:6px}
-  #content .gd-score .gd-ctx{display:none}                                   /* live + waiting + final, two lines down, add up to it */
+  #content .gd-head-main{display:none}                                       /* the week is in the header, and "1 leading, 5 trailing" says nothing the list doesn't (2026-12-31) */
   #content .gd-head-meta{max-width:none;flex-wrap:wrap;white-space:normal;gap:4px 8px;font-size:12px}
   #content .gd-head-meta .gd-upd{white-space:normal;overflow:visible;font-size:12px}   /* a failed read says all of why */
   #content .gd-live-state{font-size:11px}
-  #content .gd-head-main,#content .gd-head-meta{box-sizing:border-box;padding-right:100px}          /* clear of the Refresh button */
+  #content .gd-head-meta{box-sizing:border-box;min-height:44px;align-content:center;padding-right:100px}          /* clear of the Refresh button */
   #content .gd-refresh{position:absolute;top:0;right:0;min-height:44px;padding:0 14px;font-size:13px}
   #content .gd-context{gap:4px 10px;margin:0 4px 8px;font-size:12px}
   #content .gd-live-games{white-space:normal;overflow:visible}
@@ -222,6 +223,8 @@
   #content .gdp-spine .gdp-ct,#content .gdp-spine .gdp-side,#content .gdp-spine .gdp-x,#content .gdp-context,#content .gdp-league-heading,
   #content .gdp-league-proj,#content .gdp-spine .gd-table td.gd-pl .gd-nm .gd-tm,#content .gd-table td.gd-pl.gdp-none,#content .gdp-trk-hd,#content .gdp-trk-st{font-size:11px}
   #content .gdp-trk-nm{white-space:normal;overflow:visible}
+  #content .gdp-spine .gdp-league-heading{display:none}                      /* "Leagues projected" over every player (2026-12-31) */
+  #content .gdp-projected .gdp-league-value{color:var(--tx2)}                /* quieter than points he has scored */
   /* To win */
   #content .gtw-root .gtw-ctl{flex-wrap:wrap;gap:6px}
   #content .gtw-root .gtw-ctl > .gdp-seg{flex:1 1 100%}
@@ -338,6 +341,9 @@
   #content .lu-settled,#content .lu-skipped,#content .lup-after{margin:10px 4px 0;font-size:12.5px;line-height:18px;color:var(--tx3)}
   #content .lup-about,#content .lup-keeps{margin:10px 0 0;border:1px solid var(--hair);border-radius:var(--r2);overflow:hidden}
   #content .lup-k{padding:8px 12px 4px;font-size:12px;font-weight:600;color:var(--tx2);border-top:1px solid var(--hair)}
+  #content .lup-tx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 10px;border-top:1px solid var(--hair)}
+  #content .lup-tx .lup-s{grid-column:1 / -1}
+  #content .lup-outs > .lup-box{margin:0;border-width:1px 0 0;border-radius:0}
   #content .lup-about > summary,#content .lup-keeps > summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;font-size:13px;color:var(--tx2);cursor:pointer;list-style:none}
   #content .lup-about > summary::-webkit-details-marker,#content .lup-keeps > summary::-webkit-details-marker{display:none}
   #content .lup-about > summary::after,#content .lup-keeps > summary::after{content:'+';font-size:16px;color:var(--tx3)}
@@ -460,6 +466,14 @@
   #content .wvp-h b{font-weight:600}
   #content .wvp-h small{margin-left:4px;font-size:12px;color:var(--tx2);white-space:nowrap}
   #content .wvp-h i{flex:none;font-style:normal;font-size:13px}
+  #content .wvp-h small.wvp-wire{display:block;margin:0;line-height:15px;font-weight:400}
+  .wvp-open{color:var(--up)}
+  /* The last numbers, while the new ones are read. */
+  #content .ph-last{display:flex;align-items:center;gap:7px;min-height:30px;margin:0 4px 6px;font-size:12.5px;color:var(--tx2)}
+  #content .gd-head-meta .ph-last{min-height:0;margin:0}
+  .ph-last i{flex:none;width:12px;height:12px;box-sizing:border-box;border:2px solid var(--tx3);border-top-color:var(--acc);border-radius:50%;animation:ph-turn .9s linear infinite}
+  @keyframes ph-turn{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.ph-last i{animation:none}}
   #content .wvp-card .wvp-r{grid-template-columns:26px minmax(0,1fr) 36px 44px}
   #content .wvp-card .wvp-v.lo{font-size:14px;color:var(--tx2)}
   .wvp-why .pg-up{color:var(--up)}
@@ -1118,6 +1132,7 @@ border:1px solid var(--hair-strong); border-radius:3px; color:transparent; }
 .fa-lg-row:not(.on) .fa-lg-name{ text-decoration:line-through; opacity:.65; }
 .fa-lg-n{ font-weight:650; }
 .fa-lg-only{ color:var(--tx3); font-size:9px; }
+.fa-lg-wire{ grid-column:2 / -1; color:var(--tx3); font-size:10px; line-height:1.3; }   
 .fa-lg-acts{ display:flex; justify-content:flex-end; gap:6px; margin-top:var(--sp2);
 font-size:9px; color:var(--tx3); }
 .fa-lg-acts > span[data-trend-leagues-set]{ cursor:pointer; }
@@ -2003,6 +2018,9 @@ table.lu-evt, .lu-evt tbody{ display:block; }
 .lu-pp{ margin-left:auto; font-family:var(--font-num); font-variant-numeric:tabular-nums; font-size:16px; color:var(--tx1); padding-right:8px; }
 .lu-cols .mu-voice{ white-space:normal; overflow:visible; line-height:1.5; }
 .lu-settled{ font-size:var(--f-sm); color:var(--tx3); margin-top:14px; }
+.lu-outs{ margin-top:14px; } .lu-outs > summary{ cursor:pointer; font-size:var(--f-sm); color:var(--tx2); padding:4px 0; } .lu-outs[open] > summary{ margin-bottom:8px; }   
+.lu-taxi{ margin-top:16px; max-width:920px; } .lu-taxi h3{ font-size:var(--f-sm); font-weight:600; color:var(--tx1); margin-bottom:4px; } .lu-taxi h3 small{ font-weight:400; color:var(--tx3); margin-left:6px; }
+.lu-taxi p{ font-size:var(--f-sm); color:var(--tx2); padding:5px 0; border-top:1px solid var(--hair); } .lu-taxi p b{ color:var(--tx1); font-weight:600; } .lu-taxi p small{ display:block; color:var(--tx3); font-size:var(--f-xs); }
 .lu-settled b{ color:var(--tx2); font-weight:600; }
 .lu-skipped{ font-size:var(--f-2xs); color:var(--tx3); margin-top:8px; }
 .lu-foot{ font-size:10px; color:var(--tx3); margin-top:14px; line-height:1.5; max-width:120ch; }
@@ -4968,9 +4986,9 @@ document.documentElement.classList.toggle('dark', _t === 'dark');
   </footer>
 
 
-<script src="ktc_data.js?v=20261231201702"></script>
+<script src="ktc_data.js?v=20270101015710"></script>
 
-<script src="analyst_data.js?v=20261231201702"></script>
+<script src="analyst_data.js?v=20270101015710"></script>
 
 <script>const BASE = 'https://api.sleeper.app/v1';
 const CURRENT_SEASON = '2026';
@@ -7298,7 +7316,7 @@ if (cb && !waiting.includes(cb)) waiting.push(cb);
 if (ensure.state === 'loading') return;
 ensure.state = 'loading';
 const s = document.createElement('script');
-s.src = src + '?v=' + '20261231201702';
+s.src = src + '?v=' + '20270101015710';
 const settle = () => {
 ensure.state = 'ready';
 if (meta) { try { registerSource(src, meta()); } catch (e) { console.warn('source meta failed', src, e); } }
@@ -9925,6 +9943,59 @@ return { ts: t, cleared: t <= nowMs, clearDays, anyDay, dayUnknown };
 }
 return null;
 }
+const WIRE_HOUR = 3600000, WIRE_SLIP = 20 * 60000;
+let _wireMarks = null;
+function waiverHourMarks(nowMs) {
+if (!_wireMarks || Math.abs(nowMs - _wireMarks.at) > 6 * WIRE_HOUR) _wireMarks = { at: nowMs, rows: Array.from({ length: 20 * 24 }, (_, i) => { const t = (Math.floor(nowMs / WIRE_HOUR) - 9 * 24 + i) * WIRE_HOUR, p = Object.fromEntries(_waiverPtFmt().formatToParts(t).map(x => [x.type, x.value])); return { t, h: +p.hour, d: p.weekday }; }) };
+return _wireMarks.rows;
+}
+function waiverDayDigits(mask, D = window.WAIVERS?.decode) {
+if (!D || !D.schemes || typeof mask !== 'number' || !isFinite(mask) || mask < 0) return null;
+const g = D.schemes[(mask & D.oddMask) ? 'A' : 'B'].map((d, k) => [d, (mask >> (2 * k)) & 3]);
+return Object.fromEntries(g.some(x => x[1] & 1) ? g : g.map(([d]) => [d, 1]));
+}
+function waiverWireOf({ settings, nowMs, player = null, decode = window.WAIVERS?.decode, regular = true }) {
+const s = settings || {}, g = regular && s.daily_waivers === 1 ? waiverDayDigits(s.daily_waivers_days, decode) : null; if (!g) return null;
+const hour = s.daily_waivers_hour ?? 0, slots = waiverHourMarks(nowMs).filter(r => r.h === hour), day = WAIVER_WEEKLY_DOW[s.waiver_day_of_week];
+const run = t => slots.find(r => r.t >= t && g[r.d] & 1)?.t, rollover = k => { const r = slots.find(x => x.t >= k && x.d === day); return r ? run(r.t) : undefined; };
+const shut = i => !(g[slots[i].d] === 0 || g[slots[i].d] === 3 || (g[slots[i].d] === 1 && g[slots[i + 1]?.d] === 0));
+const kicks = player?.kicks || [], past = Math.max(0, ...kicks.filter(k => k <= nowMs));
+let after = 0;
+if (player) {
+const r = player.dropTs ? run(player.dropTs + (s.waiver_clear_days || 0) * 24 * WIRE_HOUR - WIRE_SLIP) : 0; if (r > nowMs) after = r;
+const w = past && day ? rollover(past) : 0; if (w > nowMs && w > after) after = w;
+}
+if (!after) {
+const i = slots.findLastIndex(r => r.t <= nowMs); if (i < 0) return null;
+if (!shut(i)) { let j = i + 1; while (j < slots.length - 1 && !shut(j)) j++; return { open: true, until: slots[j].t }; }
+after = run(nowMs + 1);
+}
+if (!after) return null;
+const next = Math.max(0, ...kicks.filter(k => k > nowMs && k < after)); if (!next || !day) return { run: after };
+return { run: rollover(next), late: true };
+}
+const waiverDropsBy = new Map();
+let waiverDropsNext = 0;
+async function ensureWaiverDrops(cb) {
+if (Date.now() < waiverDropsNext || nflState?.seasonType !== 'regular') return; waiverDropsNext = Date.now() + 5 * 60000;
+const wk = nflState.week, early = ['Tue', 'Wed', 'Thu', 'Fri'].includes(waiverHourMarks(Date.now()).findLast(r => r.t <= Date.now()).d), left = ss.leagues.map(l => l.league_id);
+const one = async () => { for (let lid; (lid = left.shift());) {
+const got = await Promise.all([wk, early && wk > 1 && wk - 1].filter(Boolean).map(w => getTransactions(lid, w)));
+if (got.some(readFailed)) { waiverDropsNext = Math.min(waiverDropsNext, Date.now() + 30000); continue; }
+const by = new Map(); for (const t of got.flat()) if (t.status === 'complete' && t.type !== 'trade') for (const pid in t.drops || {}) by.set(pid, Math.max(by.get(pid) || 0, t.status_updated || 0));
+waiverDropsBy.set(String(lid), by);
+} };
+await Promise.all([one(), one(), one()]); if (cb) cb();
+}
+function waiverWireFor(league, pid = null) {
+let player = null;
+if (pid) { const by = waiverDropsBy.get(String(league?.league_id)); if (!by) return null; const team = playersMap[pid]?.team;
+player = { dropTs: by.get(String(pid)) || 0, kicks: (window.SCHEDULES?.games || []).filter(x => x.kick && team && (x.home === team || x.away === team)).map(x => x.kick) }; }
+return waiverWireOf({ settings: league?.settings, nowMs: Date.now(), player, regular: nflState?.seasonType === 'regular' });
+}
+const waiverWireAt = t => new Date(t).toLocaleString('en-US', { timeZone: SLATE_TZ, weekday: 'short', hour: 'numeric' });
+const waiverWireTxt = w => !w ? '' : w.open ? `Add now, until ${waiverWireAt(w.until)}` : `Claims run ${waiverWireAt(w.run)}`;
+const waiverWireOwn = (w, league) => w?.run && w.run !== league?.run ? `Claim runs ${waiverWireAt(w.run)}` : '';
 function homeDropClaimLine(row, { settingsOf, nameOf, nowMs, decode = window.WAIVERS?.decode, inSeason = true }) {
 const lids = row.leagues || [];
 if (!lids.length) return '';
@@ -21736,7 +21807,7 @@ return { ...e, ...waiverDropDecision(e, { market, covered, lineupKnown }) };
 || a.reasons.length - b.reasons.length || a.name.localeCompare(b.name));
 const targets = waiverSwapTargets(pool.map(e => read(e.pid, e)));
 return {
-bench, targets, market, voices, ctx, usageWeek: prod?.through_week,
+league, bench, targets, market, voices, ctx, usageWeek: prod?.through_week,
 addUnavailable: trendsFailed || !!failed24.add, dropUnavailable: trendsFailed || !!failed24.drop,
 space: roster && league.roster_positions?.length ? rosterSpace(league, roster).main.open : null,
 blocked: league.settings?.disable_adds === 1,
@@ -21796,6 +21867,7 @@ const full = space === 0;
 const limit = state.show || WAIVER_SWAP_PAGE;
 const canPair = full && !blocked && drops.length > 0;
 const title = canPair ? 'Suggested swaps' : 'Waiver pickups';
+const wire = waiverWireFor(model.league), started = e => { const k = kickoffLockOf(model.ctx.projWeek, ss.scoreboardByWeek[`${CURRENT_SEASON}|${model.ctx.projWeek}`]?.byKey || null)(e.pid); return k != null && k < Date.now(); };
 const status = blocked ? 'Adds are disabled in this league.'
 : space == null ? 'Roster capacity is unavailable.'
 : space < 0 ? `${-space} over roster capacity. A one-for-one swap won’t clear the overage.`
@@ -21805,7 +21877,7 @@ const cards = targets.slice(0, limit).map(add => {
 const drop = canPair ? waiverSwapDrop(add, drops, state.drops.get(add.pid)) : null;
 const name = analystAttr(add.name);
 const head = drop ? `Add ${name} <span aria-hidden="true">→</span> drop ${analystAttr(drop.name)}` : name;
-const notes = [add.out ? 'Injury stash' : null, add.bye ? 'On bye this week' : null,
+const notes = [waiverWireOwn(waiverWireFor(model.league, add.pid), wire) || null, started(add) ? 'His game has started' : null, add.out ? 'Injury stash' : null, add.bye ? 'On bye this week' : null,
 add.role ? WAIVER_USAGE[add.role] : null, add.voice ? 'On a waiver list' : null,
 add.weeklyHelp ? `${add.proj.toFixed(2)} projected` : null, add.recentPoints ? `${add.actual.toFixed(2)} last completed week` : null,
 drop && !drop.groups.some(g => add.groups.includes(g)) ? `Replaces ${drop.pos} with ${add.pos}` : null].filter(Boolean);
@@ -21818,7 +21890,7 @@ return `<article class="wv-decision-card" data-waiver-pickup="${analystAttr(add.
       ${waiverEvidenceTable(rows, model, { label: `Waiver comparison for ${add.name}` })}</article>`;
 }).join('');
 return `<section class="wv-decision-stack"><div><h2 class="text-[15px] font-semibold">${title}</h2>
-    <p class="wv-decision-sub">${status}</p></div>${cards || '<p class="wv-decision-sub">No available player matches the filters with a pickup mention, a role signal, or enough recent or projected points.</p>'}
+    <p class="wv-decision-sub">${blocked ? '' : wire ? `<b class="wv-wire">${waiverWireTxt(wire)}</b> · ` : ''}${status}</p></div>${cards || '<p class="wv-decision-sub">No available player matches the filters with a pickup mention, a role signal, or enough recent or projected points.</p>'}
     ${targets.length > limit ? `<button type="button" data-waiver-swaps-more class="wv-decision-expand justify-self-start">Show ${Math.min(WAIVER_SWAP_PAGE, targets.length - limit)} more of ${targets.length - limit} pickups</button>` : ''}</section>`;
 }
 function waiverDecisionState() {
@@ -21842,6 +21914,9 @@ return `<p class="text-gray-500 text-sm text-center py-10">${readFailed(ov) ? `C
 }
 const ktcFmt = leagueKtcFmt(ov.league);
 const advisor = selection.teamWaiverSeg === 'advisor';
+const wireRedraw = () => { if (scope.level === 'team' && scope.view === 'waivers' && scope.leagueId === lid) renderContent(); };
+if (!window.WAIVERS) ensureWaivers(wireRedraw);
+ensureWaiverDrops(wireRedraw);
 const redraw = () => { if (scope.level === 'team' && scope.view === 'waivers' && scope.leagueId === lid) renderContent(); };
 if (!window.PRODTAGS) ensureProdTags(redraw);
 if (!window.SCHEDULES) ensureSchedules(redraw);
@@ -21944,6 +22019,7 @@ const listedChip = listedExist
 : '';
 const kindChips = (listedChip || rookieChip || irChip) ? `<span class="wv-chip-sep"></span>${listedChip}${rookieChip}${irChip}` : '';
 const listedLine = `<div class="text-[10px] mt-1.5 wv-voice-line" style="color:var(--tx3)">${waiverVoiceLine(WV, window.ANALYSTS_META)}</div>`;
+const wireNow = waiverWireFor(ov.league), wireLine = wireNow ? `<div class="text-[10px] mt-1.5" style="color:var(--tx2)" data-wire title="Worked out from this league’s waiver days: Sleeper doesn’t publish it. A player just dropped, or whose game has started, can take longer.">${waiverWireTxt(wireNow)}</div>` : '';
 const irLine = irSpace.slots > 0
 ? `<div class="text-[10px] tabular-nums mt-1.5" style="color:var(--tx3)">IR ${irSpace.free > 0
 ? `${irSpace.used}/${irSpace.slots}`
@@ -21984,6 +22060,7 @@ return `${headRow}
           <input type="text" data-teamwaiver-filter value="${analystAttr(selection.teamWaiverFilter)}" placeholder="Filter player / team…" class="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500 placeholder-gray-600" />
           <div class="flex gap-1.5 flex-wrap items-center mt-2">${posChips}${kindChips}</div>
           ${listedLine}
+          ${wireLine}
           ${irLine}
           ${advisor ? '' : waiverWeekSelectHtml(wkCtx)}
         </div>
@@ -26104,6 +26181,8 @@ const listedChip = listedExist
 : '';
 const kindChips = (listedChip || rookieChip || irChip) ? `<span class="wv-chip-sep"></span>${listedChip}${rookieChip}${irChip}` : '';
 const listedLine = `<div class="text-[10px] mt-1.5 wv-voice-line" style="color:var(--tx3)">${waiverVoiceLine(WV, window.ANALYSTS_META)}</div>`;
+const wires = onLeagues.map(l => ({ l, w: waiverWireFor(l) })).filter(x => x.w), openNow = wires.filter(x => x.w.open), runs = wires.filter(x => !x.w.open).map(x => x.w.run), wEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const wireLine = !wires.length ? '' : `<div class="text-[10px] mt-1.5" style="color:var(--tx2)" data-wire title="Worked out from each league’s waiver days: Sleeper doesn’t publish it. A player just dropped, or whose game has started, can take longer.">${openNow.length ? `Add now in ${openNow.map(x => `${wEsc(leagueName(x.l))}, until ${waiverWireAt(x.w.until)}`).join(' · ')}` : 'Every add needs a claim right now'}${runs.length ? ` · next claims run ${waiverWireAt(Math.min(...runs))}` : ''}</div>`;
 const irLine = irLeagues.size
 ? `<div class="text-[10px] tabular-nums mt-1.5" style="color:var(--tx3)">IR ${irFree > 0
 ? `${irUsed}/${irSlots}`
@@ -26124,13 +26203,14 @@ const lgRows = [...ss.leagues]
 .sort((a, b) => (lgFree.get(b.league_id) || 0) - (lgFree.get(a.league_id) || 0) || leagueName(a).localeCompare(leagueName(b)))
 .map(l => {
 const on = !offSet.has(l.league_id), n = lgFree.get(l.league_id) || 0, only = lgOnly.get(l.league_id) || 0;
-const nm = leagueName(l);
+const nm = leagueName(l), wire = waiverWireFor(l);
 const bad = unreadIds.has(l.league_id);
 return `<div class="fa-lg-row${on ? ' on' : ''}" data-trend-league="${l.league_id}" title="${nm.replace(/"/g, '&quot;')} — ${bad ? 'could not be read' : `${n} free agent${n === 1 ? '' : 's'} on this board${only ? `, ${only} of them free here and nowhere else in your portfolio` : ''}`}. Click to ${on ? 'hide' : 'show'} this league.">
         <span class="fa-lg-box">${on ? '✓' : ''}</span>
         <span class="fa-lg-name">${nm}</span>
         <span class="fa-lg-n tabular-nums">${bad ? '—' : n.toLocaleString()}</span>
         <span class="fa-lg-only tabular-nums">${only ? `· ${only.toLocaleString()} only` : ''}</span>
+        ${wire ? `<span class="fa-lg-wire" data-wire>${waiverWireTxt(wire)}</span>` : ''}
       </div>`;
 }).join('');
 const leagueCard = totalLeagues <= 1 ? '' : `
@@ -26172,6 +26252,7 @@ return `
           <div class="flex gap-1 flex-wrap bg-gray-800/60 rounded p-0.5 mt-2">${filterBtn('all', `All ${allCount}`)}${isAll ? '' : filterBtn('available', `Avail ${availPlayers}`)}${filterBtn('owned', `Own ${ownCount}`)}</div>
           <div class="flex gap-1.5 flex-wrap items-center mt-2">${posChips}${kindChips}</div>
           ${listedLine}
+          ${wireLine}
           ${irLine}
           ${waiverWeekSelectHtml(wkCtx)}
         </div>${leagueCard}
@@ -26179,6 +26260,7 @@ return `
     </div>`;
 }
 function renderPortfolioWaivers() {
+if (!window.WAIVERS) ensureWaivers(() => { if (scope.level === 'all' && scope.view === 'waivers') renderContent(); });
 const needTx = ss.leagues.filter(l => !ss.txByLeague[l.league_id]);
 const needOv = ss.leagues.filter(l => !ss.overviewByLeague[l.league_id]);
 if (needTx.length || needOv.length || !ss.trending || !Object.keys(playersMap).length) {
@@ -28899,7 +28981,7 @@ const real = (pid) => !!pid && String(pid) !== '0';
 const starters = slots.map((slot, i) => real(set[i]) ? man(String(set[i]), slot) : { pid: null, slot, empty: true });
 const onField = new Set(starters.filter(s => s.pid).map(s => s.pid));
 const heldOf = (input && input.heldOf) || (() => null);
-const pool = [...new Set(((input && input.pool) || []).map(String))].filter(pid => !onField.has(pid));
+const pool = [...new Set([...((input && input.pool) || []), ...((input && input.taxi) || [])].map(String))].filter(pid => !onField.has(pid));
 const order = (pos) => { const i = LINEUP_EVERY_POS.indexOf(pos); return i < 0 ? LINEUP_EVERY_POS.length : i; };
 const byPos = (a, b) => order(a.pos) - order(b.pos) || String(a.pos || '').localeCompare(String(b.pos || ''))
 || (b.pts ?? -Infinity) - (a.pts ?? -Infinity) || playerName(a.pid).localeCompare(playerName(b.pid));
@@ -29401,7 +29483,7 @@ const band=!fresh.allFailed?'':`<div class="gd-band">${upd
 const teamGame={}; for(const g of gathered.games) teamGame[g.away]=teamGame[g.home]=`${g.away}@${g.home}`;
 const anyPre=face!=='towin'&&!gathered.pending.includes('projections')&&out.windows.some(w=>w.state==='pre'), stOf=pid=>{const k=pid&&teamGame[playersMap[pid]?.team];return k?(gathered.states[k]||'pre'):anyPre?'pre':'final';};
 const cantIn=!anyPre?[]:lineupsGatherInput(wk,()=>{},{rosterOf:(lid,ro)=>gameDayLiveRoster(ro,ss.slateLiveByKey[`${lid}|${wk}`]?.rows?.[ro.roster_id])})
-.leagues.filter(l=>l.result).flatMap(l=>l.result.decisions.map(d=>({...d,lid:String(l.lid),league:slateTagName(l.name),st:stOf(d.pid)})));
+.leagues.filter(l=>l.result&&(showOut||!outWhy.has(String(l.lid)))).flatMap(l=>l.result.decisions.map(d=>({...d,lid:String(l.lid),league:slateTagName(l.name),st:stOf(d.pid)})));
 const cantRows=gameDayCantRows(cantIn);
 _gdModel.cantIn=cantIn; _gdModel.cant=cantRows;
 const cantWho=d=>d.kind==='empty'?[`${DUEL_SLOT_SHORT[d.slot]||d.slot} slot`]:[playerName(d.pid),posLabelOf(playersMap[d.pid]||{})].filter(Boolean);
@@ -29890,9 +29972,10 @@ function lineupsLeagueInput({ ov, roster, projMap, week, byeOf, sbByKey = null, 
 const scoring = ov?.league?.scoring_settings || {};
 const slots = startSlotsOf(ov?.league?.roster_positions);
 const ir = new Set(roster?.reserve || []), taxi = new Set(roster?.taxi || []);
-const pool = (roster?.players || []).slice();
+const set = new Set((roster?.starters || []).map(String));
+const pool = (roster?.players || []).filter(pid => !taxi.has(pid) || set.has(String(pid)));
 return {
-slots, starters: roster?.starters || [], pool, now: Date.now(),
+slots, starters: roster?.starters || [], pool, taxi: [...taxi].filter(pid => !set.has(String(pid))), now: Date.now(),
 heldOf: (pid) => ir.has(pid) ? 'IR' : taxi.has(pid) ? 'taxi' : null,
 ptsOf: (pid) => projMap ? (projectedPoints(projMap[pid]?.stats, scoring) ?? null) : null,
 groupOf: posGroups,
@@ -29905,6 +29988,27 @@ experts: lineupsFieldListReader(window.FIELD, week),
 tep: (scoring.bonus_rec_te || 0) > 0,
 };
 }
+function lineupsTaxiCalls(input, voices = input?.voices || [], floor = HOME_UPGRADE_FLOOR) {
+if (!input?.taxi?.length) return [];
+const base = lineupTarget(input, voices); if (!base || !base.ok) return [];
+const sum = T => T.starters.reduce((s, pid) => s + T.centsOf(pid), 0) / 100, had = sum(base), out = [];
+for (const pid of input.taxi) {
+const T = lineupTarget({ ...input, pool: [...input.pool, pid] }, voices); if (!T || !T.ok || !T.set.has(pid)) continue;
+const gain = Math.round((sum(T) - had) * 100) / 100; if (!(gain >= floor)) continue;
+const gone = base.starters.filter(p => !T.set.has(p)), pr = T.pairs.find(p => p.in === pid), over = gone.length === 1 ? gone[0] : null;
+out.push({ pid, over, slot: pr ? pr.slot : null, gain, why: pr && pr.out && pr.out === over ? pr.why : null });
+}
+return out.sort((a, b) => b.gain - a.gain || String(a.pid).localeCompare(String(b.pid)));
+}
+function lineupsTaxiCost({ league, roster, input, valueOf, locked }) {
+const open = rosterSpace(league, roster, { taxiLocked: locked }).main.open, held = new Set([...(roster?.starters || []), ...(roster?.reserve || []), ...(roster?.taxi || [])].map(String));
+const men = (roster?.players || []).filter(pid => !held.has(String(pid)) && !(input?.lockOf && input.lockOf(pid) != null && input.lockOf(pid) < input.now))
+.map(pid => ({ pid, value: valueOf(pid) })).filter(m => m.value > 0).sort((a, b) => a.value - b.value || String(a.pid).localeCompare(String(b.pid)));
+return { open, drop: open > 0 ? null : men[0] || null, locked: !!locked };
+}
+const lineupsTaxiCostTxt = (c, nameOf) => [c.open > 0 ? `takes ${c.open === 1 ? 'your only open roster spot' : `one of your ${c.open} open roster spots`}`
+: `your roster is full, so somebody has to be dropped${c.drop ? ` (lowest KTC value on your bench: ${nameOf(c.drop.pid)}, ${c.drop.value.toLocaleString()})` : ''}`,
+c.locked ? 'he can’t go back to taxi this season' : ''].filter(Boolean).join(' · ');
 function lineupsNoGame({ week, settings = null, live = null, rid = null }) {
 if (settings && week > matchupWeekSpan(settings).lastWeek) return true;
 const row = live && live.rows && rid != null ? live.rows[rid] : null;
@@ -29942,7 +30046,11 @@ const roster = rosterOf ? rosterOf(lid, base) : base;
 if (lineupsNoGame({ week, settings: ov.league.settings, live: ss.slateLiveByKey[`${lid}|${week}`], rid: base.roster_id })) { leagues.push({ lid, name: r.name, noGame: true }); continue; }
 const input = lineupsLeagueInput({ ov, roster, projMap, week, byeOf, sbByKey, panelVoices });
 const result = lineupDecisions({ ...input, targetVoices: lineupsTargetVoices(input) });
-leagues.push({ lid, name: r.name, result, roster, input });
+const outWhy = gameDayOutOfTop3({ rosters: ov.rosters, league: ov.league, winners: ov.winnersBracket, myRid: base.roster_id, week });
+const taxi = outWhy || !projReady ? [] : lineupsTaxiCalls(input, lineupsTargetVoices(input) || input.voices);
+const fmt = taxi.length ? leagueKtcFmt(ov.league) : null;
+const taxiCost = taxi.length ? lineupsTaxiCost({ league: ov.league, roster, input, valueOf: pid => ktcReady() ? ktcValue(pid, fmt, playerPos(pid))?.value ?? null : null, locked: taxiAddsLocked(ov.league.settings || {}, CURRENT_SEASON) }) : null;
+leagues.push({ lid, name: r.name, result, roster, input, out: outWhy, taxi, taxiCost });
 }
 return { leagues, pending, projReady, projFailed: projState === 'failed', byeNote: src.note };
 }
@@ -30171,15 +30279,18 @@ const a = lineupsVoiceCells(V, pid, pos, vs, slot, peers, opts), b = VP ? lineup
 const fx = (c) => c.pos === 'FLEX';
 return lineupsVoiceHtml([...a.filter(c => !fx(c)), ...b.filter(c => !fx(c)), ...a.filter(fx), ...b.filter(fx)]); };
 const scored = g.leagues.filter(l => l.result);
-const open = scored.filter(l => l.result.open);
+const outs = scored.filter(l => l.out && l.result.open);
+const open = scored.filter(l => l.result.open && !l.out);
 const settled = scored.filter(l => !l.result.open);
 const K = open.reduce((s, l) => s + l.result.open, 0);
 const openRows = (l) => l.result.decisions.filter(d => !d.locked);
 const lockedRows = (l) => l.result.decisions.filter(d => d.locked);
 const firstLock = (rows) => { const ls = rows.map(d => d.locks).filter(v => v != null && v >= now); return ls.length ? Math.min(...ls) : null; };
-open.sort((a, b) => openRows(a)[0].severity - openRows(b)[0].severity
+const worstFirst = (a, b) => openRows(a)[0].severity - openRows(b)[0].severity
 || (firstLock(openRows(a)) ?? Infinity) - (firstLock(openRows(b)) ?? Infinity)
-|| b.result.gap - a.result.gap || a.name.localeCompare(b.name));
+|| b.result.gap - a.result.gap || a.name.localeCompare(b.name);
+open.sort(worstFirst); outs.sort(worstFirst);
+const outFold = (n, what, inner) => !outs.length || !inner ? '' : `<details class="lu-outs" data-lu-outs${selection.lineupsOutOpen ? ' open' : ''}><summary>${n} ${what}${n === 1 ? '' : 's'} in ${outs.length} league${outs.length === 1 ? '' : 's'} you’re out of</summary>${inner}</details>`;
 const nextLock = firstLock(open.flatMap(openRows));
 const anyLocked = scored.some(l => lockedRows(l).length);
 const seg = scored.length ? `<span class="seg ml-auto self-center"><button data-lineups-by="league" class="${by === 'league' ? 'on' : ''}">By league</button><button data-lineups-by="opinions" class="${by === 'opinions' ? 'on' : ''}">Second opinions</button><button data-lineups-by="order" class="${by === 'order' ? 'on' : ''}">Slot order</button><button data-lineups-by="every" class="${by === 'every' ? 'on' : ''}">Every player</button></span>` : '';
@@ -30191,7 +30302,7 @@ const lead = !g.projReady && g.projFailed
 : !g.projReady
 ? `<span class="lu-kl">Week ${wk}</span><span class="lu-ctx">Sleeper has not published week ${wk} projections yet — only empty slots, byes and Out starters can be checked.</span>`
 : `<span class="lu-k">${K}</span><span class="lu-kl">call${K === 1 ? '' : 's'} open</span><span class="lu-ctx">Week ${wk}${K === 0 && scored.length
-? ` · ${anyLocked ? 'nothing you can still change this week' : 'every lineup is set to its projected best'}`
+? ` · ${outs.length ? 'nothing open in the leagues you can still win' : anyLocked ? 'nothing you can still change this week' : 'every lineup is set to its projected best'}`
 : ` · in <b>${open.length}</b> of ${scored.length} league${scored.length === 1 ? '' : 's'}`}${next}</span>`;
 const notes = [];
 if (by === 'opinions') notes.push(VP.ok && VP.analysts.length
@@ -30231,7 +30342,7 @@ return `<div class="lu-du lu-mv" data-so-from="${esc(r.from)}" data-so-to="${esc
 + (why ? `<div class="lu-why">${why}</div>` : '');
 };
 const ord = scored.map(l => ({ l, so: lineupSlotOrder(l.input) }));
-const withRows = ord.filter(x => x.so.rows.length), none = ord.filter(x => !x.so.rows.length);
+const moving = ord.filter(x => x.so.rows.length), withRows = moving.filter(x => !x.l.out), outO = moving.filter(x => x.l.out), none = ord.filter(x => !x.so.rows.length);
 const firstO = (x) => Math.min(...x.so.rows.map(r => r.lock));
 withRows.sort((a, b) => firstO(a) - firstO(b) || a.l.name.localeCompare(b.l.name));
 const N = withRows.reduce((s, x) => s + x.so.rows.length, 0);
@@ -30239,7 +30350,7 @@ const nextO = withRows.length ? Math.min(...withRows.map(firstO)) : null;
 const leadO = !schedOk && ensureSchedules.state === 'loading' ? `<span class="lu-kl">Week ${wk}</span><span class="lu-ctx">reading the ${CURRENT_SEASON} schedule file…</span>` : !schedOk
 ? `<span class="lu-kl">Week ${wk}</span><span class="lu-ctx">No ${CURRENT_SEASON} schedule file is loaded — kickoff times are unknown, so slot order cannot be checked.</span>`
 : `<span class="lu-k">${N}</span><span class="lu-kl">slot move${N === 1 ? '' : 's'}</span><span class="lu-ctx">Week ${wk}${N === 0 && scored.length
-? ' · every lineup already has its latest games in its widest slots'
+? outO.length ? ' · nothing to move in the leagues you can still win' : ' · every lineup already has its latest games in its widest slots'
 : ` · in <b>${withRows.length}</b> of ${scored.length} league${scored.length === 1 ? '' : 's'}`}${nextO ? ` · next lock <b>${at(nextO)}</b>` : ''}</span>`;
 const notesO = notes.filter(n => !/^Second opinions/.test(n));
 const headerO = `<div class="lu-head">${leadO}${seg}</div>${notesO.length ? `<div class="lu-notes space-y-0.5">${notesO.map(n => `<div>${n}</div>`).join('')}</div>` : ''}`;
@@ -30247,10 +30358,12 @@ const cardO = (x) => `<div class="card rounded-xl overflow-hidden lu-card"><div 
 + `<span class="lu-gap i">${x.so.rows.length}<small>slot move${x.so.rows.length === 1 ? '' : 's'}</small></span><span data-team-roster="${x.l.lid}~${ss.myUserId}" class="go-ink text-xs">See the lineup →</span></div>`
 + `<div class="lu-duh"><span>Slot</span><span>Set starter</span><span class="bnh">Move to</span></div>${x.so.rows.map(r => rowO(x.l, r)).join('')}</div>`;
 const bodyO = withRows.length ? `<div class="lu-cols">${withRows.map(cardO).join('')}</div>` : '';
+const nOut = outO.reduce((s, x) => s + x.so.rows.length, 0);
+const outsO = !outO.length ? '' : `<details class="lu-outs" data-lu-outs${selection.lineupsOutOpen ? ' open' : ''}><summary>${nOut} slot move${nOut === 1 ? '' : 's'} in ${outO.length} league${outO.length === 1 ? '' : 's'} you’re out of</summary><div class="lu-cols">${outO.map(cardO).join('')}</div></details>`;
 const noneLine = schedOk && none.length ? `<p class="lu-settled">No slot move in <b>${none.length}</b> league${none.length === 1 ? '' : 's'}: ${none.map(x => leagueLink(x.l.lid, esc(x.l.name))).join(' · ')}</p>` : '';
 const footO = `<p class="lu-foot">Slot order: among the players you have set, the latest kickoff goes in the widest slot (SF, then FLEX, then a position slot), so the slot that can take anyone is still open when a later game’s inactive list lands — same starters, same projected points · an auto sub fills the inactive starter’s own slot with a bench player kicking off no earlier, so the same order leaves it the most candidates · a starter whose game has kicked off, or who is ruled Out, stays where he is (By league names the Out fix) · a row is the player moving into the narrower slot; the line under it names who takes the slot he leaves · kickoffs: schedule file and Sleeper’s scoreboard</p>`
 + `<p class="lu-foot">${lineupsVoiceFoot(V, window.ANALYSTS_META)}</p>`;
-return headerO + bodyO + noneLine + (skipped ? `<div class="lu-skipped space-y-0.5">${skipped}</div>` : '') + footO;
+return headerO + bodyO + noneLine + outsO + (skipped ? `<div class="lu-skipped space-y-0.5">${skipped}</div>` : '') + footO;
 }
 if (by === 'every') {
 const posE = (pid) => posGroupName((playersMap[pid] || {}).position);
@@ -30380,12 +30493,17 @@ const g = shownDelta(R.actualPts, R.optimalPts); return g > 0
 const leagueCard = (l) => (heldNow = (l.input && l.input.heldOf) || null, tepNow = !!(l.input && l.input.tep), lockNow = (l.input && l.input.lockOf) || null, `<div class="card rounded-xl overflow-hidden lu-card"><div class="lu-ch"><span class="lu-ln">${leagueLink(l.lid, esc(l.name))}</span>${gapHtml(l.result)}<span data-team-roster="${l.lid}~${ss.myUserId}" class="go-ink text-xs">See the lineup →</span></div>${strip('Set starter')}${openRows(l).map(d => row(d)).join('')}</div>`);
 const cards = open.map(leagueCard);
 const body = cards.length ? `<div class="lu-cols${by === 'opinions' ? ' so' : ''}">${cards.join('')}</div>` : '';
+const outCards = outFold(outs.reduce((s, l) => s + l.result.open, 0), 'call', `<div class="lu-cols${by === 'opinions' ? ' so' : ''}">${outs.map(leagueCard).join('')}</div>`);
+const taxiRows = scored.flatMap(l => (l.taxi || []).map(c => ({ l, c })));
+const nameDoor = (pid) => `<b data-pid="${esc(pid)}">${esc(playerName(pid))}</b>`;
+const taxiBlock = !taxiRows.length ? '' : `<div class="lu-taxi"><h3>On your taxi squad <small>would start, but every pull costs you a roster spot, so none of these is in the count above</small></h3>${taxiRows.map(({ l, c }) =>
+`<p data-lu-taxi="${esc(l.lid)}|${esc(c.pid)}">${leagueLink(l.lid, esc(l.name))} · ${nameDoor(c.pid)} ${c.over ? `over ${nameDoor(c.over)}` : 'into a seat nobody else can fill'} <span class="num">+${c.gain.toFixed(1)}</span> projected${c.why ? ` · ${esc(lineupsWhyTxt(c.why, surname, c.over).replace(/ · \+[\d.]+ projected$/, ''))}` : ''}<small>${esc(lineupsTaxiCostTxt(l.taxiCost, playerName))}</small></p>`).join('')}</div>`;
 const settledLine = settled.length ? `<p class="lu-settled">Nothing open in <b>${settled.length}</b> league${settled.length === 1 ? '' : 's'}: ${settled.map(l => leagueLink(l.lid, esc(l.name))).join(' · ')}</p>` : '';
 const footer = lineupsFootHtml(wk) + `<p class="lu-foot">${lineupsVoiceFoot(V, window.ANALYSTS_META)}</p>`
 + (by !== 'opinions' && !lineupsFieldReady(window.FIELD, wk) ? `<p class="lu-foot">${lineupsFieldFoot(window.FIELD, window.FIELD_META, wk, ensureField.state === 'loading')}</p>` : '')
 + (by === 'opinions' ? `<p class="lu-foot">${lineupsPanelFoot(VP, window.ANALYSTS)}</p><p class="lu-foot">${lineupsFieldFoot(window.FIELD, window.FIELD_META, wk, ensureField.state === 'loading')}</p>` : '');
 const scorecard = by === 'opinions' ? lineupsScorecardHtml(lineupsScorecardModel(window.SCORECARD, window.SCORECARD_META), ensureScorecard.state === 'loading') : '';
-return header + body + settledLine + scorecard + (skipped ? `<div class="lu-skipped space-y-0.5">${skipped}</div>` : '') + footer;
+return header + body + taxiBlock + outCards + settledLine + scorecard + (skipped ? `<div class="lu-skipped space-y-0.5">${skipped}</div>` : '') + footer;
 }, { allTime: true });
 }
 const EXP_ST = { S: ['■', 'starter', 'set starter'], B: ['·', 'bench', 'bench'], R: ['R', 'IR', 'IR'], T: ['T', 'taxi', 'taxi'],
@@ -32382,6 +32500,7 @@ if (!applyTableSort(table, idx, asc, headRow)) return;
 sortState.activeTable = { key: tableSortKey(table), idx, asc };
 if (table.hasAttribute('data-sort-rerender')) renderContent();
 });
+document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.matches && d.matches('details[data-lu-outs]')) selection.lineupsOutOpen = d.open; }, true);
 document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.matches && d.matches('details[data-mgr-notif]')) selection.portfolioMgrNotif = d.open; }, true);
 window.addEventListener('popstate', () => onRouteEvent(true));
 window.addEventListener('hashchange', () => onRouteEvent(false));
@@ -33375,7 +33494,7 @@ if (boot) loadUser(boot);
     // The big reads (that list, next week's projections) start once the page has something up: before that they slow the small ones down.
     const drawn = () => new Promise(done => {
       const t0 = Date.now(), look = setInterval(() => {
-        const up = onGameDay() ? document.querySelector('#content .gd-card') : !canJudge() || (ss.loaded && !document.querySelector('#content .spinner'));   // nothing to draw from: the page is waiting for the list
+        const old = document.getElementById('phone-last'), up = !old && onGameDay() ? document.querySelector('#content .gd-card') : !canJudge() || (!old && ss.loaded && !document.querySelector('#content .spinner'));   // nothing to draw from: the page is waiting for the list
         if (!up && Date.now() - t0 < 12000) return;
         clearInterval(look); done();
       }, 100);
@@ -33467,15 +33586,24 @@ if (boot) loadUser(boot);
       return `<span class="gd-nm" title="${full}">${(right ? who.reverse() : who).join(' ')}${tags}</span><span class="gd-ln">${long ? playerPos + ' ' : ''}${opts.linePre || ''} ${line}</span>${opts.afterLine || ''}`;
     };
 
+    // Leagues he can't win: out of the top 3 by the desktop's own proof (Game Day's "Show eliminated"), or ticked on Game Day as one he
+    // isn't trying to win. Lineups folds them at the bottom, and Game Day's red box leaves them out (his calls, 2026-12-31).
+    const isOut = (lid, week) => {
+      const ov = ss.overviewByLeague[lid]; if (isAside(String(lid))) return true;
+      return !!ov?.league && !readFailed(ov) && !!gameDayOutOfTop3({ rosters: ov.rosters, league: ov.league, winners: ov.winnersBracket, myRid: rosterOfUser(ov.rosters, ss.myUserId)?.roster_id, week });
+    };
+    const deskCant = gameDayCantRows;
+    gameDayCantRows = rows => deskCant(rows.filter(r => !isOut(r.lid, Math.max(1, Math.min(18, displayWeekNow())))));
+
     // 6. Lineups (2026-12-30; picked from mockups/LINEUPS-PHONE-DECISIONS.html). Two tabs, By league and Slot order, and no
     //    links out. By league is a box per league in the desktop's order (his call, 2026-12-31; for a day it
     //    was by next kickoff), and one line per change; a tap opens that change's cards. The desktop decides
     //    everything (who is listed, whose seat he takes, why, the slides, every lock and count): the lines read its own decision
     //    rows, and a change is gone once the lineup read has it.
     const LU = 'all/lineups', luDesk = VIEW_RENDERERS[LU], deskCard = duelCardHtml, deskVoice = lineupsVoiceHtml, luGatherDesk = lineupsGatherInput;
-    let luDrawing = false, aboutOpen = false, keepsOpen = false, luGather = null, luCards = new Map();
+    let luDrawing = false, aboutOpen = false, keepsOpen = false, outsOpen = false, taxiOpen = null, luGather = null, luCards = new Map();
     const luOpen = new Set();                                                 // the lines he has open: a re-read redraws the page
-    lineupsGatherInput = function () { const g = luGatherDesk.apply(this, arguments); if (luDrawing) luGather = g; return g; };
+    lineupsGatherInput = function () { const g = luGatherDesk.apply(this, arguments); for (const l of g.leagues) if (l.result && isAside(String(l.lid))) { l.out = l.out || 'ticked'; l.taxi = []; } if (luDrawing) luGather = g; return g; };
     // One line of ranks: each list named once, his rank at his position, then its FLEX rank. No links: a rank is too small to
     // tap, and a miss would open YouTube. A list with him on neither is one dash.
     lineupsVoiceHtml = function (cells) {
@@ -33563,6 +33691,8 @@ if (boot) loadUser(boot);
       k.textContent = n; k.nextElementSibling.textContent = `${what}${n === 1 ? '' : 's'}${what === 'change' ? ' to make' : ''}`;
       root.querySelector('.lu-ctx').innerHTML = [rest && `${rest} ${n ? 'more ' : ''}to check`, isFinite(next) && `next lock <b>${gameDayEscape(lineupsLockLabel(next)).replace(/ /g, '&nbsp;')}</b>`].filter(Boolean).join(' · ').replace(/^n/, 'N');
     };
+    // The leagues he is out of, under one line at the end.
+    const outsHtml = (n, count, what, inner) => !n ? '' : `<details class="lup-keeps lup-outs"${outsOpen ? ' open' : ''}><summary>${count} ${what}${count === 1 ? '' : 's'} in ${n} league${n === 1 ? '' : 's'} you’re out of</summary>${inner}</details>`;
     // Slot order the same way: one line per player who moves, and who then takes the slot he leaves. The desktop's card and its reason open under it.
     const drawMoves = root => {
       const cards = [...root.querySelectorAll('.lu-card')], boxes = [], S = s => gameDayEscape(DUEL_SLOT_SHORT[s] || s), nm = pid => gameDayEscape(phoneName(pid)), at = k => gameDayEscape(lineupsLockLabel(k).replace(/ CT$/, '')); luCards = new Map();
@@ -33570,18 +33700,19 @@ if (boot) loadUser(boot);
       for (const c of cards) {
         const l = luGather.leagues.find(x => String(x.lid) === c.querySelector('[data-team-roster]')?.dataset.teamRoster.split('~')[0]), rows = l?.input ? lineupSlotOrder(l.input).rows : [], dus = [...c.querySelectorAll(':scope > .lu-mv')];
         if (!rows.length || rows.length !== dus.length) return 0;
-        boxes.push({ name: l.name, rows: rows.map((r, i) => { const key = `so|${l.lid}|${r.pid}`; luCards.set(key, () => dus[i].querySelector('.lu-st').outerHTML + (dus[i].nextElementSibling?.matches('.lu-why') ? dus[i].nextElementSibling.outerHTML : '')); return { ...r, key }; }) });
+        boxes.push({ name: l.name, out: isOut(l.lid, projectionWeek()), rows: rows.map((r, i) => { const key = `so|${l.lid}|${r.pid}`; luCards.set(key, () => dus[i].querySelector('.lu-st').outerHTML + (dus[i].nextElementSibling?.matches('.lu-why') ? dus[i].nextElementSibling.outerHTML : '')); return { ...r, key }; }) });
       }
       const line = r => {
         const f = r.frees, open = luOpen.has(r.key), then = f ? [...f.via, { pid: f.pid, slot: f.slot }].map(v => `${nm(v.pid)} to ${S(v.slot)}`).join(', ') : '';
         return `<details class="lup-d" data-lk="${gameDayEscape(r.key)}"${open ? ' open' : ''}><summary><span class="lup-ln change">${duelTileHtml(r.to, null)}<span><span class="lup-w"><b>${nm(r.pid)}</b>${injuryTag(playersMap[r.pid] || {})} from ${S(r.from)} to ${S(r.to)}</span>`
           + `<span class="lup-s"><i>${at(r.lock)}</i>${f ? ` · then ${then}` : ''}</span></span><span class="lup-n"></span></span></summary><div class="lup-in">${open ? luCards.get(r.key)() : ''}</div></details>`;
       };
-      const box = document.createElement('div'), all = boxes.flatMap(b => b.rows); box.className = 'lup-list';
-      box.innerHTML = boxes.map(b => `<div class="lup-box"><div class="lup-h"><b>${gameDayEscape(b.name)}</b></div>${b.rows.map(line).join('')}</div>`).join('');
-      cards[0].parentElement.replaceWith(box);
+      const box = document.createElement('div'), mine = boxes.filter(b => !b.out), outs = boxes.filter(b => b.out), all = mine.flatMap(b => b.rows); box.className = 'lup-list';
+      const draw = b => `<div class="lup-box"><div class="lup-h"><b>${gameDayEscape(b.name)}</b></div>${b.rows.map(line).join('')}</div>`;
+      box.innerHTML = mine.map(draw).join('') + outsHtml(outs.length, outs.flatMap(b => b.rows).length, 'slot move', outs.map(draw).join(''));
+      (cards[0].closest('.lu-outs') || cards[0].parentElement).replaceWith(box); root.querySelectorAll('.lu-outs,.lu-taxi').forEach(n => n.remove());
       headOf(root, all.length, 'slot move', 0, Math.min(...all.map(r => r.lock)));
-      return all.length;
+      return boxes.length;
     };
     const drawLines = root => {
       const cards = [...root.querySelectorAll('.lu-card')], boxes = []; luCards = new Map();
@@ -33590,7 +33721,7 @@ if (boot) loadUser(boot);
         const l = luGather.leagues.find(x => String(x.lid) === c.querySelector('[data-team-roster]')?.dataset.teamRoster.split('~')[0]), ds = l?.result?.decisions.filter(d => !d.locked) || [], dus = [...c.querySelectorAll(':scope > .lu-du')];
         if (!ds.length || ds.length !== dus.length) return 0;
         const xs = ds.flatMap((d, i) => luLines(l, d).map(x => { x.key = [l.lid, x.slot, x.b, x.a].join('|'); luCards.set(x.key, () => luCardsOf(dus[i], x)); return x; }));
-        boxes.push({ name: l.name, gap: c.querySelector('.lu-gap'), xs });
+        boxes.push({ name: l.name, out: isOut(l.lid, projectionWeek()), gap: c.querySelector('.lu-gap'), xs });
       }
       // Leagues in the desktop's order. In a league: the changes, then what to check, each in the desktop's row order.
       const rank = { change: 0, call: 1, none: 2, keep: 3 }, n = xs => xs.filter(x => x.how === 'change').length;
@@ -33601,13 +33732,19 @@ if (boot) loadUser(boot);
         if (b.gap?.classList.contains('z')) b.gap = null;                     // "best projected lineup": nothing to gain, so nothing to say
         b.keeps = b.xs.filter(settled); b.xs = b.xs.filter(x => !settled(x));
       }
-      const list = boxes.flatMap(b => b.xs), N = n(list), K = boxes.flatMap(b => b.keeps).length;
+      const mine = boxes.filter(b => !b.out), outs = boxes.filter(b => b.out && b.xs.length), list = mine.flatMap(b => b.xs), N = n(list), K = mine.flatMap(b => b.keeps).length, away = outs.flatMap(b => b.xs);
       const box = document.createElement('div'); box.className = 'lup-list';
-      box.innerHTML = boxes.filter(b => b.xs.length).map(b => `<div class="lup-box"><div class="lup-h"><span><b>${gameDayEscape(b.name)}</b><small>${n(b.xs) ? `${n(b.xs)} to change` : `${b.xs.length} to check`}</small></span>${b.gap?.outerHTML || ''}</div>${b.xs.map(luLineHtml).join('')}</div>`).join('')
-        + (K ? `<details class="lup-keeps"${keepsOpen ? ' open' : ''}><summary>${K} to leave as ${K === 1 ? 'it is' : 'they are'}</summary>${boxes.filter(b => b.keeps.length).map(b => `<div class="lup-k">${gameDayEscape(b.name)}</div>${b.keeps.map(luLineHtml).join('')}`).join('')}</details>` : '');
-      cards[0].parentElement.replaceWith(box);
+      const draw = b => `<div class="lup-box"><div class="lup-h"><span><b>${gameDayEscape(b.name)}</b><small>${n(b.xs) ? `${n(b.xs)} to change` : `${b.xs.length} to check`}</small></span>${b.gap?.outerHTML || ''}</div>${b.xs.map(luLineHtml).join('')}</div>`;
+      // The taxi squad: never a change to make. One line a player, with what the pull costs; open by itself only when a seat has nobody else.
+      const pulls = luGather.leagues.flatMap(l => (l.taxi || []).map(c => ({ l, c }))), hole = pulls.some(p => !p.c.over);
+      const taxi = !pulls.length ? '' : `<details class="lup-keeps lup-taxi"${taxiOpen ?? hole ? ' open' : ''}><summary>${pulls.length} on your taxi squad would start, at a cost</summary>${pulls.map(({ l, c }) =>
+        `<div class="lup-tx"><span class="lup-w"><b data-pid="${gameDayEscape(c.pid)}">${gameDayEscape(phoneName(c.pid))}</b> ${c.over ? `over ${gameDayEscape(phoneName(c.over))}` : 'into a seat nobody else can fill'}</span><span class="lup-n">+${c.gain.toFixed(1)}</span><span class="lup-s">${gameDayEscape(l.name)} · ${gameDayEscape(lineupsTaxiCostTxt(l.taxiCost, phoneName))}</span></div>`).join('')}</details>`;
+      box.innerHTML = mine.filter(b => b.xs.length).map(draw).join('') + taxi
+        + (K ? `<details class="lup-keeps"${keepsOpen ? ' open' : ''}><summary>${K} to leave as ${K === 1 ? 'it is' : 'they are'}</summary>${mine.filter(b => b.keeps.length).map(b => `<div class="lup-k">${gameDayEscape(b.name)}</div>${b.keeps.map(luLineHtml).join('')}`).join('')}</details>` : '')
+        + outsHtml(outs.length, n(away) || away.length, n(away) ? 'change' : 'call', outs.map(draw).join(''));
+      (cards[0].closest('.lu-outs') || cards[0].parentElement).replaceWith(box); root.querySelectorAll('.lu-outs,.lu-taxi').forEach(n => n.remove());
       headOf(root, N, 'change', list.length - N, Math.min(...list.map(x => x.lock)));
-      return list.length + K;
+      return boxes.length;
     };
     // Which lists have nothing this week, in words instead of a hover.
     const noListYet = face => {
@@ -33662,7 +33799,7 @@ if (boot) loadUser(boot);
     document.addEventListener('toggle', e => {                                // a re-read redraws the page: what he opened stays open
       const d = e.target;
       if (d.matches?.('.lup-about')) aboutOpen = d.open;
-      if (d.matches?.('.lup-keeps')) keepsOpen = d.open;
+      if (d.matches?.('.lup-taxi')) taxiOpen = d.open; else if (d.matches?.('.lup-outs')) outsOpen = d.open; else if (d.matches?.('.lup-keeps')) keepsOpen = d.open;
       if (!d.matches?.('.lup-d')) return;
       const k = d.dataset.lk, box = d.querySelector('.lup-in');
       if (d.open) { luOpen.add(k); if (!box.firstChild && luCards.has(k)) box.innerHTML = luCards.get(k)(); } else luOpen.delete(k);
@@ -33740,6 +33877,7 @@ if (boot) loadUser(boot);
       const pop = document.querySelector(`#chip-pop [data-chip-pick="${lid}"] .sub`), card = document.querySelector(`#content [data-wvp-card="${lid}"]`);
       if (m && pop) pop.textContent = onList(m);
       if ((m || broke) && card) { card.outerHTML = leagueCard({ lid, l: ss.leagues.find(l => l.league_id === lid), m, broke }); if (!queue.size) { const n = document.getElementById('wvp-free'); if (n) n.textContent = freeSomewhere(); } }
+      if (!queue.size && document.getElementById('phone-last')) setTimeout(renderContent, 0);
       setTimeout(work, 0);
     };
     const onHand = lid => {
@@ -33771,25 +33909,33 @@ if (boot) loadUser(boot);
       ensureNflState().then(() => { const w = wvWeek(); return Promise.all([w.projMap || ensureWeeklyProjections(CURRENT_SEASON, w.projWeek), !w.pick || w.actMap || ensureWeeklyStats(CURRENT_SEASON, w.pick.week)]); })])])
       .then(() => { wvIn = true; redrawAll(); });
     const posMark = p => `<span class="wvp-p" style="color:var(--pos-${esc(String(p || 'other').toLowerCase())},var(--tx2))">${esc(p || '')}</span>`;
+    // Can he be added now, or does it take a claim? The desktop's own rule (waiverWireOf), and its words.
+    const readDrops = () => ensureWaiverDrops(redrawAll), leagueOf = lid => ss.overviewByLeague[lid]?.league;
+    const wireOf = (lid, pid) => waiverWireFor(leagueOf(lid), pid), wireAt = waiverWireAt;
+    const wireLine = w => w?.open ? `<span class="wvp-open">Add now</span>, until ${wireAt(w.until)}` : waiverWireTxt(w);
+    const wireRow = (w, league) => { const own = waiverWireOwn(w, league); return own && `<b>${own}</b>`; };
+
     // A pickup whose game has started can't score for him this week, and his projection alone reads as if he could.
     const begun = (pid, wk) => { const k = kickoffLockOf(wk, ss.scoreboardByWeek[`${CURRENT_SEASON}|${wk}`]?.byKey || null)(pid); return k != null && k < Date.now(); };
     const ageYear = p => [p.age && `Age ${p.age}`, p.years_exp != null && (p.years_exp ? `Yr ${p.years_exp + 1}` : 'Rookie')];
-    const reasons = (e, m) => [begun(e.pid, m.ctx.projWeek) && '<b>His game has started</b>', ...(e.voice ? onLists(e.voice) : onLists(null, e.rank)), e.role && (e.role === 'rising' ? 'rising role' : 'new role'), e.actual != null && `${n1(e.actual)} in wk ${m.ctx.pick?.week}`, e.bye && 'on bye'].filter(Boolean).join(' · ')
+    const reasons = (e, m, wire) => [wire, ...(e.voice ? onLists(e.voice) : onLists(null, e.rank)), e.role && (e.role === 'rising' ? 'rising role' : 'new role'), e.actual != null && `${n1(e.actual)} in wk ${m.ctx.pick?.week}`, e.bye && 'on bye'].filter(Boolean).join(' · ')
       || ageYear(e.p).filter(Boolean).join(' · ');
     // Two tabs over the same leagues: who helps this week, and who is worth the most to hold. Both show both numbers, and the one the
     // tab sorts by stands out. By value it is KTC's own order over every free agent, as on the league's own list.
     let wvFace = 'week';
-    const holds = m => m.args.pool.filter(e => e.k?.value > 0).sort((a, b) => b.k.value - a.k.value).slice(0, 2).map(e => ({ ...e, name: playerName(e.pid), pos: posGroupName(e.p.position), value: e.k.value }));
-    const holdWhy = e => [...ageYear(e.p), e.k.mom30 != null && `${pgMv(e.k.mom30)} in 30 days`].filter(Boolean).join(' · ');
+    const holds = m => m.args.pool.filter(e => e.k?.value > 0).sort((a, b) => b.k.value - a.k.value).slice(0, 3).map(e => ({ ...e, name: playerName(e.pid), pos: posGroupName(e.p.position), value: e.k.value }));
+    const holdWhy = (e, m, wire) => [wire || (begun(e.pid, m.ctx.projWeek) && '<b>His game has started</b>'), ...ageYear(e.p), e.k.mom30 != null && `${pgMv(e.k.mom30)} in 30 days`].filter(Boolean).join(' · ');
     const leagueCard = ({ l, lid, m, failed, broke }) => {
       const name = `<b>${esc(leagueName(l))}</b>`, hold = wvFace === 'value';
       if (!m) return `<section class="wvp-card${failed || broke ? '' : ' wait'}" data-wvp-card="${esc(lid)}"><div class="wvp-h">${name}</div><p class="wvp-d">${failed ? 'Couldn’t read this league from Sleeper. Trying again in half a minute.' : broke ? 'Something went wrong with this league. Reload to try again.' : 'Reading this league…'}</p></section>`;
-      const drops = toDrop(m), top = !hold ? m.targets.slice(0, 2) : m.market ? holds(m) : [], room = roomIn(m), none = noDrop(m);
+      // This week: only players who can still score for him, so not one whose game has started, or plays before a claim on him would run.
+      const wire = wireOf(lid), wires = new Map(), w = e => { const k = String(e.pid); if (!wires.has(k)) wires.set(k, wireOf(lid, k)); return wires.get(k); }, started = e => begun(e.pid, m.ctx.projWeek);
+      const top = hold ? m.market ? holds(m) : [] : m.targets.filter(e => !started(e) && !w(e)?.late).slice(0, 2), drops = toDrop(m), room = roomIn(m), none = noDrop(m);
       const num = (v, label, cls, i) => `<span class="wvp-v ${cls}">${v}${i ? '' : `<small>${label}</small>`}</span>`;
-      const empty = !hold ? m.ctx.projMap ? 'No free agent stands out here.' : `No pickups to name without week ${m.ctx.projWeek}’s projections.` : !m.market ? 'A redraft league: nobody is held for his value.' : ktcReady() ? 'KTC has no value for anyone free here.' : 'The KTC values didn’t load with this page. Reload to try again.';
+      const empty = !hold ? m.targets.length ? m.targets.every(started) ? 'Every pickup here has already played or started.' : 'No pickup here can be added before his game.' : m.ctx.projMap ? 'No free agent stands out here.' : `No pickups to name without week ${m.ctx.projWeek}’s projections.` : !m.market ? 'A redraft league: nobody is held for his value.' : ktcReady() ? 'KTC has no value for anyone free here.' : 'The KTC values didn’t load with this page. Reload to try again.';
       const who = e => `<b>${esc(phoneName(e.pid))}</b>${hold && m.market ? ` ${e.value ? e.value.toLocaleString() : 'no value'}` : ''}`;
-      return `<section class="wvp-card" data-wvp-card="${esc(lid)}"><button type="button" class="wvp-h" data-wvp-open="${esc(lid)}"><span>${name}${room && room !== 'roster full' ? ` <small>${room}</small>` : ''}</span><i>See all ›</i></button>`
-        + (top.map((e, i) => `<button type="button" class="wvp-r" data-wvp-pid="${esc(e.pid)}" data-wvp-lid="${esc(lid)}">${posMark(e.pos)}<span><span class="wvp-nm">${esc(e.name)} <i>${esc(e.p.team || '')}</i>${injuryTag(e.p)}</span><span class="wvp-why">${hold ? holdWhy(e) : reasons(e, m)}</span></span>`
+      return `<section class="wvp-card" data-wvp-card="${esc(lid)}"><button type="button" class="wvp-h" data-wvp-open="${esc(lid)}"><span>${name}<small class="wvp-wire">${[wireLine(wire), room !== 'roster full' && room].filter(Boolean).join(' · ')}</small></span><i>See all ›</i></button>`
+        + (top.map((e, i) => `<button type="button" class="wvp-r" data-wvp-pid="${esc(e.pid)}" data-wvp-lid="${esc(lid)}">${posMark(e.pos)}<span><span class="wvp-nm">${esc(e.name)} <i>${esc(e.p.team || '')}</i>${injuryTag(e.p)}</span><span class="wvp-why">${(hold ? holdWhy : reasons)(e, m, wireRow(w(e), wire))}</span></span>`
           + `${num(n1(e.proj), 'proj.', hold ? 'lo' : '', i)}${m.market ? num(e.value ? e.value.toLocaleString() : '—', 'KTC', hold ? 'k' : 'k lo', i) : '<span></span>'}</button>`).join('') || `<p class="wvp-d">${empty}</p>`)
         + (!m.args.roster ? '<p class="wvp-d">You have no roster in this league</p>' : drops.length ? `<p class="wvp-d">Could drop ${drops.slice(0, 2).map(who).join(', ')}${drops.length > 2 ? ` +${drops.length - 2}` : ''}</p>` : /^Can/.test(none) ? `<p class="wvp-d">${none}</p>` : '') + '</section>';
     };
@@ -33800,7 +33946,7 @@ if (boot) loadUser(boot);
     };
     VIEW_RENDERERS[WVA] = function () {
       askAll();
-      if (wvIn) { waiverKickWeekLoads(wvWeek(), redrawAll); if (!ss.trending) waiverKickOnce('wvp|trending', ensureTrending, redrawAll); }
+      if (wvIn) { readDrops(); waiverKickWeekLoads(wvWeek(), redrawAll); if (!ss.trending) waiverKickOnce('wvp|trending', ensureTrending, redrawAll); }
       if (!wvIn || !ss.trending || !canJudge()) return loadingHtml('Loading pickups…');
       const all = ss.leagues.map(l => {
         const lid = l.league_id, ov = ss.overviewByLeague[lid], failed = readFailed(ov);
@@ -33813,8 +33959,9 @@ if (boot) loadUser(boot);
       const v = all.find(x => x.m)?.m.voices;
       const tab = (k, t) => `<button type="button" data-wvp-face="${k}" class="${wvFace === k ? 'on' : ''}" aria-pressed="${wvFace === k}">${t}</button>`;
       return `<div class="wvp-page"><div class="seg">${tab('week', 'This week')}${tab('value', 'Dynasty value')}</div>${unreadLine()}${all.map(leagueCard).join('')}`
-        + `<details class="lup-about"${aboutOpen ? ' open' : ''}><summary>About this page</summary><p><b>This week</b>: each league’s two best pickups, projected in its own scoring. A player on a waiver list or with a new or rising role comes first, then the highest projection, then last week’s points.</p>`
-        + `<p><b>Dynasty value</b>: the two free agents KTC prices highest in that league’s format. ${WAIVER_KEEP.market.toLocaleString()} is the line for holding a player for his value alone.</p>`
+        + `<details class="lup-about"${aboutOpen ? ' open' : ''}><summary>About this page</summary><p><b>This week</b>: each league’s two best pickups, projected in its own scoring. A player on a waiver list or with a new or rising role comes first, then the highest projection, then last week’s points. A player whose game has started, or who plays before a claim on him would run, isn’t here.</p>`
+        + `<p><b>Dynasty value</b>: the three free agents KTC prices highest in that league’s format. ${WAIVER_KEEP.market.toLocaleString()} is the line for holding a player for his value alone.</p>`
+        + '<p><b>Add now</b> means no claim is needed, until the time shown. Sleeper doesn’t publish this. It is worked out from each league’s waiver days, the player’s last game and his last drop, and it was right on 99% of this season’s adds in your leagues.</p>'
         + `<p><b>Could drop</b> names bench players with no reason to keep them: no waiver list, no new role, KTC under ${WAIVER_KEEP.market.toLocaleString()}, under ${WAIVER_KEEP.projected} points projected and under ${WAIVER_KEEP.scored} last week. A player who is hurt or on bye isn’t named.</p>${v ? `<p>${listDates(v)} <span id="wvp-free">${freeSomewhere()}</span></p>` : ''}</details></div>`;
     };
 
@@ -33853,13 +34000,15 @@ if (boot) loadUser(boot);
         : line('n', t.bb ? `He wouldn’t count in ${your} best-ball lineup` : `He wouldn’t start for ${you}`, bye || t.need == null ? proj : `${close ? proj.replace(n1(e.proj), e.proj.toFixed(2)) : proj}; he’d need ${close ? t.need.toFixed(2) : n1(t.need)}`);
       const hold = !m.market ? line('o', 'KTC value doesn’t matter here', 'This is a redraft league') : !ktcReady() ? line('o', 'No KTC values', 'They didn’t load with this page')
         : line(k >= WAIVER_KEEP.market ? 'y' : 'n', k >= WAIVER_KEEP.market ? 'Worth holding for his value' : 'Not worth holding for his value', k ? `KTC ${k.toLocaleString()}. The line is ${WAIVER_KEEP.market.toLocaleString()}` : 'KTC has no value for him');
+      const wire = wireOf(at.lid, at.pid), get = !wire ? '' : wire.open ? line('y', 'Add him now', `No claim needed until ${wireAt(wire.until)}`)
+        : line('o', `Needs a claim, which runs ${wireAt(wire.run)}`, wire.late ? `That is after his week ${wk} game` : begun(at.pid, wk) ? 'His game has started, so he is on waivers until then' : 'He can’t be added before then');
       const said = [...words(e.voice).map(w => w.replace(' #', ' pickup #')), ...words(e.vrank)].join(' · ');
       const lists = !m.voices.speaks ? line('o', `No waiver list for week ${wk} yet`, said || '—') : line(e.voice ? 'y' : 'n', e.voice ? 'On a waiver list' : 'Not on a waiver list', said || 'No rank this week either');
       const shown = drops.length > 5 ? drops.slice(0, 4) : drops, room = roomIn(m) + (m.blocked || m.space == null ? '' : m.space > 0 ? ' · no drop needed' : m.space < 0 ? ` · drop ${1 - m.space} to add him` : '');
       const top = sheet.querySelector('.wvp-panel')?.scrollTop || 0;
       sheet.innerHTML = `<div class="wvp-shade" data-wvp-x></div><div class="wvp-panel" role="dialog" aria-modal="true" aria-label="${last(e.pid)}" tabindex="-1">
         <div class="wvp-ph"><div><b>${last(e.pid)}</b> <span>${esc(posGroupName(e.p.position) || '')} · ${esc(e.p.team || 'no team')}</span>${injuryTag(e.p)}</div><button type="button" data-wvp-x aria-label="Close">✕</button></div>
-        ${start}${hold}${lists}
+        ${get}${start}${hold}${lists}
         ${roster ? `<h3><span>${!drops.length ? noDrop(m, your) : m.space > 0 ? `Who ${mine ? 'you' : 'they'} could drop` : 'Who to drop for him'}</span><small>${room}</small></h3>` : ''}
         ${shown.map(d => `<button type="button" class="wvp-r" data-wvp-full="${esc(d.pid)}">${posMark(d.pos)}<span><span class="wvp-nm">${esc(d.name)}${injuryTag(d.p)}</span><span class="wvp-why">${!t || t.noGame ? esc(d.p.team || 'no team') : t.inBest(d.pid) ? `in ${your} best lineup` : t.bb ? 'wouldn’t count' : 'wouldn’t start'}</span></span>`
           + `<span class="wvp-v">${n1(d.proj)}<small>projected</small></span><span class="wvp-v k">${d.value ? d.value.toLocaleString() : '—'}<small>KTC</small></span></button>`).join('')}
@@ -33909,7 +34058,8 @@ if (boot) loadUser(boot);
 
       // One list and no tabs: the way back to every league, how many are free, and About.
       const drops = toDrop(wvSeen), them = scope.userId === ss.myUserId ? 'your' : 'their', some = tools.querySelector('.wv-chip.on:not([data-teamwaiver-pos=all])') || selection.teamWaiverFilter;
-      const top = el('div', 'wvp-top', `<button type="button" class="wvp-btn" data-wvp-all>‹ All leagues</button><div class="wvp-t"><span><b>${wvPool.size.toLocaleString()}</b> free agent${wvPool.size === 1 ? '' : 's'}${some ? ' shown' : ''}</span><span>${drops.length ? `${drops.length} on ${them} bench to review` : /^Can/.test(noDrop(wvSeen)) ? 'no drops named yet' : `nobody on ${them} bench to review`}</span></div>`
+      const wire = wireLine(wireOf(scope.leagueId));
+      const top = el('div', 'wvp-top', `<button type="button" class="wvp-btn" data-wvp-all>‹ All leagues</button><div class="wvp-t"><span><b>${wvPool.size.toLocaleString()}</b> free agent${wvPool.size === 1 ? '' : 's'}${some ? ' shown' : ''}</span><span>${wire || (drops.length ? `${drops.length} on ${them} bench to review` : /^Can/.test(noDrop(wvSeen)) ? 'no drops named yet' : `nobody on ${them} bench to review`)}</span></div>`
         + `<button type="button" class="wvp-btn" data-wvp-about aria-expanded="${wvAbout}" aria-controls="wvp-about">About</button>`);
       seg.parentElement.replaceWith(top); top.after(about);
       const unread = unreadNow(); about.insertAdjacentHTML('afterend', unreadLine());
@@ -34023,6 +34173,14 @@ if (boot) loadUser(boot);
       try { localStorage.setItem(TICKS, JSON.stringify([...ticks])); } catch (_) {}
       redrawLeague(lid);
     });
+
+    // Positions: his opponent where his own team was, and no kickoff time under a single picked kickoff, which the button above says already.
+    const deskCell = gameDayPlayerCell;
+    gameDayPlayerCell = function (m, right, gathered, off, opts = {}) {
+      const html = deskCell.apply(this, arguments), g = m?.game; if (opts.rail !== true || !g || off) return html;
+      const own = playersMap[m.pid]?.team, opp = own === g.home ? `vs ${g.away}` : `@ ${g.home}`, win = _gdModel?.win, one = m.st === 'pre' && Array.isArray(win) && win.length === 1 && m.kick === m.game.kick && String(win[0]) === String(m.kick);
+      return html.replace(/(<span class="gd-tm">)[^<]*/, (_, a) => a + esc(opp)).replace(/<span class="gdp-context">([\s\S]*?)(?=<span|<\/span>)/, (all, txt) => one ? all.replace(txt, '') : all.replace(txt, txt.replace(`${esc(opp)} · `, '').replace(`${esc(opp)} `, '')));
+    };
 
     // To win's "View matchup" opens the desktop's matchup page, which doesn't fit a phone. That matchup is the league's board on
     // Leagues, so it opens there.
@@ -34180,6 +34338,48 @@ if (boot) loadUser(boot);
       return out;
     };
 
+    // 11. Opening on the last numbers (his pick, 2026-12-31). Each page's last finished drawing stays in this phone's storage with the time
+    //     its numbers are from. While the same page would show only "Loading…", it is there instead, dimmed to taps, with that time where
+    //     LIVE or the page's first line goes. The first real drawing replaces it. Never shown: another user's, another build's, one from
+    //     before this NFL week (they turn on Tuesday), or one whose last read had failed. An error always takes its place.
+    const chipRow = document.getElementById('context-chip');
+    const LAST = 'ss_phone_last:', real = new Set(), putContent = setContentHtml, opened = Date.now(), freshen = () => { if (document.getElementById('phone-last')) renderContent(); }; let saveDue = 0, partDue = 0;
+    const lastPage = () => onPhonePage() && scope.level === 'all' ? scope.view : null, who = () => document.getElementById('username').value.trim().toLowerCase();
+    const reading11 = html => /^\s*<p class="text-gray-500 text-sm text-center py-10"><span class="spinner/.test(html) || /class="wvp-card wait"/.test(html);
+    const keepLast = () => {
+      const view = lastPage(), box = document.getElementById('content'); if (!view || !real.has(view) || (view === 'waivers' && wvFace !== 'week') || document.getElementById('phone-last') || box.querySelector('.spinner,.gd-warn,.wvp-card.wait,.wvp-miss,#phone-first')) return;
+      const t = document.createElement('template'); t.innerHTML = box.innerHTML;
+      const said = (t.content.querySelector('.gd-upd')?.textContent.match(/(\d+:\d\d [AP]M) CT\s*$/) || [])[1];
+      for (const n of t.content.querySelectorAll('*')) for (const a of [...n.attributes]) if (a.name === 'id' || a.name.startsWith('data-') || a.name === 'title') n.removeAttribute(a.name);
+      t.content.querySelectorAll('.gd-refresh').forEach(n => n.remove());
+      try { localStorage.setItem(LAST + view, JSON.stringify({ who: who(), built: PHONE_META.built, hash: location.hash, at: Date.now(), said, head: chipRow.innerHTML, html: t.innerHTML })); } catch (_) {}
+    };
+    const lastOf = view => {
+      let v = null; try { v = JSON.parse(localStorage.getItem(LAST + view)); } catch (_) {}
+      const week = waiverHourMarks(Date.now()).findLast(r => r.d === 'Tue' && r.h === 3 && r.t <= Date.now())?.t;
+      return v && v.who === who() && v.built === PHONE_META.built && v.hash === location.hash && v.at >= week && v.at <= Date.now() ? v : null;
+    };
+    setContentHtml = function (html) {
+      // Lineups draws league by league while it reads: the last whole page stays until this one is whole, eight seconds at most.
+      const view = lastPage(), part = view === 'lineups' && !real.has(view) && /class="spinner/.test(html) && Date.now() - opened < 8000, wait = !!view && (reading11(html) || (part && !!lastOf(view)));
+      if (part && !partDue) partDue = setTimeout(freshen, 8100 - (Date.now() - opened));
+      if (wait && !real.has(view)) {
+        if (document.getElementById('phone-last')?.dataset.view === view) return;
+        const v = lastOf(view);
+        if (v) {
+          const day = d => new Date(d).toLocaleDateString('en-US', { timeZone: SLATE_TZ, weekday: 'short' }), time = v.said || new Date(v.at).toLocaleTimeString('en-US', { timeZone: SLATE_TZ, hour: 'numeric', minute: '2-digit' });
+          const line = `<div class="ph-last" role="status"><i></i><span>From ${day(v.at) === day(Date.now()) ? '' : day(v.at) + ' '}${time}. Updating…</span></div>`, meta = /(<div class="gd-head-meta">)[\s\S]*?<\/div>/;
+          putContent(`<div id="phone-last" data-view="${view}" inert>${meta.test(v.html) ? v.html.replace(meta, (_, a) => a + line + '</div>') : line + v.html}</div>`);
+          if (!chipRow.querySelector('.ph-t')) { chipRow.classList.remove('hidden'); chipRow.innerHTML = v.head; }
+          return;
+        }
+      }
+      const out = putContent.apply(this, arguments);
+      if (view && !wait && ss.loaded) { real.add(view); clearTimeout(saveDue); saveDue = setTimeout(keepLast, 3000); }
+      return out;
+    };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keepLast(); });
+
     // The desktop warms every view after a load, a crawl of the whole network included. A phone needs three pages.
     warmCaches = function () {
       const token = ++warmToken, ids = ss.leagues.map(l => l.league_id);
@@ -34200,7 +34400,7 @@ if (boot) loadUser(boot);
     managerLink = (id, label) => label;
     // The header says where he is: the page and its week, or the way back from a page that opened on top. One league's waiver list
     // keeps the desktop's two menus, the league's and the manager's.
-    const deskChipRow = renderContextChip, PAGE = { gameday: 'Game Day', lineups: 'Lineups', waivers: 'Waivers' }, chipRow = document.getElementById('context-chip');
+    const deskChipRow = renderContextChip, PAGE = { gameday: 'Game Day', lineups: 'Lineups', waivers: 'Waivers' };
     const pageWeek = () => { if (!nflState) return ''; const w = scope.view === 'gameday' ? slateShownWeek() : scope.view === 'lineups' ? projectionWeek() : wvWeek().projWeek; return w ? `Week ${w}` : ''; };
     let weekDue = 0;
     renderContextChip = function () {
@@ -34226,7 +34426,8 @@ if (boot) loadUser(boot);
       box.onsubmit = e => { e.preventDefault(); const v = box.querySelector('input').value.trim(); if (v) { document.getElementById('username').value = v; loadUser(v); } };
     }
     showLoadError = (name, err) => firstForm(name, loadUserErrorFace(err));
-    if (!ss.loaded && !ss.loading) firstForm();
+    // Without a signal the first load can fail before this line runs: it is tried again, so the box says why instead of asking his name as if new.
+    if (!ss.loaded) { const known = document.getElementById('username').value.trim(); if (ss.loading) setContentHtml(loadingHtml('Loading your leagues…')); else if (known) loadUser(known); else firstForm(); }
     const day = s => new Date(s.length > 10 ? s : s + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     const note = document.createElement('div');
     note.style.cssText = 'padding:8px 10px;font-size:12px;color:var(--tx3);line-height:1.5';
