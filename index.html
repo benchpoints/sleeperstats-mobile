@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SleeperStats</title>
-<script>window.PHONE_META = {"built": "2027-01-01T16:32", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2027-01-01", "playersBytes": 14765434, "values": "2026-12-31"};
+<script>window.PHONE_META = {"built": "2027-01-02T02:40", "builder": "build_phone.py", "data_through": "2026-12-31", "ktc": "2026-12-31", "analysts": "2026-12-31T18:16:31", "names": "2027-01-02", "playersBytes": 14762828, "values": "2026-12-31"};
 window.WAIVERS = {"decode": {"schemes": {"A": ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"], "B": ["Mon", "Sun", "Sat", "Fri", "Thu", "Wed", "Tue"]}, "oddMask": 10922, "evenMask": 5461, "inSeasonSkip": ["Mon", "Tue"]}};</script>
 <script>(() => {
 const own = /^#u=([^&]+)$/.exec(location.hash), any = own || /[?&]u=([^&]+)/.exec(location.hash);
@@ -14,7 +14,7 @@ if (icon && /^#((all\/gameday|home\/home)\?)?u=[^&]+$/.test(location.hash)) hist
 else if (own) history.replaceState(null, '', '#home/home?u=' + own[1]);
 if (icon || !any) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
 })();</script>
-<script id="phone-names" src="player_names.js?v=20270101163209" async onerror="window.phoneNamesFailed = true"></script>
+<script id="phone-names" src="player_names.js?v=20270102023958" async onerror="window.phoneNamesFailed = true"></script>
 <script>(() => {
 const named = /[?&]u=([^&]+)/.exec(location.hash); let who = named ? decodeURIComponent(named[1]) : ''; try { who ||= localStorage.getItem('ss_phone_user') || ''; } catch (_) {}
 const API = 'https://api.sleeper.app', net = window.fetch.bind(window), early = new Map(), asked = new Set(), t0 = Date.now();
@@ -318,6 +318,7 @@ html.pull-own,html.pull-own body{overscroll-behavior-y:contain}
 .hm-r b{display:block;font-size:16px;line-height:21px;font-weight:600}
 .hm-r small{display:block;min-height:18px;font-size:13px;line-height:18px;color:var(--tx2)}
 .hm-r small em{font-style:normal;color:var(--up)}
+.hm-r small em.w{color:var(--warn)}
 .hm-r small.was,.hm-r small.was em{color:var(--tx3)}
 .hm-r i{font-style:normal;font-size:18px;color:var(--tx3)}
 .hm-at{min-height:18px;margin:8px 4px 0;font-size:12.5px;line-height:18px;color:var(--tx2)}
@@ -547,6 +548,7 @@ background:none;border:1px solid var(--hair-strong);border-radius:var(--r2);curs
 .ph-pos{font-style:normal;font-size:12px;font-weight:700}
 .ptr-with{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding-left:4px;font-size:14px;color:var(--tx2)}
 .ptr-with button{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:48px;padding:6px 12px;border:1px solid var(--hair);border-radius:12px;font-size:15px;line-height:19px;font-weight:600;text-align:left;overflow-wrap:anywhere;color:var(--tx1);background:var(--s1)}
+.ptr-with small{display:block;font-size:12.5px;line-height:17px;font-weight:400;color:var(--tx2)}
 .ptr-with i{flex:none;font-style:normal;color:var(--tx3)}
 .ptr-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .ptr-cols section{display:flex;flex-direction:column}
@@ -559,6 +561,7 @@ background:none;border:1px solid var(--hair-strong);border-radius:var(--r2);curs
 .ptr-it small,.ptr-row small{display:block;font-size:12.5px;line-height:17px;color:var(--tx2)}
 .ptr-it small .num{font-size:14px;font-weight:600;color:var(--gold)}
 .ptr-it select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.ptr-it .off b{color:var(--tx2)}
 .ptr-it .x{font-size:15px;color:var(--tx3)}
 .ptr-none{margin:0;padding:10px 10px 16px;font-size:13px;line-height:18px;color:var(--tx2)}
 .ptr-add{min-height:48px;margin-top:auto;border-top:1px solid var(--hair);font-size:15px;font-weight:600;color:var(--tx1)}
@@ -5127,9 +5130,9 @@ if (!location.hash) history.replaceState(null, '', '#home/home');
   </footer>
 
 
-<script src="ktc_data.js?v=20270101163209"></script>
+<script src="ktc_data.js?v=20270102023958"></script>
 
-<script src="analyst_data.js?v=20270101163209"></script>
+<script src="analyst_data.js?v=20270102023958"></script>
 
 <script>const BASE = 'https://api.sleeper.app/v1';
 const CURRENT_SEASON = '2026';
@@ -7457,7 +7460,7 @@ if (cb && !waiting.includes(cb)) waiting.push(cb);
 if (ensure.state === 'loading') return;
 ensure.state = 'loading';
 const s = document.createElement('script');
-s.src = src + '?v=' + '20270101163209';
+s.src = src + '?v=' + '20270102023958';
 const settle = () => {
 ensure.state = 'ready';
 if (meta) { try { registerSource(src, meta()); } catch (e) { console.warn('source meta failed', src, e); } }
@@ -8573,8 +8576,8 @@ const ahead = Number(live) > Number(constSeason);
 return {
 live: String(live), pinned: String(constSeason), ahead,
 text: ahead
-? `Sleeper is on the ${live} season; this app is pinned to ${constSeason} — your ${live} leagues won't show until CURRENT_SEASON is updated. A blank league list is this, not an account with no leagues.`
-: `This build is pinned to the ${constSeason} season but Sleeper still reports ${live}. Current-season views may be empty until ${constSeason} opens.`,
+? `Sleeper has started the ${live} season. This app still shows ${constSeason} and needs an update before your ${live} leagues appear. If the list of leagues is empty, that is why.`
+: `This app is set to ${constSeason}, and Sleeper is still on ${live}. Some pages may be empty until Sleeper starts ${constSeason}.`,
 };
 }
 function renderAppBanner() {
@@ -8585,7 +8588,7 @@ if (!n) { el.hidden = true; el.innerHTML = ''; return; }
 el.hidden = false;
 el.innerHTML = `<div class="rounded-lg px-3 py-2 mt-4 text-[12px]"
     style="color:var(--tx2);background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.35)">
-    <span class="font-semibold" style="color:#fbbf24">Season rollover:</span> <span id="app-banner-text"></span></div>`;
+    <span class="font-semibold" style="color:#fbbf24">New season:</span> <span id="app-banner-text"></span></div>`;
 const t = el.querySelector('#app-banner-text');
 if (t) t.textContent = n.text;
 }
@@ -18248,7 +18251,7 @@ got: [A ? `${A} gets` : 'You get', 'var(--up)'],
 gave: [A ? `${A} sends` : 'You send', 'var(--dn)'],
 word: (who) => who === 'fair' ? 'Fair' : who === 'you' ? (A ? `Favors ${A}` : 'Favors you') : `Favors ${bHandle}`,
 color: tradeVerdictInk,
-behind: (who) => who === 'you' ? `${bHandle}’s` : (A ? `${A}’s` : 'your'),
+even: (who, n) => `To even it out, ${A ? `${who === 'you' ? A : bHandle} sends` : who === 'you' ? 'send' : 'ask for'} about ${n} more.`,
 };
 }
 function tcDeskReduce(st, act) {
@@ -18402,7 +18405,7 @@ const fairClause = (tcRegime().market && st.loadedCls) ? ` — sits where real $
 const even = !nLoaded ? 'Click players or picks on each side to build a trade.'
 : !v ? `Click players or picks on ${loadedB.length ? (aIsMe ? 'your' : `${aH}’s`) : `${bH}’s`} side — or take a completion below.`
 : v.who === 'fair' ? `Within KTC’s 5% band${fairClause}.`
-: `Add a player worth <b>~${fmtN(v.toEven)}</b> to ${W.behind(v.who)} side to even it out.`;
+: W.even(v.who, `<b>${fmtN(v.toEven)}</b>`);
 const foot = `<div class="tc-foot">KTC’s real trade engine · KTC = value in this league’s format (${fmt.sfKey === 'sf' ? 'SF' : '1QB'}${fmt.tep ? ' · TEP' : ''}) · Value adjustment = KTC’s package premium, on the side it lands on · Verdict = you get − you send after adjustment; Fair = inside KTC’s 5% band · picks default to Mid tier — set Early/Late per pick once it’s in the deal (suggestions stay at Mid) · 🔒 pins an asset: Balance this trade and Browse by partner keep it, a loaded one can be swapped.</div>`;
 const card = `<div class="tc-card" id="tc-card" style="border-left:3px solid ${railCol}">${head}${cardBody}<div class="tc-even">${even}</div>${foot}</div>`;
 const strip = tcDeskStripModel(m, W, bLink).html;
@@ -34575,7 +34578,7 @@ if (L.read.some(x => readFailed(ss.tradedPicksByLeague[x.lid]))) return n;
 const sum = L.read.reduce((s, x) => s + (rosterValue(x.mine.players || [], leagueKtcFmt(x.ov.league), teamPicks(x.mine.roster_id, x.lid))?.total || 0), 0);
 const room = !canJudge() ? [] : L.read.filter(x => x.ov.league.roster_positions?.length && !['pre_draft', 'drafting'].includes(x.ov.league.status)).map(x => ({ name: esc(x.name), open: rosterSpace(x.ov.league, x.mine).main.open }));
 const out = room.filter(x => x.open < 0), free = room.filter(x => x.open > 0);
-return [out.length === 1 ? `<em>${out[0].name} ${-out[0].open} over ${free.length ? '' : 'the '}limit</em>` : out.length && `<em>${out.length} teams over the limit</em>`,
+return [out.length === 1 ? `<em class="w">${out[0].name} ${-out[0].open} over ${free.length ? '' : 'the '}limit</em>` : out.length && `<em class="w">${out.length} teams over the limit</em>`,
 free.length === 1 ? `${free[0].name} ${free[0].open} open spot${free[0].open === 1 ? '' : 's'}` : free.length && `${free.length} teams with an open spot`,
 !out.length && !free.length && n, !(out.length && free.length) && sum && `${sum.toLocaleString()} KTC`].filter(Boolean).join(' · ');
 },
@@ -34603,6 +34606,7 @@ if (!canJudge()) homeAsk('players', ensurePlayers); return allReady() ? allSays(
 const lid = lastTrade(), L = homeLeagues(); if (!ss.loaded || (lid && !L)) return null; if (!lid) return 'No trade started';
 const at = esc(leagueName(ss.leagues.find(l => l.league_id === lid))), n = tradesIn(L) ? tradeNow(lid) : null; if (!n) return canJudge() ? null : (homeAsk('players', ensurePlayers), null);
 if (n.failed) return `Couldn’t read ${at} from Sleeper`;
+if (n.lost) return n.noPicks && [...n.left.a, ...n.left.b].every(g => g[0][0] === 'k') ? `Couldn’t read the picks in ${at}` : `${n.lost} piece${n.lost === 1 ? '' : 's'} changed teams · ${at}`;
 const v = n.m.verdict.now; return v ? `${v.who === 'you' ? `<em>Favors you ${signed(v.gap)}</em>` : v.who === 'fair' ? 'Fair' : `Favors them ${signed(v.gap)}`} · ${at}` : `Started in ${at}`;
 },
 };
@@ -34701,8 +34705,9 @@ if (readFailed(ov)) return { failed: true };
 const t = tradeOf(lid), mine = rosterOfUser(ov.rosters, ss.myUserId), theirs = ov.rosters.find(r => r.roster_id === t.rid && r !== mine), parts = teamNamePartsFor(lid), fmt = leagueKtcFmt(ov.league), top = ktcTopValue(fmt);
 const all = { a: mine ? tcRosterAssets(mine, lid, fmt, t.tiers) : [], b: theirs ? tcRosterAssets(theirs, lid, fmt, t.tiers) : [] }, a = all.a.filter(x => t.a.includes(x.key)), b = all.b.filter(x => t.b.includes(x.key));
 const judge = (gave, got) => tradeCalcModel({ got, gave }, { topNow: top, meta: tcDeskMeta, pinned: () => false, payReady: ktcVftReady(), topPay: ktcTopVft(fmt), pay: x => tcAssetVft(x, fmt) }, { mode: 'builder' });
-const them = theirs && parts[t.rid];
-return { lid, t, ov, mine, theirs, parts, all, a, b, judge, m: judge(a, b), team: them?.team || '', words: tcDeskWords(true, '', them?.handle || them?.team || ''), noPicks: readFailed(held) };
+const noPicks = readFailed(held), gone = s => t[s].filter(k => !all[s].some(x => x.key === k)).map(k => { const [y, r] = k.slice(2).split('|'), pick = k[0] === 'k'; return [k, pick ? `${y} ${ordinal(+r)}` : playerName(k.slice(2)), pick && noPicks ? 'couldn’t be read' : s === 'a' ? 'no longer yours' : 'no longer theirs']; });
+const them = theirs && parts[t.rid], left = { a: gone('a'), b: gone('b') };
+return { lid, t, ov, mine, theirs, parts, all, a, b, judge, m: judge(a, b), left, lost: left.a.length + left.b.length, team: them?.team || '', handle: them?.handle && them.handle !== them.team ? them.handle : '', words: tcDeskWords(true, '', them?.handle || them?.team || ''), noPicks };
 };
 const pieceName = x => x.pos === 'Pick' ? x.label.replace(/ Round (\d+).*$/, (_, r) => ' ' + ordinal(+r)) : x.label;
 const pickFrom = (n, x) => { const o = +x.key.split('|')[2]; return o === (n.all.a.includes(x) ? n.mine : n.theirs).roster_id ? '' : n.parts[o]?.team || `Team ${o}`; };
@@ -34725,17 +34730,18 @@ const piece = (x, s) => {
 const pick = x.pos === 'Pick', from = pick && pickFrom(n, x), body = `<b>${esc(pieceName(x))}</b><small>${posTag(x.pos)} <span class="num">${whole(x.value)}</span>${pick ? ` · ${x.tier}&nbsp;▾` : ''}</small>${from ? `<small>from ${esc(from)}</small>` : ''}`;
 return `<div class="ptr-it">${pick ? `<label>${body}<select data-ptr-tier="${esc(x.key)}" aria-label="Early, middle or late in the round">${['Early', 'Mid', 'Late'].map(o => `<option${o === x.tier ? ' selected' : ''}>${o}</option>`).join('')}</select></label>` : `<button type="button" data-pid="${esc(x.pid)}">${body}</button>`}<button type="button" class="x" data-ptr-side="${s}" data-ptr-key="${esc(x.key)}" aria-label="Take ${esc(pieceName(x))} out">✕</button></div>`;
 };
-const side = (s, title, color, list) => `<section><h3 style="color:var(--${color})">${title}</h3>${list.map(x => piece(x, s)).join('') || '<p class="ptr-none">Nothing yet</p>'}<button type="button" class="ptr-add" data-ptr-open="${s}">+ Add</button></section>`;
+const moved = ([key, name, why], s) => `<div class="ptr-it"><span class="off"><b>${esc(name)}</b><small>— ${why}</small></span><button type="button" class="x" data-ptr-side="${s}" data-ptr-key="${esc(key)}" aria-label="Take ${esc(name)} out">✕</button></div>`;
+const side = (s, title, color, list) => `<section><h3 style="color:var(--${color})">${title}</h3>${list.map(x => piece(x, s)).join('') + n.left[s].map(g => moved(g, s)).join('') || '<p class="ptr-none">Nothing yet</p>'}<button type="button" class="ptr-add" data-ptr-open="${s}">+ Add</button></section>`;
 const says = !v ? `<p style="margin:0">Add what you ${n.a.length ? 'get' : 'send'} to see who wins.</p>`
-: `<b style="color:${n.words.color(v.who)}"><span>${esc(n.words.word(v.who))}</span><span class="num">${signed(v.gap)}</span></b><p>${v.who === 'fair' ? 'Within KTC’s 5%.' : `To even it out, ${v.who === 'you' ? 'send' : 'ask for'} about <strong>${whole(v.toEven)}</strong> more.`}</p>${pay?.state === 'ok' ? `<p>At what people pay: ${esc(n.words.word(pay.who))} <span class="num">${signed(pay.gap)}</span></p>` : ''}`;
+: `<b style="color:${n.words.color(v.who)}"><span>${esc(n.words.word(v.who))}</span><span class="num">${signed(v.gap)}</span></b><p>${v.who === 'fair' ? 'Within KTC’s 5%.' : `To even it out, ${v.who === 'you' ? 'send' : 'ask for'} about <strong>${whole(v.toEven)}</strong> more.`}</p>${pay?.state === 'ok' ? `<p>At what people pay: ${esc(n.words.word(pay.who))} <span class="num">${signed(pay.gap)}</span></p>` : pay?.missing ? `<p>At what people pay: — ${pay.missing} piece${pay.missing === 1 ? ' has' : 's have'} no trade price</p>` : ''}`;
 const none = [...n.a, ...n.b].filter(x => x.value == null).length;
-return `<div class="ptr"><div class="ptr-with">With<button type="button" data-ptr-open="team"><span>${esc(n.team) || 'Choose a team'}</span><i>▾</i></button></div>`
+return `<div class="ptr"><div class="ptr-with">With<button type="button" data-ptr-open="team"><span>${esc(n.team) || 'Choose a team'}${n.handle ? `<small>${esc(n.handle)}</small>` : ''}</span><i>▾</i></button></div>`
 + `<div class="hm-box"><div class="ptr-cols">${side('a', 'You send', 'dn', n.a)}${side('b', 'You get', 'up', n.b)}</div>`
 + (gave.showAdj || got.showAdj ? `<div class="ptr-sum num"><span>${gave.showAdj ? signed(gave.adj.now) : ''}</span><span>Value adjustment</span><span>${got.showAdj ? signed(got.adj.now) : ''}</span></div>` : '')
-+ (any ? `<div class="ptr-sum t num"><span>${n.a.length ? whole(gave.total.now) : '—'}</span><span>Total</span><span>${n.b.length ? whole(got.total.now) : '—'}</span></div><div class="ptr-v">${says}${none ? `<p>${none} piece${none === 1 ? ' has' : 's have'} no KTC value and ${none === 1 ? 'isn’t' : 'aren’t'} in the total.</p>` : ''}</div>` : '') + '</div>'
++ (any ? `<div class="ptr-sum t num"><span>${n.a.length ? whole(gave.total.now) : '—'}</span><span>Total</span><span>${n.b.length ? whole(got.total.now) : '—'}</span></div><div class="ptr-v">${says}${none ? `<p>${none} piece${none === 1 ? ' has' : 's have'} no KTC value and ${none === 1 ? 'isn’t' : 'aren’t'} in the total.</p>` : ''}${n.lost ? `<p>Without the ${n.lost === 1 ? 'piece' : `${n.lost} pieces`} with a dash.</p>` : ''}${ktcOld() ? `<p>KTC’s values are from ${ktcOld()}.</p>` : ''}</div>` : '') + '</div>'
 + (n.noPicks ? tFailed('this league’s picks') : '')
 + (more.length ? `<h2>Of ${v.who === 'you' ? 'yours' : 'theirs'}, ${more.length === 1 ? 'this one makes' : 'any one of these makes'} it fair</h2><div class="hm-box">${more.map(f => `<button type="button" class="ptr-row" data-ptr-side="${f.s}" data-ptr-key="${esc(f.x.key)}">${posTag(f.x.pos)}<span><b>${esc(pieceName(f.x))}</b><small>${esc(pieceSays(n, f.x))}</small></span><span class="num">${whole(f.x.value)}</span><i>+</i></button>`).join('')}</div>` : '')
-+ (any ? '<button type="button" class="ptr-clear" data-ptr-clear>Clear this trade</button>' : '') + '</div>';
++ (any || n.lost ? '<button type="button" class="ptr-clear" data-ptr-clear>Clear this trade</button>' : '') + '</div>';
 };
 const tBox = document.createElement('div'); tBox.hidden = true;
 tBox.innerHTML = `<div class="wvp-shade" data-ptr-done></div><div class="ptr-sheet" role="dialog" aria-modal="true"><h2><span></span><button type="button" data-ptr-done aria-label="Close">✕</button></h2><form>${MAG}<input type="text" placeholder="Find a name" aria-label="Find a name" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"></form><div class="ptr-in"></div><div class="ptr-ft"><span></span><button type="button" data-ptr-done>Done</button></div></div>`;
@@ -34743,7 +34749,7 @@ document.body.append(tBox);
 const tFind = tBox.querySelector('input'), tList = tBox.querySelector('.ptr-in');
 const drawList = () => {
 const n = tradeNow(scope.leagueId); if (!n || n.failed) return;
-const teams = tAt === 'team', v = n.m.verdict.now, q = plain(tFind.value), count = n.t[tAt]?.length;
+const teams = tAt === 'team', v = n.m.verdict.now, q = plain(tFind.value), count = n[tAt]?.length;
 tBox.querySelector('h2 span').textContent = teams ? 'Trade with' : tAt === 'a' ? 'You send' : `You get from ${n.team}`;
 tBox.querySelector('form').hidden = tBox.querySelector('.ptr-ft').hidden = teams;
 tBox.querySelector('.ptr-ft span').innerHTML = v ? `<b style="color:${n.words.color(v.who)}">${esc(n.words.word(v.who))}</b> <span class="num">${signed(v.gap)}</span>` : count ? `${count} picked` : 'Nothing picked yet';
@@ -34763,13 +34769,14 @@ const b = e.target.closest('[data-ptr-open],[data-ptr-side],[data-ptr-team],[dat
 const d = b.dataset, lid = scope.leagueId, t = tradeOf(lid);
 if ('ptrDone' in d) { closeList(); return; }
 if (d.ptrOpen) { const first = d.ptrOpen === 'b' && !tradeNow(lid)?.theirs; tThen = first ? 'b' : null; history.pushState({ ptr: first ? 'team' : d.ptrOpen }, '', location.href); showList(first ? 'team' : d.ptrOpen); return; }
-if (d.ptrTeam) { const rid = +d.ptrTeam; if (rid !== t.rid) setTrade(lid, { rid, b: [] }); if (tThen) { const s = tThen; tThen = null; history.replaceState({ ptr: s }, '', location.href); showList(s); } else closeList(); return; }
+if (d.ptrTeam) { const rid = +d.ptrTeam; if (rid !== t.rid) setTrade(lid, { rid, b: [], tiers: Object.fromEntries(Object.entries(t.tiers).filter(([k]) => !t.b.includes(k))) }); if (tThen) { const s = tThen; tThen = null; history.replaceState({ ptr: s }, '', location.href); showList(s); } else closeList(); return; }
 if ('ptrClear' in d) setTrade(lid, { a: [], b: [], tiers: {} });
 else { const s = d.ptrSide, key = d.ptrKey, off = t[s].includes(key), tiers = { ...t.tiers }; if (off) delete tiers[key]; setTrade(lid, { [s]: off ? t[s].filter(k => k !== key) : [...t[s], key], tiers }); }
 if (tBox.hidden) renderContent(); else drawList();
 };
 tBox.addEventListener('click', tradeTap); document.getElementById('content').addEventListener('click', tradeTap);
 document.getElementById('content').addEventListener('change', e => { const key = e.target.dataset?.ptrTier; if (!key) return; const lid = scope.leagueId; setTrade(lid, { tiers: { ...tradeOf(lid).tiers, [key]: e.target.value } }); renderContent(); });
+const ktcOld = () => { const at = Date.parse(window.KTC?.built || ''); return Date.now() - at > 7 * 864e5 ? dayOf(at) : ''; }, in30 = () => ktcOld() ? `in the 30 days to ${ktcOld()}` : 'in 30 days';
 const share1 = v => v == null ? '—' : Math.abs(v) <= momFlatGate(30) ? 'flat' : `<span style="color:var(--${v > 0 ? 'up' : 'dn'})">${v > 0 ? '▲' : '▼'}${Math.abs(v).toFixed(1)}%</span>`;
 const recordOf = r => `${r.w}–${r.l}${r.t ? `–${r.t}` : ''}`, green = (v, text) => v > 0 ? `<em>${text}</em>` : text;
 let anyone = false, anKey = [], anGot = null; const playersIn = () => anyone ||= Object.keys(playersMap).length > 0;
@@ -34787,7 +34794,7 @@ const sum = f => rows.reduce((s, x) => s + f(x), 0), wv = sum(x => x.wv), rec = 
 anKey = key; return anGot = { rows, picks, total: sum(x => x.bd.total), move: wv ? sum(x => x.wm) / wv : null, record: { w: rec('w'), l: rec('l'), t: rec('t') }, alive: rows.filter(x => !x.out).length };
 };
 const allReady = () => { const L = homeLeagues(); if (!L) homeAsk('leagues', ensurePortfolio); if (!playersIn()) homeAsk('players', ensurePlayers); return L && nflState && tradesIn(L) && playersIn() ? L : null; };
-const allSays = A => { const played = A.record.w + A.record.l + A.record.t; return [A.move != null && green(A.move > momFlatGate(30) ? 1 : 0, Math.abs(A.move) <= momFlatGate(30) ? 'flat in 30 days' : `${A.move > 0 ? '▲' : '▼'}${Math.abs(A.move).toFixed(1)}% in 30 days`), played && recordOf(A.record)].filter(Boolean); };
+const allSays = A => { const played = A.record.w + A.record.l + A.record.t; return [A.move != null && green(A.move > momFlatGate(30) ? 1 : 0, Math.abs(A.move) <= momFlatGate(30) ? `flat ${in30()}` : `${A.move > 0 ? '▲' : '▼'}${Math.abs(A.move).toFixed(1)}% ${in30()}`), played && recordOf(A.record)].filter(Boolean); };
 let alOpen = null, alStep = 0;
 VIEW_RENDERERS[AL] = () => {
 if (!ktcReady()) return '<p class="wvp-miss">KTC’s values didn’t load. Close the app and open it again.</p>';
@@ -34798,10 +34805,10 @@ const parts = [['QB', x.bd.byPos.QB], ['RB', x.bd.byPos.RB], ['WR', x.bd.byPos.W
 return `<div class="al-more"><div class="al-bar">${parts.map(([, v, c]) => `<i style="flex:${v} 0 0;background:var(--${c})"></i>`).join('')}</div><div class="al-kv" style="grid-template-columns:repeat(${parts.length},1fr)">${parts.map(([p, v, c]) => `<span><i style="color:var(--${p === 'Picks' ? 'tx2' : c})">${p}</i><b class="num">${kk(v)}</b></span>`).join('')}</div>`
 + `<div class="al-kv w">${stat('PF', x.st.pf, R.pf)}${stat('PA', x.st.pa, R.pa)}${stat('Max PF', x.st.maxPf, R.maxPf)}</div><div class="al-go"><button type="button" data-al-go="team/roster">Roster</button><button type="button" data-al-go="league/standings">Standings</button></div></div>`;
 };
-return `<div class="hm al">${missLine(unread())}<div class="al-top"><b class="num">${whole(A.total)} KTC</b><p>${[A.move != null && (Math.abs(A.move) <= momFlatGate(30) ? 'flat in 30 days' : `${share1(A.move)} in 30 days`), A.record.w + A.record.l + A.record.t && recordOf(A.record), live && `still alive in ${A.alive} of ${A.rows.length}`].filter(Boolean).join(' · ')}</p></div>`
+return `<div class="hm al">${missLine(unread())}<div class="al-top"><b class="num">${whole(A.total)} KTC</b><p>${[A.move != null && (Math.abs(A.move) <= momFlatGate(30) ? `flat ${in30()}` : `${share1(A.move)} ${in30()}`), A.record.w + A.record.l + A.record.t && recordOf(A.record), live && `still alive in ${A.alive} of ${A.rows.length}`].filter(Boolean).join(' · ')}</p></div>`
 + `<div class="hm-box"><div class="al-r hd"><span>League</span><span>KTC</span><span>Value rank</span><span>Place</span><span>Record</span></div>${A.rows.map(x => { const on = alOpen === x.lid; return `<button type="button" class="al-r${on ? ' on' : ''}" data-al="${x.lid}" aria-expanded="${on}"><b>${esc(x.name)}</b><span class="num gold">${Math.round(x.bd.total / 1000)}k</span><span class="num">${x.rank ? ordinal(x.rank) : '—'}</span><span class="num">${x.st.place ? ordinal(x.st.place) : '—'}</span><span class="num">${x.st.record ? recordOf(x.st.record) : '—'}</span></button>${on ? more(x) : ''}`; }).join('')}</div>`
 + (shut.length ? tFailed(`the picks in ${esc(shut.map(x => x.name).join(', '))}`).replace('</p>', ' Until then no team’s picks are counted.</p>') : '')
-+ `<p class="hm-at">Value rank is where your roster${A.picks ? ' and picks stand' : ' stands'} in that league. Place is from the regular season. Tap a league for more.</p></div>`;
++ `<p class="hm-at">Value rank is where your roster${A.picks ? ' and picks stand' : ' stands'} in that league. ${A.rows.some(x => x.st.place) ? 'Place is from the regular season.' : 'Place comes with the first games.'} Tap a league for more.</p></div>`;
 };
 document.getElementById('content').addEventListener('click', e => {
 const b = e.target.closest('[data-al],[data-al-go]'); if (!b) return; e.stopPropagation();
@@ -34941,6 +34948,7 @@ const pageWeek = () => { if (here() === RP) return String(+CURRENT_SEASON + 1); 
 let weekDue = 0;
 renderContextChip = function () {
 const out = deskChipRow.apply(this, arguments); if (!ss.loaded && !ss.loading) chipRow.textContent = '';
+if (!ss.loaded && ss.loading && [AL, TR, TC, TL].includes(here())) { chipRow.classList.remove('hidden'); chipRow.innerHTML = `<h1 class="ph-t">${HOME_NAMES[here() === TL ? TR : here()]}</h1>`; return out; }
 if (!ss.loaded && !(ss.loading && onHome())) return out;
 if (detail) chipRow.innerHTML = `<button type="button" class="ph-back" data-ph-back><i>‹</i>${esc(['all', 'home'].includes(scope.level) ? PAGE[scope.view] || 'Back' : leagueName(ss.leagues.find(l => l.league_id === scope.leagueId)) || 'Back')}</button>`;
 else if (['all', 'home'].includes(scope.level) && PAGE[scope.view]) {
